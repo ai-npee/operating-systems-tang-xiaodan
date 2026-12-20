@@ -1,0 +1,36 @@
+% Source page: pages-065
+\bookpaged{65}
+\begin{bookcode}
+    Sswait(chopstick[(i+1)%5], chopstick[i]);
+    ...
+    //eat
+    ...
+    Ssignal(chopstick[(i+1)%5], chopstick[i]);
+}while[TRUE];
+\end{bookcode}
+\end{osnumbereditem}
+\booksubsection{读者-写者问题}{ossecTwoFiveThree}
+\begin{bookbody}
+一个数据文件或记录可被多个进程共享，我们把只要求读该文件的进程称为“Reader进程”，其他进程则称为“Writer进程”。允许多个进程同时读一个共享对象，因为读操作不会使数据文件混乱。但不允许一个Writer进程和其他Reader进程或Writer进程同时访问共享对象。因为这种访问将会引起混乱。所谓“读者-写者(Reader-Writer Problem)问题”是指保证一个Writer进程必须与其他进程互斥地访问共享对象的同步问题。读者-写者问题常被用来测试新同步原语。
+\end{bookbody}
+\osresetitems
+\begin{osnumbereditem}{利用记录型信号量解决读者-写者问题}
+为实现Reader与Writer进程间在读或写时的互斥而设置了一个互斥信号量Wmutex。另外，再设置一个整型变量Readcount表示正在读的进程数目。由于只要有一个Reader进程在读，便不允许Writer进程去写。因此，仅当Readcount=0，表示尚无Reader进程在读时，Reader进程才需要执行Wait(Wmutex)操作。若wait(Wmutex)操作成功，Reader进程便可去读，相应地，做Readcount+1操作。同理，仅当Reader进程在执行了Readcount减1操作后其值为0时，才须执行signal(Wmutex)操作，以便让Writer进程写操作。又因为Readcount是一个可被多个Reader进程访问的临界资源，因此，也应该为它设置一个互斥信号量rmutex。
+
+读者-写者问题可描述如下：
+\begin{bookcode}
+semaphore rmutex=1, wmutex=1;
+int readcount=0;
+void reader() {
+    do {
+        wait(rmutex);
+        if (readcount==0) wait(wmutex);
+        readcount++;
+        signal(rmutex);
+        ...
+        perform read operation;
+        ...
+        wait(rmutex);
+        readcount--;
+        if (readcount==0) signal(wmutex);
+\end{bookcode}

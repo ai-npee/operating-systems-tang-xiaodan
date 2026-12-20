@@ -1,0 +1,39 @@
+% Source page: pages-052
+\bookpaged{52}
+这条指令可以看作为一个函数过程，其执行过程是不可分割的，即是一条原语。其中，lock有两种状态：当lock=FALSE时，表示该资源空闲；当lock=TRUE时，表示该资源正在被使用。
+
+用TS指令管理临界区时，为每个临界资源设置一个布尔变量lock，由于变量lock代表了该资源的状态，故可把它看成一把锁。lock初值为FALSE，表示该临界资源空闲。进程在进入临界区之前，首先用TS指令测试lock，如果其值为FALSE，则表示没有进程在临界区内，可以进入，并将TRUE值赋予lock，这等效于关闭了临界资源，使任何进程都不能进入临界区，否则必须循环测试直到TS(s)为TRUE。利用TS指令实现互斥的循环进程结构可描述如下：
+\begin{bookcode}
+do {
+    ...
+    while TS(&lock);         /*do skip */
+    critical section;
+    lock := FALSE;
+    remainder section;
+}while(TRUE);
+\end{bookcode}
+\end{osnumbereditem}
+\begin{osnumbereditem}{利用 Swap 指令实现进程互斥}
+该指令称为对换指令，在Intel 80x86中又称为XCHG指令，用于交换两个字的内容。其处理过程描述如下：
+\begin{bookcode}
+void swap(boolean *a, boolean *b)
+{
+    boolean temp;
+    temp = *a;
+    *a = *b;
+    *b = temp;
+}
+\end{bookcode}
+用对换指令可以简单有效地实现互斥，方法是为每个临界资源设置一个全局的布尔变量lock，其初值为false，在每个进程中再利用一个局部布尔变量key。利用Swap指令实现进程互斥的循环进程可描述如下：
+\begin{bookcode}
+do {
+    key=TRUE;
+    do {
+        swap(&lock, &key);
+    }while (key!=FALSE);
+    临界区操作;
+    lock = FALSE;
+    ...
+} while (TRUE);
+\end{bookcode}
+\end{osnumbereditem}

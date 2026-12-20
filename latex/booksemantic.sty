@@ -1,0 +1,26 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{booksemantic}[2026/12/18 Semantic scanned textbook reconstruction]
+\RequirePackage{fontspec}
+% Keep the original direct XeTeX route even when xeCJK is installed.
+% The xeCJK branch assigned symbols such as circled list digits to Latin
+% Modern on some systems, which do not have those glyphs.
+\setmainfont{Noto Serif CJK SC}
+\setsansfont{Noto Sans CJK SC}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt minus .1pt
+\RequirePackage{amsmath,amssymb,graphicx,booktabs,array,tabularx,tikz,enumitem}
+\RequirePackage[unicode,hidelinks]{hyperref}
+\setlength\parindent{2em}
+\renewcommand\contentsname{目\quad 录}
+\renewcommand\figurename{图}
+\renewcommand\tablename{表}
+\renewcommand\bibname{参考文献}
+\newenvironment{sourceexample}[2]{\par\medskip\noindent\phantomsection\label{#2}\textbf{例~#1}\enspace\ignorespaces}{\par\medskip}
+\newenvironment{sourcequestion}[2]{\par\noindent\phantomsection\label{#2}\textbf{#1}\enspace\ignorespaces}{\par\smallskip}
+\newenvironment{sourcesolution}{\par\noindent\textbf{解}\enspace\ignorespaces}{\par\smallskip}
+\newenvironment{sourcedefinition}[2]{\par\noindent\phantomsection\label{#2}\textbf{#1}\enspace\ignorespaces}{\par\smallskip}
+\newenvironment{sourcelist}[1][\arabic*.]{\begin{enumerate}[label=#1,nosep]}{\end{enumerate}}
+\newenvironment{sourcebullets}{\begin{itemize}[nosep]}{\end{itemize}}
+\newenvironment{sourcefigure}{\begin{figure}[htbp]\centering}{\end{figure}}
+\newenvironment{sourcetable}{\begin{table}[htbp]\centering}{\end{table}}
+\newcommand\sourcelink[2]{\hyperref[#1]{#2}}

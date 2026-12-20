@@ -1,0 +1,26 @@
+\tikzset{ostates/.style={draw,circle,inner sep=1.7pt,font=\scriptsize,align=center}}
+\newcommand\ossuspended[1]{%
+ \node[ostates](x) at(2.2,3.3){执行};
+ \node[ostates](ra)at(.65,1.65){活动\\就绪};
+ \node[ostates](rs)at(3.74,1.65){静止\\就绪};
+ \node[ostates](ba)at(-.86,0){活动\\阻塞};
+ \node[ostates](bs)at(2.20,0){静止\\阻塞};
+ \draw[->](x) to[bend right=63] node[sloped,above,pos=.56]{请求I/O}(ba);
+ \draw[->](ba)--(ra)node[midway,sloped,above]{释放};
+ \draw[->](bs)--(rs)node[midway,sloped,below]{释放};
+ \draw[->](x.320)--(rs.115)node[pos=.48,sloped,above]{挂起};
+ \draw[->](ra.54)--(x.220)node[pos=.46,sloped,below]{调度};
+ \draw[->](x.187)--(ra.111)node[pos=.49,sloped,above]{时间片完};
+ \draw[->](ra.352)--(rs.187)node[midway,below]{挂起};
+ \draw[->](rs.173)--(ra.8)node[midway,above]{激活};
+ \draw[->](ba.350)--(bs.189)node[midway,below]{挂起};
+ \draw[->](bs.171)--(ba.10)node[midway,above]{激活};
+ \ifnum#1=1
+ \node[ostates](xa)at(-1.7,3.3){创建};\node[ostates](xe)at(5.1,3.3){终止};
+ \draw[dashed,->](xa)--(ra)node[midway,sloped,below]{许可};
+ \draw[dashed,->](xa)--(rs)node[pos=.21,sloped,above]{许可};
+ \draw[->](x)--(xe)node[midway,above]{释放};
+ \else
+ \draw[->](x.east)--++(1.83,0)node[midway,above]{终止};
+ \fi
+}

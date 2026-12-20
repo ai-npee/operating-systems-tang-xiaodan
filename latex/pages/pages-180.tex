@@ -1,0 +1,44 @@
+% Source physical 189; printed 180.
+\bookpaged{180}
+\begingroup\fontsize{10.35bp}{14.25bp}\selectfont
+\begin{bookcontinuation}
+也就不能感知；只有低层软件解决不了的错误才向上层报告，请求高层软件解决。
+\end{bookcontinuation}
+\booksubsection{I/O 系统的层次结构和模型}{ossecSixOneTwo}
+\begin{bookbody}
+I/O 软件涉及的面很宽，向下与硬件有密切关系，向上又与文件系统、虚拟存储器系统和用户直接交互，它们都需要 I/O 系统来实现 I/O 操作。为使十分复杂的 I/O 软件能具有清晰的结构、更好的可移植性和易适应性，目前已普遍采用层次式结构的 I/O 系统。这是将系统中的设备管理模块分为若干个层次，每一层都是利用其下层提供的服务，完成输入输出功能中的某些子功能，并屏蔽这些功能实现的细节，向高层提供服务。
+\end{bookbody}
+\begin{ositem}{1. I/O 软件的层次结构}
+通常把 I/O 软件组织成四个层次，如\osfigref{osfigSixOne}所示，各层次及其功能如下，图中的箭头表示 I/O 的控制流：
+\begin{sourcelist}[(\arabic*)]
+\item 用户层 I/O 软件，实现与用户交互的接口，用户可直接调用该层所提供的、与 I/O 操作有关的库函数对设备进行操作。
+\item 设备独立性软件，用于实现用户程序与设备驱动器的统一接口、设备命名、设备的保护以及设备的分配与释放等，同时为设备管理和数据传送提供必要的存储空间。
+\item 设备驱动程序，与硬件直接相关，用于具体实现系统对设备发出的操作指令，驱动 I/O 设备工作的驱动程序。
+\item 中断处理程序，用于保存被中断进程的 CPU 环境，转入相应的中断处理程序进行处理，处理完毕再恢复被中断进程的现场后，返回到被中断的进程。
+\end{sourcelist}
+\end{ositem}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.95cm,y=.43cm,font=\scriptsize]
+ \draw (0,0) rectangle (3.48,4.5);
+ \foreach[count=\i from 0] \name/\desc in {硬件/执行I/O操作,中断处理程序/{},设备驱动程序/设置设备寄存器；检查状态,设备独立性软件/映射、保护、分块、缓冲、分配,用户层软件/产生I/O请求、格式化I/O、Spooling}{
+  \ifnum\i>0 \draw (0,.9*\i)--(3.48,.9*\i);\fi
+  \node at (1.74,.9*\i+.45){\name};
+  \node[anchor=west] at (3.49,.9*\i+.45){\desc};
+ }
+ \foreach \i in {1,2,3,4}{\draw[->] (.25,.9*\i+.65)--(.25,.9*\i-.34) (3.21,.9*\i-.36)--(3.21,.9*\i+.54);}
+ \draw[<-] (3.21,4.52)--(3.21,5.05) node[above]{I/O 应答};
+ \draw[->] (.25,5.05)--(.25,4.53);
+\end{tikzpicture}
+\caption{I/O 系统的层次结构}\label{osfigSixOne}
+\end{sourcefigure}
+\begin{ositem}{2. I/O 系统中各种模块之间的层次视图}
+为了能更清晰地描述 I/O 系统中主要模块之间的关系，我们进一步介绍 I/O 系统中各种 I/O 模块之间的层次视图。见\osfigref{osfigSixTwo}所示。
+\begin{sourcelist}[\arabic*)]
+\item I/O 系统的上、下接口
+\end{sourcelist}
+\begin{sourcelist}[(\arabic*)]
+\item I/O 系统接口。它是 I/O 系统与上层系统之间的接口，向上层提供对设备进行操作的抽象 I/O 命令，以方便高层对设备的使用。有不少 OS 在用户层提供了与 I/O 操作有关的库函数，供用户使用。在上层系统中有文件系统、虚拟存储器系统以及用户进程等。
+\item 软件/硬件(RW/HW)接口。下面一个接口是软件/硬件接口，在它的上面是中断处理程序和用于不同设备的设备驱动程序。在它的下面是各种设备的控制器。如 CD-ROM 控制器、硬盘控制器、键盘控制器、打印机控制器、网络控制器等，它们都属于硬件。由于设备种类繁多，故该接口相当复杂。如\osfigref{osfigSixTwo}所示，在上、下两个接口之间则是 I/O 系统。
+\end{sourcelist}
+\end{ositem}
+\par\endgroup

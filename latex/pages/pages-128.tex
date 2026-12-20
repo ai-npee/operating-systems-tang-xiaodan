@@ -1,0 +1,61 @@
+% Source physical 137; printed 128.
+\bookpaged{128}
+\begingroup\fontsize{10.35bp}{14.25bp}\selectfont
+\osresetitems
+\begin{osnumbereditem}{动态分区分配中的数据结构}
+为了实现动态分区分配，系统中必须配置相应的数据结构，用以描述空闲分区和已分配分区的情况，为分配提供依据。常用的数据结构有以下两种形式：① 空闲分区表，在系统中设置一张空闲分区表，用于记录每个空闲分区的情况。每个空闲分区占一个表目，表目中包括分区号、分区大小和分区始址等数据项，如\osfigref{osfigFourSix}所示。② 空闲分区链。为了实现对空闲分区的分配和链接，在每个分区的起始部分设置一些用于控制分区分配的信息，以及用于链接各分区所用的前向指针，在分区尾部则设置一后向指针。通过前、后向链接指针，可将所有的空闲分区链接成一个双向链，如\osfigref{osfigFourSeven}所示。为了检索方便，在分区尾部重复设置状态位和分区大小表目。当分区被分配出去以后，把状态位由“0”改为“1”，此时，前、后向指针已无意义。
+\end{osnumbereditem}
+\noindent\begin{minipage}[b]{.47\linewidth}
+\begin{sourcefigure}
+\small\setlength{\tabcolsep}{3.1pt}\renewcommand{\arraystretch}{1.24}
+\begin{tabular}{|c|c|c|c|}
+\hline 分区号&分区大小(KB)&分区始址(K)&状态\\\hline
+1&50&85&空闲\\\hline
+2&32&155&空闲\\\hline
+3&70&275&空闲\\\hline
+4&60&532&空闲\\\hline
+5&…&…&…\\\hline
+\end{tabular}
+\caption{空闲分区表}\label{osfigFourSix}
+\end{sourcefigure}
+\end{minipage}\hfill
+\begin{minipage}[b]{.51\linewidth}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.90cm,y=.74cm,font=\small,>=latex]
+\foreach \x in {0,2.68,5.36}{
+ \draw (\x,5.04) rectangle (\x+1.56,5.81);
+ \draw (\x+.40,5.04)--(\x+.40,5.81) (\x+1.16,5.04)--(\x+1.16,5.81);
+}
+\foreach \x in {0,2.68}{
+ \fill (\x+1.35,5.60) circle (1.2pt);
+ \fill (\x+2.86,5.26) circle (1.2pt);
+ \draw[->] (\x+1.35,5.60)--(\x+2.92,5.60);
+ \draw[->] (\x+2.86,5.26)--(\x+1.31,5.26);
+}
+\draw[->] (2.68,5.04)--(.95,4.0);
+\draw[->] (4.24,5.04)--(6.06,4.0);
+\draw (.95,0) rectangle (6.06,4.0);
+\draw (1.75,0)--(1.75,4.0) (5.27,0)--(5.27,4.0);
+\foreach \y in {.8,2.13}{\draw (.95,\y)--(1.75,\y) (5.27,\y)--(6.06,\y);}
+\node[align=center,font=\scriptsize] at (1.35,3.06){前\\向\\指\\针};
+\node[align=center,font=\scriptsize] at (5.66,3.06){后\\向\\指\\针};
+\foreach \x in {1.35,5.66}{
+ \node[align=center,font=\scriptsize] at (\x,1.44){N\\+\\2};
+ \node at (\x,.40){0};
+}
+\node at (3.50,1.98){N个字节可用};
+\end{tikzpicture}
+\caption{空闲链结构}\label{osfigFourSeven}
+\end{sourcefigure}
+\end{minipage}\par
+\begin{osnumbereditem}{动态分区分配算法}
+为把一个新作业装入内存，须按照一定的分配算法，从空闲分区表或空闲分区链中选出一分区分配给该作业。由于内存分配算法对系统性能有很大的影响，故人们对它进行了较为广泛而深入的研究，于是产生了许多动态分区分配算法。我们将在下一小节先介绍传统的四种分配算法，它们都属于顺序式搜索算法。再下一节，我们将介绍三种较新的索引式搜索算法。
+\end{osnumbereditem}
+\begin{osnumbereditem}{分区分配操作}
+在动态分区存储管理方式中，主要的操作是分配内存和回收内存。
+
+1) 分配内存
+
+系统应利用某种分配算法，从空闲分区链(表)中找到所需大小的分区。设请求的分区大小为u.size，表中每个空闲分区的大小可表示为m.size。若\(\mathrm{m.size}-\mathrm{u.size}\le\mathrm{size}\)(size是事先规定的不再切割的剩余分区的大小)，说明多余部分太小，可不再切割，将整个分区分配给请求者。否则(即多余部分超过size)，便从该分区中按请求的大小划分出一块内存空间分配出去，余下的部分仍留在空闲分区链(表)中。然后，将分配区的首址返回给调用者。\osfigref{osfigFourEight}示出了分配流程。
+\end{osnumbereditem}
+\endgroup

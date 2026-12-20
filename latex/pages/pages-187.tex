@@ -1,0 +1,44 @@
+% Source physical 196; printed 187.
+\bookpaged{187}
+\begingroup\fontsize{10.35bp}{14.40bp}\selectfont
+\begin{bookcontinuation}
+向通道发送一条 I/O 指令。通道在收到该指令后，便从内存中取出本次要执行的通道程序，然后执行该通道程序，仅当通道完成了规定的 I/O 任务后，才向 CPU 发中断信号。
+\end{bookcontinuation}
+\begin{bookbody}
+实际上，I/O 通道是一种特殊的处理机。它具有执行 I/O 指令的能力，并通过执行通道(I/O)程序来控制 I/O 操作。但 I/O 通道又与一般的处理机不同，主要表现在以下两个方面：一是其指令类型单一，这是由于通道硬件比较简单，其所能执行的命令，主要局限于与 I/O 操作有关的指令；二是通道没有自己的内存，通道所执行的通道程序是放在主机的内存中的，换言之，是通道与 CPU 共享内存。
+\end{bookbody}
+\begin{ositem}{2. 通道类型}
+前已述及，通道是用于控制外围设备(包括字符设备和块设备)的。由于外围设备的类型较多，且其传输速率相差甚大，因而使通道具有多种类型。这里，根据信息交换方式的不同，可把通道分成以下三种类型。
+\begin{sourcelist}[\arabic*)]
+\item 字节多路通道(Byte Multiplexor Channel)
+
+这是一种按字节交叉方式工作的通道。它通常都含有许多非分配型子通道，其数量可从几十到数百个，每一个子通道连接一台 I/O 设备，并控制该设备的 I/O 操作。这些子通道按时间片轮转方式共享主通道。当第一个子通道控制其 I/O 设备完成一个字节的交换后，便立即腾出主通道，让给第二个子通道使用；当第二个子通道也完成一个字节的交换后，同样也把主通道让给第三个子通道；依此类推。当所有子通道轮转一周后，重又返回来由第一个子通道去使用字节多路主通道。这样，只要字节多路通道扫描每个子通道的速率足够快，而连接到子通道上的设备的速率又不是太高，便不致丢失信息。
+
+\osfigref{osfigSixSix}示出了字节多路通道的工作原理。它所含有的多个子通道为 A、B、C、D、E、…、N…，分别通过控制器各与一台设备相连。假定这些设备的速率相近，且都同时向主机传送数据。设备 A 所传送的数据流为 \(A_1\)、\(A_2\)、\(A_3\)、…；设备 B 所传送的数据流为 \(B_1\)、\(B_2\)、\(B_3\)、…；……把这些数据流合成后(通过主通道)送往主机的数据流为 \(A_1\)、\(B_1\)、\(C_1\)、\(D_1\)、…、\(A_2\)、\(B_2\)、\(C_2\)、\(D_2\)、…、\(A_3\)、\(B_3\)、\(C_3\)、\(D_3\)、…。
+\end{sourcelist}
+\end{ositem}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=1cm,y=.62cm,font=\scriptsize]
+ \draw (0,0) rectangle (3.2,3.85);
+ \draw[<-] (.77,1.86)--(-1.13,1.86) node[above,near end]{\(A_1B_1C_1\cdots A_2B_2C_2\cdots\)};
+ \draw[->] (.95,1.95)--(1.99,3.28);
+ \draw[fill=white] (.86,1.88) circle[radius=2.2pt];
+ \node at (8.40,3.94){设备};
+ \foreach \x/\y/\ch/\ctl/\sym in {2.0/3.37/A/A/A,2.55/2.63/B/B/B,2.73/1.89/C/C/C,2.55/1.15/D/D/{},2.0/.41/N/E/N}{
+  \draw (\x,\y)--(7.76,\y);
+  \draw[fill=white] (\x,\y) circle[radius=2.15pt];
+  \node[draw,fill=white,minimum height=.43cm,minimum width=1.39cm] at (6.76,\y){控制器\ctl};
+  \draw (7.45,\y)--(8.14,\y);
+  \draw[fill=white] (8.33,\y) circle[radius=4.2pt];
+  \ifx\sym\empty\else \node[anchor=west] at (3.72,\y+.20){\(\sym_1\sym_2\cdots\)子通道\ch};\fi
+ }
+ \node at (7.78,.8){\(\vdots\)}; \node at (2.25,.80){\(\ddots\)};
+\end{tikzpicture}
+\caption{字节多路通道的工作原理}\label{osfigSixSix}
+\end{sourcefigure}
+\begin{sourcelist}[\arabic*),start=2]
+\item 数组选择通道(Block Selector Channel)
+
+字节多路通道不适于连接高速设备，这推动了按数组方式进行数据传送的数组选择通道的形成。这种通道虽然可以连接多台高速设备，但由于它只含有一个分配型子通道，在一段时间内只能执行一道通道程序，控制一台设备进行数据传送，致使当某台设备占用了该通道后，便一直由它独占，即使是它无数据传送，通道被闲置，也不允许其它设备使用
+\end{sourcelist}
+\par\endgroup

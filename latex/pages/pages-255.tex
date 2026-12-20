@@ -1,0 +1,48 @@
+\OSLeaf{255}
+\begingroup\fontsize{10.27bp}{14.72bp}\selectfont
+\noindent 也就由 FAT16 演变为 FAT32。
+\begin{OSColumns}{.52}{.455}
+FAT32 是 FAT 系列文件系统的最后一个产品。每一簇在 FAT 表中的表项占据 4 字节，允许管理比 FAT16 更多的簇，允许采用较小的簇。FAT32 的每个簇都固定为 4 KB，即每簇为 8 个盘块，FAT32 分区格式可以管理的单个最大磁盘空间大到 \(4\,\mathrm{KB}\times2^{32}=2\,\mathrm{TB}\)。三种 FAT 类型的最大分区以及所对应的块的大小如\OSFigRef{os_fat_capacity}所示。
+
+由于 FAT32 能支持更小的簇，使之具有更高的存储器利用率。例如，两个磁盘容量都为 2 GB，一个磁盘采用了 FAT16 文件系统，簇的大小为 32 KB；另一个磁盘采用了 FAT32 文件系统，簇
+\OSColumnBreak{.455}
+\begin{OSDiagram}{os_fat_capacity}{FAT 中簇的大小与最大分区的对应关系}
+\setlength\tabcolsep{3.5pt}\renewcommand\arraystretch{1.23}
+\begin{tabular}{|c|c|c|c|}\hline
+块大小&FAT12&FAT16&FAT32\\ \hline
+0.5 KB&2 MB&&\\ \hline
+1 KB&4 MB&&\\ \hline
+2 KB&8 MB&128 MB&\\ \hline
+4 KB&16 MB&256 MB&1 TB\\ \hline
+8 KB&&512 MB&2 TB\\ \hline
+16 KB&&1024 MB&2 TB\\ \hline
+32 KB&&2048 MB&2 TB\\ \hline
+\end{tabular}
+\end{OSDiagram}
+\end{OSColumns}
+\noindent 的大小只有 4 KB。通常情况下，FAT32 比 FAT16 的存储器利用率提高了 15\%。FAT32 主要应用于 Windows 98 及后续 Windows 系统，同时支持长文件名，能够有效地节省硬盘空间。
+
+FAT32 仍然有着明显的不足之处：首先是由于文件分配表的扩大，运行速度比 FAT16 格式要慢；其次，FAT32 有最小管理空间的限制，FAT32 卷必须至少有 65\,537 个簇，所以 FAT32 不支持容量小于 512 MB 的分区，因此对于小分区，则仍然需要使用 FAT16 或 FAT12。再之，FAT32 的单个文件的长度也不能大于 4 GB；最后，FAT32 最大的限制在于兼容性方面，FAT32 不能保持向下兼容。
+
+\subsection{NTFS 的文件组织方式}\label{os_ntfs}
+\begin{OSTopics}
+\OSTopic{NTFS 新特征}
+NTFS(New Technology File System)是一个专门为 Windows NT 开发的、全新的文件系统，并适用于 Windows 2000/XP 及后续的 Windows OS。NTFS 具有许多新的特征：
+
+首先，它使用了 64 位磁盘地址；
+
+其次，在 NTFS 中可以很好地支持长文件名，单个文件名限制在 255 个字符以内，全路径名为 32\,767 个字符；
+
+第三，具有系统容错功能，即在系统出现故障或差错时，仍能保证系统正常运行；
+
+第四，能保证系统中的数据一致性，这是一个非常有用的功能。
+
+此外 NTFS 还提供了文件加密、文件压缩等功能。
+
+\OSTopic{磁盘组织}
+NTFS 是以簇作为磁盘空间分配和回收的基本单位的。一个文件占用若干个簇，一个簇只属于一个文件。这样，在为文件分配磁盘空间时，就无须知道盘块的大小，只要根据不同的磁盘容量，选择相应大小的簇，即使 NTFS 具有了与磁盘物理块大小无关的独立性。
+
+在 NTFS 文件系统中，把卷上簇的大小称为“卷因子”，卷因子是在磁盘格式化时确定的，其大小也是物理磁盘扇区的整数倍。簇的大小可由格式化命令按磁盘容量和应用需求来确定，可以为 512 B、1 KB、\(\cdots\)，最大可达 64 KB。对于小磁盘(\(\leq512\) MB)，默认簇大小为 512 字节；对于 1 GB 磁盘，默认簇大小为 1 KB；对于 2 GB 的磁盘，则默认簇为 4 KB。
+\end{OSTopics}
+
+\par\endgroup

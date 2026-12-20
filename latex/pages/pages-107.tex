@@ -1,0 +1,57 @@
+% Source physical 116; printed 107.
+\bookpaged{107}
+\begingroup\fontsize{10.35bp}{14.55bp}\selectfont
+\begin{bookcontinuation}
+所示的顺序推进，两进程也可以顺利完成。我们称这种不会引起进程死锁的推进顺序是合法的。
+\end{bookcontinuation}
+\begin{bookbody}
+2) 进程推进顺序非法
+
+若并发进程\(P_1\)和\(P_2\)按\osfigref{osfigThreeFourteen}中曲线④所示的顺序推进，它们将进入不安全区\(D\)内。此时\(P_1\)保持了资源\(R_1\)，\(P_2\)保持了资源\(R_2\)，系统处于不安全状态。此刻，如果两个进程继续向前推进，就可能发生死锁。例如，当\(P_1\)运行到\(P_1\)：Request(\(R_2\))时，将因\(R_2\)已被\(P_2\)占用而阻塞；当\(P_2\)运行到\(P_2\)：Request(\(R_1\))时，也将因\(R_1\)已被\(P_1\)占用而阻塞，于是发生了进程死锁，这样的进程推进顺序就是非法的。
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.98cm,y=.71cm,font=\small,>=latex]
+\draw[->] (0,0)--(9.43,0) node[below]{\(t_{p1}\)};
+\draw[->] (0,0)--(0,6.09) node[right]{\(t_{p2}\)};
+\node[anchor=east] at (-.13,0){O};
+\begin{scope}
+ \clip (2.57,2.48) rectangle (4.75,3.65);
+ \foreach \x in {1.78,1.92,...,4.74}{\draw[gray,line width=.27pt] (\x,2.48)--(\x+.99,3.65);}
+\end{scope}
+\draw[dashed] (0,2.48)--(9.25,2.48) node[pos=0,left]{\(P_2\)Req(\(R_2\))};
+\draw[dashed] (0,3.65)--(9.25,3.65) node[pos=0,left]{\(P_2\)Req(\(R_1\))};
+\draw (0,4.15)--(.22,4.15) node[pos=0,left]{\(P_2\)Rel(\(R_2\))};
+\draw (0,4.68)--(.22,4.68) node[pos=0,left]{\(P_2\)Rel(\(R_1\))};
+\draw[dashed] (2.57,0)--(2.57,5.54);
+\draw[dashed] (4.75,0)--(4.75,5.54);
+\foreach \x/\lab in {2.57/{Req(\(R_1\))},4.75/{Req(\(R_2\))},6.20/{Rel(\(R_1\))},7.74/{Rel(\(R_2\))}}{
+ \draw (\x,0)--(\x,.21);
+ \node[align=center,below] at (\x,0){\(P_1\)\\\lab};
+}
+\node[fill=white,inner sep=1pt] at (3.70,3.10){\(D\)};
+\draw (1.14,0)--(1.14,.23)--(8.16,.23)--(8.16,5.65);
+\draw (.50,0)--(.50,5.54)--(8.16,5.54);
+\draw (.95,0)--(.95,.46)--(5.40,.46)--(5.40,2.48)--(7.82,2.48)--(7.82,5.54);
+\draw (.81,0)--(.81,1.52)--(1.46,1.52)--(1.46,2.11)--(3.43,2.11)--(3.43,3.04);
+\node at (8.51,1.94){①};
+\node at (5.66,5.28){②};
+\node at (7.04,2.13){③};
+\node at (3.39,1.75){④};
+\end{tikzpicture}
+\caption{进程推进顺序对死锁的影响}\label{osfigThreeFourteen}
+\end{sourcefigure}
+\end{bookbody}
+\booksubsection{死锁的定义、必要条件和处理方法}{ossecThreeFiveThree}
+\osresetitems
+\begin{osnumbereditem}{死锁的定义}
+在一组进程发生死锁的情况下，这组死锁进程中的每一个进程，都在等待另一个死锁进程所占有的资源。或者说每个进程所等待的事件是该组中其它进程释放所占有的资源。但由于所有这些进程已都无法运行，因此它们谁也不能释放资源，致使没有任何一个进程可被唤醒。这样这组进程只能无限期地等待下去。由此可以给死锁做出如下的定义：
+
+如果一组进程中的每一个进程都在等待仅由该组进程中的其它进程才能引发的事件，那么该组进程是死锁的(Deadlock)。
+\end{osnumbereditem}
+\begin{osnumbereditem}{产生死锁的必要条件}
+虽然进程在运行过程中可能会发生死锁，但产生进程死锁是必须具备一定条件的。综上所述不难看出，产生死锁必须同时具备下面四个必要条件，只要其中任一个条件不成立，死锁就不会发生：
+\begin{sourcelist}[(\arabic*)]
+\item 互斥条件。进程对所分配到的资源进行排它性使用，即在一段时间内，某资源只能被一个进程占用。如果此时还有其它进程请求该资源，则请求进程只能等待，直至占有该资源的进程用毕释放。
+\item 请求和保持条件。进程已经保持了至少一个资源，但又提出了新的资源请求，而
+\end{sourcelist}
+\end{osnumbereditem}
+\endgroup

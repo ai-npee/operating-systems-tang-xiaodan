@@ -1,0 +1,50 @@
+% Source page: pages-023
+\bookpaged{23}
+\begin{osnumbereditem}{模块化结构 OS}
+\begin{sourcelist}[\arabic*)]
+\item 模块化程序设计技术的基本概念
+
+模块化程序设计技术是20世纪60年代出现的一种结构化程序设计技术。该技术基于“分解”和“模块化”的原则来控制大型软件的复杂度。为使OS具有较清晰的结构，OS不再是由众多的过程直接构成的，而是按其功能精心地划分为若干个具有一定独立性和大小的模块。每个模块具有某方面的管理功能，如进程管理模块、存储器管理模块、I/O设备管理模块等，并仔细地规定好各模块间的接口，使各模块之间能通过接口实现交互。然后再进一步将各模块细分为若干个具有一定功能的子模块，如把进程管理模块又分为进程控制、进程同步等子模块，同样也规定好各子模块之间的接口。若子模块较大，可再进一步将它细分。我们把这种设计方法称为模块-接口法，由此构成的操作系统就是具有模块化结构的操作系统。\osfigref{osfigOneSeven}示出了由模块、子模块等组成的模块化OS结构。
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.77cm,y=.77cm,font=\scriptsize,thin]
+\tikzset{module/.style={draw,minimum width=1.12cm,minimum height=.38cm,align=center}}
+\node[module](os) at (0,2.9){操作系统};
+\node[module](a) at (-3.6,1.53){进程管理};
+\node[module](b) at (0,1.53){存储器管理};
+\node[module](c) at (3.6,1.53){文件管理};
+\node at(-1.8,1.53){…};\node at(1.8,1.53){…};
+\node[above left] at (a.north){模块};
+\node[module](aa) at (-4.7,.15){进程控制};
+\node[module](ab) at (-2.55,.15){进程调度};
+\node[module](ba) at(-.85,.15){内存分配};
+\node[module](bb) at(.85,.15){内存保护};
+\node[module](ca) at(2.55,.15){磁盘管理};
+\node[module](cb) at(4.25,.15){目录管理};
+\node at(-3.6,.15){…};
+\node[above left] at (aa.north){子模块};
+\draw (os.south)--(a.north) (os.south)--(b.north) (os.south)--(c.north);
+\draw (a.south)--(aa.north) (a.south)--(ab.north) (b.south)--(ba.north) (b.south)--(bb.north) (c.south)--(ca.north) (c.south)--(cb.north);
+\end{tikzpicture}
+\caption{模块化结构的操作系统}\label{osfigOneSeven}
+\end{sourcefigure}
+\item 模块独立性
+
+在模块-接口法中，关键问题是模块的划分和规定好模块之间的接口。如果我们在划分模块时将模块划分得太小，虽然可以降低模块本身的复杂性，但会引起模块之间的联系过多，从而会造成系统比较混乱；如果将模块划分得过大，又会增加模块内部的复杂性，使内部的联系增加，因此在划分模块时，应在两者间进行权衡。
+
+另外，在划分模块时，必须充分注意模块的独立性问题，因为模块独立性越高，各模块间的交互就越少，系统的结构也就越清晰。衡量模块的独立性有以下两个标准：
+\begin{sourcelist}[(\arabic*)]
+\item 内聚性，指模块内部各部分间联系的紧密程度。内聚性越高，模块独立性越强。
+\item 耦合度，指模块间相互联系和相互影响的程度。显然，耦合度越低，模块独立性越好。
+\end{sourcelist}
+\item 模块接口法的优缺点
+
+利用模块-接口法开发的OS，较之无结构OS具有以下明显的优点：
+\begin{sourcelist}[(\arabic*)]
+\item 提高OS设计的正确性、可理解性和可维护性。
+\item 增强OS的可适应性。
+\item 加速OS的开发过程。
+\end{sourcelist}
+模块化结构设计仍存在下述问题：
+\begin{sourcelist}[(\arabic*)]
+\item 在OS设计时，对各模块间的接口规定很难满足在模块设计完成后对接口的实际需求。
+\item 在OS设计阶段，设计者必须做出一系列的决定(决策)，每一个决定必须建立在上

@@ -1,0 +1,47 @@
+\OSLeaf{215}
+\subsection{磁盘性能简述}\label{os_disk_performance}
+磁盘设备是一种相当复杂的机电设备，在此仅对磁盘的某些性能，如数据的组织、磁盘的类型和访问时间等方面做扼要的阐述。
+
+\begin{OSTopics}
+\OSTopic{数据的组织和格式}
+磁盘设备可包括一个或多个物理盘片，每个磁盘片分一个或两个存储面(Surface)(见\OSSubFigRef{os_disk_structure}{a})，每个盘面上有若干个磁道(Track)，磁道之间留有必要的间隙(Gap)。为使处理简单起见，在每条磁道上可存储相同数目的二进制位。这样，磁盘密度即每英寸中所存储的位数，显然是内层磁道的密度较外层磁道的密度高。每条磁道又被从逻辑上划分成若干个扇区(Sectors)，软盘大约为 8 至 32 个扇区，硬盘则可多达数百个，\OSSubFigRef{os_disk_structure}{b}显示了一个磁道分成 8 个扇区的布局情况。一个扇区称为一个盘块(或数据块)，各扇区之间保留一定的间隙(Gap)。
+
+\begin{OSDiagram}{os_disk_structure}{磁盘的结构和布局}
+\begin{tikzpicture}[x=.87cm,y=.67cm,font=\scriptsize]
+\filldraw[fill=gray!45] (0,-7.53) rectangle (.16,.96);
+\draw[fill=gray!45] (.08,.96) ellipse[x radius=.08,y radius=.065];
+\draw[fill=gray!45] (3.06,-7.50) rectangle (3.24,.89);
+\foreach[count=\idx from 0] \yy in {-.53,-1.89,-3.25,-4.61,-5.97}{
+ \draw[fill=gray!45] (.08,\yy) ellipse[x radius=1.63,y radius=.36];
+ \draw (.08,\yy) ellipse[x radius=.37,y radius=.15];
+ \draw[fill=gray!45] (0,\yy) rectangle (.16,{\yy+.47});
+ \draw (3.06,{\yy+.57})--(1.10,{\yy+.57})--(1.10,{\yy+.27});
+ \draw[fill=gray!45] (.93,{\yy+.27}) rectangle (1.27,{\yy+.46});
+ \ifnum\idx>0 \draw[fill=gray!45] (.93,{\yy+.79}) rectangle (1.27,{\yy+.98}); \draw (1.10,{\yy+.65})--(1.10,{\yy+.79}); \fi
+ \pgfmathtruncatemacro\lo{8-2*\idx} \pgfmathtruncatemacro\hi{9-2*\idx}
+ \draw[<-] (-1.15,{\yy+.05})--(-1.86,{\yy+.32}) node[left]{盘面\hi};
+ \draw[<-] (-1.30,{\yy-.16})--(-1.86,{\yy-.48}) node[left]{盘面\lo};
+}
+\node[below] at (.08,-7.57){轴心};\node[below] at (3.15,-7.57){主杆};
+\draw[<-] (1.11,-5.61)--(1.77,-6.89) node[below]{读写磁头};
+\OSPanelText{a}{.1}{-8.53}{磁盘驱动器的结构}
+\begin{scope}[shift={(7.02,-3.78)},x=.91cm,y=.85cm]
+ \foreach \r in {.31,.47,.68,.87,1.10,1.34,1.58,1.86}{\draw (0,0) circle[radius=\r];}
+ \foreach \a in {0,45,...,315}{\draw[gray, line width=1pt] (0,0)--(\a:1.86);}
+ \node (sector) at (-2.47,1.33){扇区};
+ \foreach \a/\r in {105/1.38,142/1.0,155/.61}{\draw[->] (sector.east)--(\a:\r);}
+ \node (track) at (1.85,1.78){磁道};
+ \foreach \r in {.57,1.05,1.49,1.82}{\draw[->] (track.west)--(78:\r);}
+ \draw[<-] (17:1.44)--(2.13,.66) node[right]{磁道间隔};
+ \draw[<-] (0:1.56)--(2.1,-.91) node[right]{扇区间隔};
+\end{scope}
+\OSPanelText{b}{7.15}{-8.53}{磁盘的数据布局}
+\end{tikzpicture}
+\end{OSDiagram}
+
+一个物理记录存储在一个扇区上，磁盘上能存储的物理记录块数目是由扇区数、磁道数以及磁盘面数所决定的。例如，一个 10 GB 容量的磁盘，有 8 个双面可存储盘片，共 16 个存储面(盘面)，每面有 16383 个磁道(也称柱面)，63 个扇区。
+
+为了提高磁盘的存储容量，充分利用磁盘外面磁道的存储能力，现代磁盘不再把内外磁道划分为相同数目的扇区，而是利用外层磁道容量较内层磁道大的特点，将盘面划分成若干条环带，同一环带内的所有磁道具有相同的扇区数。显然外层环带的磁道拥有较内层环带的磁道更多的扇区。为了减少这种磁道和扇区在盘面分布的几何形式变化对驱动程序的影响，大多数现代磁盘都隐藏了这些细节，仅向操作系统提供虚拟几何的磁盘规格，而不是实际的物理几何规格。
+
+为了在磁盘上存储数据，必须先将磁盘低级格式化。\OSFigRef{os_disk_format}示出了一种温盘(温切斯
+\end{OSTopics}

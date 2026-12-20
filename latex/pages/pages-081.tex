@@ -1,0 +1,65 @@
+% Source physical 90; printed 81.
+\bookpaged{81}
+\begingroup\fontsize{10.35bp}{14.4bp}\selectfont
+\begin{sourcelist}[(\arabic*),start=3]
+\item 多对多模型，即将许多用户线程映射到同样数量或更少数量的内核线程上。如\hyperref[osfigTwoEighteen]{图\ref*{osfigTwoEighteen}(c)}所示，内核控制线程的数目可以根据应用进程和系统的不同而变化，可以比用户线程少，也可以与之相同。该模型结合上述两种模型的优点，它可以像一对一模型那样，使一个进程的多个线程并行地运行在多处理机系统上，也可像多对一模型那样，减少线程的管理开销和提高效率。
+\end{sourcelist}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.74cm,y=.7cm,font=\scriptsize,>=latex]
+\foreach \x/\n/\cap in {0/1/{(a) 多对一模型},4.65/2/{(b) 一对一模型},9.30/3/{(c) 多对多模型}}{
+\begin{scope}[shift={(\x,0)}]
+\draw (0,0) rectangle (3,3.15);
+\draw (0,1.57)--(3,1.57);
+\node[anchor=west] at (3.28,2.36){用户空间};
+\node[anchor=west] at (3.28,.76){内核空间};
+\draw (3.07,3.15) .. controls (3.22,3.02) and (3.07,2.45) .. (3.21,2.36) .. controls (3.07,2.27) and (3.22,1.70) .. (3.07,1.57);
+\draw (3.07,1.57) .. controls (3.22,1.44) and (3.07,.85) .. (3.21,.76) .. controls (3.07,.67) and (3.22,.13) .. (3.07,0);
+\node at (2.42,3.62){用户线程};
+\node at (2.54,-.30){核心线程};
+\node at (1.53,-.83){\cap};
+\ifnum\n=1
+ \foreach \a in {.97,1.40,1.83}{\draw (\a-.1,1.96) rectangle (\a+.1,2.78);\draw[->] (2.43,3.44)--(\a+.02,2.78);\draw (\a,1.96)--(\a,1.77);}
+ \draw (.97,1.77)--(1.83,1.77);
+ \draw (1.4,1.77)--(1.4,1.2);
+ \draw (1.3,.35) rectangle (1.5,1.2);
+ \draw[->] (2.49,-.14)--(1.51,.68);
+\else
+ \ifnum\n=2
+ \foreach \a in {.58,.99,1.40,1.81}{\draw (\a-.1,1.96) rectangle (\a+.1,2.78);\draw[->] (2.19,3.44)--(\a+.02,2.78);\draw (\a,1.96)--(\a,1.2);\draw (\a-.1,.35) rectangle (\a+.1,1.2);\draw[->] (2.49,-.14)--(\a,.35);}
+ \else
+ \foreach \a in {.58,.99,1.40,1.81,2.22}{\draw (\a-.1,1.96) rectangle (\a+.1,2.78);\draw[->] (1.89,3.44)--(\a+.02,2.78);\draw (\a,1.96)--(\a,1.77);}
+ \draw (.58,1.77)--(2.22,1.77);
+ \draw (1.40,1.77)--(1.40,1.37);
+ \draw (.99,1.37)--(1.81,1.37);
+ \foreach \a in {.99,1.40,1.81}{\draw (\a,1.37)--(\a,1.2);\draw (\a-.1,.35) rectangle (\a+.1,1.2);\draw[->] (2.17,-.14)--(\a,.35);}
+ \fi
+\fi
+\end{scope}}
+\end{tikzpicture}
+\caption{多线程模型}\label{osfigTwoEighteen}
+\end{sourcefigure}
+\booksubsection{线程的实现}{ossecTwoEightTwo}
+\begin{bookbody}
+不论是进程还是线程，都必须直接或间接地取得内核的支持。由于内核支持线程可以直接利用系统调用为它服务，故线程的控制相当简单；而用户级线程必须借助于某种形式的中间系统的帮助方能取得内核的服务，故在对线程的控制上要稍复杂些。
+\end{bookbody}
+\osresetitems
+\begin{osnumbereditem}{内核支持线程的实现}
+\noindent\begin{minipage}[t]{.61\linewidth}\setlength{\parindent}{2em}
+在仅设置了内核支持线程的OS中，一种可能的线程控制方法是，系统在创建一个新进程时，便为它分配一个任务数据区PTDA(Per Task Data Area)，其中包括若干个线程控制块TCB空间，如\osfigref{osfigTwoNineteen}所示。在每一个TCB中可保存线程标识符、优先级、线程运行的CPU状态等信息。虽然这些信息与用户级线程TCB中的信息相同，但现在却是被保存在内核空间中。
+\end{minipage}\hfill
+\begin{minipage}[t]{.37\linewidth}\vspace{0pt}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.68cm,y=.58cm,font=\small]
+\draw (0,0) rectangle (4.85,3);
+\node[anchor=west] at (.24,2.64){PTDA\qquad 进程资源};
+\foreach \y/\a in {1.92/1,1.19/2,.46/3}{\node[anchor=west] at (.24,\y){TCB \#\a};}
+\end{tikzpicture}
+\caption{任务数据区空间}\label{osfigTwoNineteen}
+\end{sourcefigure}
+\end{minipage}\par
+
+每当进程要创建一个线程时，便为新线程分配一个TCB，将有关信息填入该TCB中，并为之分配必要的资源，如为线程分配数百至数千个字节的栈空间和局部存储区，于是新创建的线程便有条件立即执行。当PTDA中的所有TCB空间已用完，而进程又要创建新的线程时，只要其所创建的线程数目未超过系统的允许值(通常为数十至数百个)，系统可再为之分配新的TCB空间；在撤消一个线程时，也应回收该线程的所有资源和TCB。可见，内核支持线程的创建、撤消均与进程的相类似。在有的系统中为了减少在创建和撤消一个线程时的开销，在撤消一个线程时并不立即回收该线程的资源和TCB，这样，当以后再要创建一个新线程时，便可直接利用已被撤消但仍保持有资源的TCB作为新线程的TCB。
+
+内核支持线程的调度和切换与进程的调度和切换十分相似，也分抢占式方式和非抢占方式两种。在线程的调度算法上，同样可采用时间片轮转法、优先权算法等。当线程调度
+\end{osnumbereditem}
+\endgroup

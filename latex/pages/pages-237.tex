@@ -1,0 +1,49 @@
+\OSLeaf{237}
+\noindent 目录的检索速度和文件系统的性能。主目录在这里被称为根目录，在每个文件目录中，只能有一个根目录，每个文件和每个目录都只能有一个父目录。把数据文件称为树叶，其它的目录均作为树的结点，或称为子目录。\OSFigRef{os_tree_directory_diagram}示出了树形结构目录。
+
+\begin{OSDiagram}{os_tree_directory_diagram}{多级目录结构}
+\begin{tikzpicture}[x=.90cm,y=.71cm,font=\scriptsize]
+\def\DirRecord#1#2#3#4{
+ \node[left] at (#1,{#2-.19}){#3};
+ \foreach[count=\j from 1] \col in {#4}{
+  \pgfmathsetmacro\xx{#1+.73*(\j-1)}
+  \draw (\xx,#2) rectangle ++(.73,-.68);
+  \draw (\xx,{#2-.34})--++(.73,0);
+  \node at (\xx+.365,{#2-.17}){\col};
+  \coordinate(d#3-\j) at (\xx+.365,{#2-.51});
+  \ifx\col\EmptyColumn\else\fill (d#3-\j) circle[radius=.9pt];\fi
+ }
+ \coordinate (d#3-top) at (#1,#2);
+}
+\def\EmptyColumn{F}
+\DirRecord{4.35}{0}{1}{A,B,C}
+\DirRecord{1.28}{-1.32}{2}{A,B,D}
+\DirRecord{4.35}{-1.32}{3}{F,E,D}
+\DirRecord{7.42}{-1.32}{4}{G,A}
+\DirRecord{.56}{-2.52}{5}{A,C}
+\DirRecord{2.1}{-4.24}{12}{J,N,K}
+\DirRecord{5.05}{-4.24}{13}{J,M,K}
+\DirRecord{7.98}{-4.24}{14}{A,H,F}
+\fill (d3-1) circle[radius=.9pt];
+\foreach \a/\b in {1-1/2-3,1-2/3-2,1-3/4-1,2-1/5-1,3-1/12-2,3-2/13-2,3-3/14-1}{
+ \draw[->] (d\a)--([yshift=10.2pt]d\b);
+}
+\foreach \num/\x/\y/\from in {6/2.54/-2.52/2-2,7/3.35/-2.52/2-3,8/8.05/-2.52/4-1,9/8.79/-2.52/4-2,10/.55/-3.90/5-1,11/1.46/-3.90/5-2,15/2.11/-5.62/12-1,16/3.03/-5.62/12-2,17/5.12/-5.62/13-1,18/6.11/-5.62/13-2,19/6.85/-5.62/13-3,20/8.36/-5.62/14-1,21/9.17/-5.62/14-2}{
+ \node[draw,circle,inner sep=0pt,minimum size=3.8mm] (leaf\num) at (\x,\y){};
+ \node[above left,inner sep=.1pt] at (leaf\num.north west){\num};
+ \draw[->] (d\from)--(leaf\num);
+}
+\draw[dashed,->] (d12-3) to[out=-70,in=-117] node[below]{b} ([yshift=-9pt]d13-top);
+\end{tikzpicture}
+\end{OSDiagram}
+
+图中，用方框代表目录文件，圆圈代表数据文件。在该树形结构目录中，主(根)目录中有三个用户的总目录项 A、B 和 C。在 B 项所指出的 B 用户的总目录 B 中，又包括三个分目录 F、E 和 D，其中每个分目录中又包含多个文件。如 B 目录中的 F 分目录中，包含 J 和 N 两个文件。为了提高文件系统的灵活性，应允许在一个目录文件中的目录项，既是作为目录文件的 FCB，又是数据文件的 FCB，这可用目录项中的一位来指示它是属于哪一种 FCB。例如，在\OSFigRef{os_tree_directory_diagram}中，用户 A 的总目录中，目录项 A 是目录文件的 FCB，而在 A 用户的总目录中目录项 B 和 D 则是数据文件的 FCB。
+\begin{OSTopics}[2]
+\OSTopic{路径名和当前目录}
+\begin{OSSubtopics}
+\OSSubtopic{路径名(path name)}
+在树形结构目录中，从根目录到任何数据文件都只有一条唯一的通路。在该路径上，从树的根(即主目录)开始，把全部目录文件名与数据文件名依次地用“/”连接起来，即构成该数据文件唯一的路径名。例如，在\OSFigRef{os_tree_directory_diagram}中用户 B 为访问文件 J，应使用其路径名 /B/F/J 来访问。
+\OSSubtopic{当前目录(Current Directory)}
+当一个文件系统含有许多级时，每访问一个文件，都要使用从树根开始，直到树叶(数据文件)为止的、包括各中间节点(目录)名的全路径名。这是相当麻烦的事，同时由于一个进程运行时所访问的文件大多仅局限于某个范围，因而非常不便。基于这一点，可为每个进程设置一个“当前目录”，又称为“工作目录”。进程对各文件的访问都相对于“当前目录”而进行。此时各文件所使用的路径名只需从当前目录开始，逐级经过中间的目录文件，最后到达要访问的数据文件。把这一路径上的全部目录文件名与数据文件名用“/”连接形成路径名，如用户 B 的当前目录是 F，则此时文件 J 的相对路径名仅是 J 本身。这样，把从当前目录开始直到数据文件为止所构成的路径名称为相对路径名(relative path name)，
+\end{OSSubtopics}
+\end{OSTopics}

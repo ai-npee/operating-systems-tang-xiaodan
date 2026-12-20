@@ -1,0 +1,32 @@
+% Source page: pages-056
+\bookpaged{56}
+一般“信号量集”还有下面几种特殊情况：
+\begin{sourcelist}[(\arabic*)]
+\item Swait(S, d, d)。此时在信号量集中只有一个信号量$S$，但允许它每次申请$d$个资源，当现有资源数少于$d$时，不予分配。
+\item Swait(S, 1, 1)。此时的信号量集已蜕化为一般的记录型信号量($S>1$时)或互斥信号量($S=1$时)。
+\item Swait(S, 1, 0)。这是一种很特殊且很有用的信号量操作。当$S\geq 1$时，允许多个进程进入某特定区；当$S$变为0后，将阻止任何进程进入特定区。换言之，它相当于一个可控开关。
+\end{sourcelist}
+\end{osnumbereditem}
+\booksubsection{信号量的应用}{ossecTwoFourFour}
+\osresetitems
+\begin{osnumbereditem}{利用信号量实现进程互斥}
+为使多个进程能互斥地访问某临界资源，只需为该资源设置一互斥信号量mutex，并设其初始值为1，然后将各进程访问该资源的临界区CS置于wait(mutex)和signal(mutex)操作之间即可。这样，每个欲访问该临界资源的进程在进入临界区之前，都要先对mutex执行wait操作，若该资源此刻未被访问，本次wait操作必然成功，进程便可进入自己的临界区，这时若再有其它进程也欲进入自己的临界区，由于对mutex执行wait操作定会失败，因而此时该进程阻塞，从而保证了该临界资源能被互斥地访问。当访问临界资源的进程退出临界区后，又应对mutex执行signal操作，以便释放该临界资源。利用信号量实现两个进程互斥的描述如下：
+\begin{sourcelist}[(\arabic*)]
+\item 设mutex为互斥信号量，其初值为1，取值范围为($-1$, $0$, $1$)。当mutex = 1时，表示两个进程皆未进入需要互斥的临界区；当mutex = 0时，表示有一个进程进入临界区运行，另外一个必须等待，挂入阻塞队列；当mutex = $-1$时，表示有一个进程正在临界区运行，另外一个进程因等待而阻塞在信号量队列中，需要被当前已在临界区运行的进程退出时唤醒。
+\item 代码描述：
+\end{sourcelist}
+\begin{bookcode}
+semaphore mutex=1;
+    P_A(){                           P_B(){
+    while(1) {                         while(1) {
+        wait(mutex);                       wait(mutex);
+        临界区;                            临界区;
+        signal(mutex);                     signal(mutex);
+        剩余区;                            剩余区;
+      }                                  }
+  }                                  }
+\end{bookcode}
+在利用信号量机制实现进程互斥时应该注意，wait(mutex)和signal(mutex)必须成对地出现。缺少wait(mutex)将会导致系统混乱，不能保证对临界资源的互斥访问；而缺少signal(mutex)将会使临界资源永远不被释放，从而使因等待该资源而阻塞的进程不能被唤醒。
+\end{osnumbereditem}
+\begin{osnumbereditem}{利用信号量实现前趋关系}
+还可利用信号量来描述程序或语句之间的前趋关系。设有两个并发执行的进程$P_1$和

@@ -1,0 +1,51 @@
+% Source physical 195; printed 186.
+\bookpaged{186}
+\begingroup\fontsize{10.35bp}{14.35bp}\selectfont
+\begin{bookcontinuation}
+其中，cpu-reg 是 CPU 的某个寄存器；dev-no 是指定的设备，即控制器地址；dev-reg 指定控制器中的寄存器。如果是将 CPU 寄存器中的内容存入内存的某个单元(k)中，将使用下面的指令：
+\end{bookcontinuation}
+\begin{programstatements}
+Store\quad cpu-reg, k
+\end{programstatements}
+\begin{bookbody}
+该方法的主要缺点是，访问内存和访问设备需要两种不同的指令。
+\end{bookbody}
+\begin{ositem}{2. 内存映像 I/O}
+在这种方式中，在编址上不再区分内存单元地址和设备控制器中的寄存器地址，都采用 \(k\)。当 \(k\) 值处于 \(0\sim n-1\) 范围时，被认为是内存地址，若 \(k\) 大于等于 \(n\) 时，被认为是某个控制器的寄存器地址。由\hyperref[osfigSixFive]{图6-5(b)}可以看出，当 \(k=n\) 时，表示设备控制器 0 的第 1 个寄存器 opcode 的地址。因此，如果要想将 CPU 寄存器中的内容传送到控制器 0 的第 1 个寄存器 opcode，只需要用下面的一般存储指令：
+\begin{programstatements}
+Store\quad cpu-reg, n
+\end{programstatements}
+内存映像 I/O 方式统一了对内存和对控制器的访问方法，这无疑将简化 I/O 的编程。
+\end{ositem}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.89cm,y=.59cm,font=\scriptsize]
+ \foreach \X in {0,5.3}{
+ \draw (\X,3.72) rectangle ++(3.2,2.22) node[midway]{内存};
+ \draw (\X-.37,3.72)--++(0,2.22);
+ \foreach \Y/\ln in {5.94/0,3.72/{\(n-1\)}}{
+  \draw (\X-.56,\Y)--++(.39,0);
+  \node[anchor=east] at (\X-.57,\Y){\ln};
+ }
+ \node at (\X-.37,6.24){地址};
+ \foreach \Y/\i in {3.43/0,1.40/1}{
+  \draw (\X,\Y) rectangle ++(3.2,-1.82);
+  \node[align=center] at (\X+2.43,\Y-.85){设备\\控制器\i};
+  \foreach[count=\t from 0] \lbl in {opcode,Operand 0,Operand 1,{\(\cdots\)}}{
+   \draw (\X,\Y-.36*\t) rectangle ++(1.60,-.36) node[midway]{\lbl};}
+ }
+ \node at (\X+1.60,-.66){\(\vdots\)};
+ }
+ \node[anchor=east] at (-.13,3.43){dev\_0};
+ \node[anchor=east] at (-.13,1.4){dev\_1};
+ \draw (4.93,3.72)--(4.93,-.42); \draw (4.73,-.42)--(5.12,-.42);
+ \foreach \y/\s in {3.40/n,3.12/{\(n+1\)},2.84/{\(n+2\)},2.51/{\(\vdots\)}}{\node[anchor=east] at (4.72,\y){\s};}
+ \node at (1.6,-1.18){(a) 采用特定的指令形式};
+ \node at (6.90,-1.18){(b) 内存映像I/O形式};
+\end{tikzpicture}
+\caption{设备寻址形式}\label{osfigSixFive}
+\end{sourcefigure}
+\booksubsection{I/O 通道}{ossecSixTwoFour}
+\begin{ositem}{1. I/O 通道设备的引入}
+虽然在 CPU 与 I/O 设备之间增加了设备控制器后，已能大大减少 CPU 对 I/O 的干预，但当主机所配置的外设很多时，CPU 的负担仍然很重。为此，在 CPU 和设备控制器之间又增设了 I/O 通道(I/O Channel)。其主要目的是为了建立独立的 I/O 操作，不仅使数据的传送能独立于 CPU，而且也希望有关对 I/O 操作的组织、管理及其结束处理尽量独立，以保证 CPU 有更多的时间去进行数据处理；或者说，其目的是使一些原来由 CPU 处理的 I/O 任务转由通道来承担，从而把 CPU 从繁杂的 I/O 任务中解脱出来。在设置了通道后，CPU 只需
+\end{ositem}
+\par\endgroup

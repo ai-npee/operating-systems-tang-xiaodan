@@ -1,0 +1,37 @@
+\OSLeaf{291}
+\noindent 自动执行 AUTOEXEC.BAT 文件，之后便把控制权交给暂存部分。暂存部分首先读入键盘缓冲区中的命令，判别其文件名、扩展名及驱动器名是否正确。若发现有错，在给出出错信息后返回；若无错，再识别该命令。一种简单的识别命令的方法是基于一张表格，其中的每一表目都由命令名及其处理程序的入口地址两项组成。如果暂存部分在该表中能找到键入的命令，且是内部命令，便可以直接从对应表项中获得该命令处理程序的入口地址，然后把控制权交给该处理程序去执行该命令。如果发现键入的命令不属于内部命令而是外部命令，则暂存部分还须为之建立命令行；再通过执行系统调用 exec 来装入该命令的处理程序，并得到其基地址；最后把控制权交给该程序去执行相应的命令。\OSFigRef{os_commandcom_flow} 示出了 MS-DOS 的 COMMAND.COM 的工作流程。
+
+\begin{OSDiagram}{os_commandcom_flow}{COMMAND.COM 的工作流程}
+\begin{tikzpicture}[x=.94cm,y=.67cm,font=\scriptsize,box/.style={draw,align=center,minimum width=2.7cm,minimum height=.35cm},ask/.style={diamond,aspect=4.9,draw,inner sep=1pt,minimum width=2.65cm}]
+ \node[box] (read) at (0,5.4){输入命令行};
+ \node[ask] (valid) at (0,4.28){命令合法否？};
+ \node[ask] (internal) at (0,2.98){是内部命令？};
+ \node[box] (extern) at (3.72,2.98){从外存调入外部命令执行};
+ \draw[->] (0,6.1)--(read) (read)--(valid) (valid)--node[right]{是}(internal) (internal)--node[above]{否}(extern);
+ \draw[->] (valid.east)--node[above]{否}(2.11,4.28)--(2.11,6.1)--(0,6.1);
+ \draw[->] (internal)--node[right]{是}(0,2.08);
+ \foreach \x/\nm in {-3.1/DIR,-1.03/Type,1.03/Copy,3.1/Date}{
+   \node[draw,align=center,minimum width=1.06cm] (cmd) at (\x,.99){\nm 命令\\处理程序};
+   \draw[->] (\x,2.08)--(cmd.north);
+   \draw (cmd.south)--(\x,.04);
+ }
+ \draw (-3.1,2.08)--(3.1,2.08) (-3.1,.04)--(3.1,.04);
+ \foreach \x in {-1.03,1.03}{\fill (\x,2.08) circle[radius=1.05pt] (\x,.04) circle[radius=1.05pt];}
+ \fill (0,.04) circle[radius=1.05pt] (0,6.1) circle[radius=1.05pt];
+ \node[box] (prompt) at (0,-.85){显示提示符};
+ \draw[->] (0,.04)--(prompt);
+ \draw[->] (prompt)--(0,-1.72)--(-4.16,-1.72)--(-4.16,6.1)--(0,6.1);
+\end{tikzpicture}
+\end{OSDiagram}
+
+\subsection{Shell 解释程序}\label{os_shell_interpreter}
+在 UNIX 或 Linux 系统中，Shell 是作为操作系统的最外层(也称为外壳)，是用户及应用程序与操作系统的接口，它是命令语言、命令解释程序及程序设计语言的统称。Shell 作为一个命令解释程序，用于对从标准输入或文件中读入的命令进行解释执行。例如，当用户在提示符下输入命令或其它程序向 Linux 传递命令时，都需经过 Shell 的解释，或称为识别，然后再传递给内核中相应的处理程序，由该程序去完成相应的操作。
+
+\begin{OSTopics}
+\OSTopic{Shell 命令的特点}
+前面我们介绍了 MS-DOS 的命令解释程序，它非常简单。而 Shell 命令解释程序就复杂得多，这主要是因为 Shell 命令的类型多而复杂所致。主要表现如下：
+\begin{OSItems}
+\item 一条命令行中含有多个命令。如果在一条命令行中仅有一个命令，那么命令解释程序便可以利用简单的命令表找到该命令的命令处理程序。然而在 Shell 的一条命令行中，可能含有多个不同的命令，由于每一条命令对应了一个处理程序，故在对一个命令行进行解释后，应产生多个命令处理程序(进程)。
+\item 具有不同的分隔符。在一条命令行中的每个命令之间都采取不同的分隔符。如利用“;”分隔符时，要求命令行中命令应顺序执行；如用“\&”分隔符时，要求命令行中前面的命令放在后台执行；如利用“\textbar”分隔符时，要求把前一条命令的输出作为后一条命令
+\end{OSItems}
+\end{OSTopics}

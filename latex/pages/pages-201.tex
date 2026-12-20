@@ -1,0 +1,48 @@
+\OSLeaf{201}
+\begin{OSTopics}[5]
+\OSTopic{独立于设备的逻辑数据块}
+\begin{OSColumns}{.59}{.385}
+不同类型的设备，其数据交换单位是不同的，读取和传输速率也各不相同，如字符型设备以单个字符(字)为单位，块设备是以一个数据块为单位。即使同一类型的设备，其数据交换单位的大小也是有差异的，如不同磁盘由于扇区大小的不同，可能造成数据块大小的不一致。设备独立性软件应能够隐藏这些差异而被逻辑设备使用，并向高层软件提供大小统一的逻辑数据块。与设备无关软件的功能如\OSFigRef{os_io_independent}所示。
+\OSColumnBreak{.385}
+\begin{OSDiagram}{os_io_independent}{与设备无关软件的功能层次}
+\begin{tikzpicture}
+\OSFieldTable{0}{0}{3.96}{.59}{设备驱动程序的统一接口,缓冲,错误报告,分配与释放专用设备,提供与设备无关的块大小}
+\end{tikzpicture}
+\end{OSDiagram}
+\end{OSColumns}
+\end{OSTopics}
+
+\subsection{设备分配}\label{os_device_alloc}
+系统为实现对独占设备的分配，必须在系统中配置相应的数据结构。
+\begin{OSTopics}
+\OSTopic{设备分配中的数据结构}
+在用于设备分配的数据结构中，记录了对设备或控制器进行控制所需的信息。在进行设备分配时需要如下的数据结构。
+\begin{OSSubtopics}
+\OSSubtopic{设备控制表 DCT}
+系统为每一个设备都配置了一张设备控制表，用于记录设备的情况，如\OSFigRef{os_dct}所示。
+
+\begin{OSDiagram}{os_dct}{设备控制表}
+\begin{tikzpicture}[x=.83cm,y=.75cm]
+\draw (0,0) rectangle (1.45,-4.20);
+\foreach \i in {1,2,3,4} {\draw (0,{-\i*.84}) -- ++(1.45,0);}
+\foreach \j/\l in {0/DCT1,2/DCT2,4/DCTn}{\node at (.725,{-.42-\j*.84}){\l};}
+\node[align=center,left] at (0,-2.1) {设\\备\\控\\制\\表\\集\\合};
+\draw[dashed,->] (1.45,-1.68) -- (3.35,-.58);
+\draw[dashed,->] (1.45,-3.36) -- (3.35,-3.94);
+\OSFieldTable{3.35}{-.58}{5.40}{.56}{设备类型：type,设备标识符：deviceid,设备状态：等待/不等待\quad 忙/闲,指向控制器表的指针,重复执行次数或时间,设备队列的队首指针}
+\end{tikzpicture}
+\end{OSDiagram}
+
+设备控制表中，除了有用于指示设备类型的字段 type 和设备标识字段 deviceid 外，还应含有下列字段：
+\begin{OSItems}
+\item 设备队列队首指针，凡因请求本设备而未得到满足的进程，应将其 PCB 按照一定的策略排成一个设备请求队列，其队首指针指向队首 PCB；
+\item 忙/闲标志，用于表示当前设备的状态是忙或闲；
+\item 与设备连接的控制器表指针，该指针指向该设备所连接的控制器的控制表；
+\item 重复执行次数，由于外部设备在传送数据时较易发生数据传送错误，因而在许多系统中规定了设备在工作中发生错误时应重复执行的次数，在重复执行时，若能恢复正常传送，则仍认为传送成功，仅当重复执行次数达到规定值仍不成功时，才认为传送失败。
+\end{OSItems}
+\OSSubtopic{控制器控制表、通道控制表和系统设备表}
+\begin{OSItems}
+\item 控制器控制表(COCT)。系统为每一个控制器都设置了用于记录控制器情况的控制
+\end{OSItems}
+\end{OSSubtopics}
+\end{OSTopics}

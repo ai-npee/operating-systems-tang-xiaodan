@@ -1,0 +1,36 @@
+\bookpaged{165}
+\begingroup\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\begin{bookcontinuation}
+近最久未使用的页面，须有寄存器和栈两类硬件之一的支持。
+\end{bookcontinuation}
+\begin{sourcelist}[\arabic*)]
+\item 寄存器
+
+为了记录某进程在内存中各页的使用情况，须为每个在内存中的页面配置一个移位寄存器，可表示为
+\[R=R_{n-1}R_{n-2}R_{n-3}\cdots R_{2}R_{1}R_{0}\]
+当进程访问某物理块时，要将相应寄存器的$R_{n-1}$位置成1。此时，定时信号将每隔一定时间(例如100 ms)将寄存器右移一位。如果我们把$n$位寄存器的数看作是一个整数，那么，具有最小数值的寄存器所对应的页面，就是最近最久未使用的页面。\osfigref{osfigFiveSix}示出了某进程在内存中具有8个页面、为每个内存页面配置一个8位寄存器时的LRU访问情况。这里，把8个内存页面的序号分别定为1～8。由图可以看出，第3个内存页面的$R$值最小，当发生缺页时，应首先将它置换出去。
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.83cm,y=.33cm,font=\small]
+\draw (0,0) rectangle (10.5,-9.3) (0,-1.75)--(10.5,-1.75) (0,0)--(2.5,-1.75);
+\node at (.75,-1.36){实 页}; \node at (1.96,-.50){R};
+\foreach \i in {0,...,7}{\draw (2.5+\i,0)--(2.5+\i,-9.3); \pgfmathtruncatemacro{\j}{7-\i}\node at (3+\i,-.95){$R_{\j}$};}
+\foreach \row [count=\i from 1] in {{0,1,0,1,0,0,1,0},{1,0,1,0,1,1,0,0},{0,0,0,0,0,1,0,0},{0,1,1,0,1,0,1,1},{1,1,0,1,0,1,1,0},{0,0,1,0,1,0,1,1},{0,0,0,0,0,1,1,1},{0,1,1,0,1,1,0,1}}{
+\node at (1.25,-1.32-\i*.95){\i};
+\foreach \v [count=\j from 0] in \row {\node at (3+\j,-1.32-\i*.95){\v};}}
+\end{tikzpicture}
+\caption{某进程具有8个页面时的LRU访问情况}\label{osfigFiveSix}
+\end{sourcefigure}
+\item 栈
+
+可利用一个特殊的栈保存当前使用的各个页面的页面号。每当进程访问某页面时，便将该页面的页面号从栈中移出，将它压入栈顶。因此，栈顶始终是最新被访问页面的编号，而栈底则是最近最久未使用页面的页面号。假定现有一进程，它分有五个物理块，所访问的页面的页面号序列为：
+\par{\centering 4，7，0，7，1，0，1，2，1，2，6\par}
+在前三次访问时，系统将依次将4、7、0放入栈中，4是栈底，0是栈顶；第四次是访问第7页，使7成为栈顶。在第八次访问页面2时，该进程的五个物理块都已装满，在第九和十次访问时，未发生缺页。在第11次访问页面6时发生了缺页，此时页面4是最近最久未被访问的页，应将它置换出去。随着进程的访问，栈中页面号的变化情况如\osfigref{osfigFiveSeven}所示。
+\end{sourcelist}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.70cm,y=.39cm,font=\small]
+\foreach \val [count=\i from 0] in {4,7,0,7,1,0,1,2,1,2,6}{\node at (\i,.40){\val};\draw (\i-.25,0) rectangle (\i+.25,-5); \foreach \j in {-1,-2,-3,-4}{\draw (\i-.25,\j)--(\i+.25,\j);}}
+\foreach \i/\a/\b/\c/\d/\e in {0/{}/{}/{}/{}/4,1/{}/{}/{}/7/4,2/{}/{}/0/7/4,3/{}/{}/7/0/4,4/{}/1/7/0/4,5/{}/0/1/7/4,6/{}/1/0/7/4,7/2/1/0/7/4,8/1/2/0/7/4,9/2/1/0/7/4,10/6/2/1/0/7}{\node at (\i,-.5){\a};\node at (\i,-1.5){\b};\node at (\i,-2.5){\c};\node at (\i,-3.5){\d};\node at (\i,-4.5){\e};}
+\end{tikzpicture}
+\caption{用栈保存当前使用页面时栈的变化情况}\label{osfigFiveSeven}
+\end{sourcefigure}
+\endgroup

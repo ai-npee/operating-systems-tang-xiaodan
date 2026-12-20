@@ -1,0 +1,43 @@
+% Source page: pages-063
+\bookpaged{63}
+\begin{bookcode}
+    }
+    void get(item x) {
+        if (count<=0) cwait(notempty);
+        x = buffer[out];
+        out = (out+1) % N;
+        count--;
+        csignal(notfull);
+    }
+    {   in=0;out=0;count=0; }
+}PC;
+\end{bookcode}
+在利用管程解决生产者-消费者问题时，其中的生产者和消费者可描述为：
+\begin{bookcode}
+void producer() {
+    item x;
+    while(TRUE) {
+        ...
+        produce an item in nextp;
+        PC.put(x);
+    }
+}
+void consumer() {
+    item x;
+    while(TRUE) {
+        PC.get(x);
+        consume the item in nextc;
+        ...
+    }
+}
+void main()   {
+    cobegin
+    proceducer();   consumer();
+    coend
+}
+\end{bookcode}
+\end{osnumbereditem}
+\booksubsection{哲学家进餐问题}{ossecTwoFiveTwo}
+\begin{bookbody}
+由Dijkstra提出并解决的哲学家进餐问题(The Dinning Philosophers Problem)是典型的同步问题。该问题是描述有五个哲学家共用一张圆桌，分别坐在周围的五张椅子上，在圆桌上有五个碗和五只筷子，他们的生活方式是交替地进行思考和进餐。平时，一个哲学家进行思考，饥饿时便试图取用其左右最靠近他的筷子，只有在他拿到两只筷子时才能进餐。进餐毕，放下筷子继续思考。
+\end{bookbody}

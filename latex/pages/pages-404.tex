@@ -1,0 +1,44 @@
+\OSLeaf{404}
+\begin{OSDiagram}{os_tcb_fig}{可信任计算基 TCB}
+\centering
+\begin{tikzpicture}[x=1cm,y=.77cm,font=\scriptsize]
+ \node[draw,rounded corners=4pt,minimum width=2.20cm,minimum height=.85cm,fill=black!35,align=center] (M) at (4,0){访问监视器\\（策略）};
+ \OSCylinder{4}{2.11}{.91}{.65}{.15}
+ \node[align=center] at (4,1.76){审核\\记录文件};
+ \OSCylinder{4}{-1.60}{1.48}{.82}{.18}
+ \draw[fill=black!38] (4,-1.60) ellipse [x radius=1.48,y radius=.18];
+ \node at (4,-1.60){安全核心数据库};
+ \node[align=center] at (4,-2.14){主体：安全许可\\对象：安全分类};
+ \foreach \p/\name/\y in {-.65/主体/-.27,7.2/对象/-.12}{
+  \foreach \d in {.60,.46,.32,.18,0}{\draw[fill=white] (\p+\d,\y+\d) rectangle ++(1.2,.52);}
+  \node at (\p+.6,\y+.26){\name};}
+ \draw[->] (.95,0)--(M.west);
+ \draw[->] (M.east)--(7.2,0);
+ \draw[->] (M.north)--(4,1.29);
+ \draw[->] ([xshift=-.29cm]M.south)--(3.71,-1.44);
+ \draw[->] (4.29,-1.44)--([xshift=.29cm]M.south);
+\end{tikzpicture}
+\end{OSDiagram}
+\begin{OSTopics}[2]
+\OSTopic{安全核心数据库}
+为了对用户的访问进行安全控制，在 TCB 中配置了一个安全核心数据库。在数据库内放入许多与安全有关的信息。其中最主要的是如下两个控制模型：
+\begin{OSItems}
+\item 访问控制模型，用于实现对用户访问文件的控制，其中列出了每个主体的访问权限和每个对象的保护属性。
+\item 信息流控制模型，用于控制信息流从一个实体沿着安全的途经流向另一个实体。
+\end{OSItems}
+\OSTopic{访问监视器}
+访问监视器是 TCB 中的一个重要组成部分，它基于主体和被访问对象的安全参数来控制主体对该对象的访问，实现有效的安全接入控制。访问监视器与安全核心数据库相连接，如 \OSFigRef{os_tcb_fig} 所示。访问监视器可以利用安全核心数据库中存放的访问控制文件和信息流控制文件对本次访问进行仲裁。访问监视器具有以下特性：
+\begin{OSItems}
+\item 完全仲裁。对每一次访问都实施安全规则，保证对主存、磁盘和磁带中数据的每一次访问，均须经由它们的控制。为了提高系统的速度，通常有一部分功能由硬件实现。
+\item 隔离。保证访问监视器和安全核心数据库的安全，任何攻击者都无法改变访问监视器的逻辑结构以及安全核心数据库中的内容。
+\item 可证实性。访问监视器的正确性必须是可证明的，即在数学上可以证明访问监视器执行了安全规定，并提供了完全仲裁和隔离。
+\end{OSItems}
+如果一个系统能具有上述三个特性，就可认为该系统就是一个可信任系统。在图中还有一个审计及记录文件，将所检测到的安全违规、安全核心数据库中的授权变化等重要安全事件都记录到审计文件中。
+\end{OSTopics}
+
+\subsection{设计安全操作系统的原则}\label{os_design_secure_os}
+如何设计一个高安全性的 OS，是当今人们面临的一种挑战。人们经过长期的努力，提出了若干设计安全 OS 的原则。
+\begin{OSTopics}
+\OSTopic{微内核原则}
+我们这里所说的微内核(通常将它们称为安全内核)，与前面所说的微内核有着某些相似之处，主要表现为：首先它们都非常小，易于保证它们的正确性；其次它们都采用了策
+\end{OSTopics}

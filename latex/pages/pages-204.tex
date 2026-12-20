@@ -1,0 +1,58 @@
+\OSLeaf{204}
+\begin{OSDiagram}{os_lut}{逻辑设备表}
+\setlength\tabcolsep{6pt}\renewcommand\arraystretch{1.12}
+\begin{minipage}[t]{.47\linewidth}\centering
+\begin{tabular}[t]{|c|c|c|}
+\hline 逻辑设备名&物理设备名&\shortstack{驱动程序\\入口地址}\\ \hline
+/dev/tty&3&1024\\ \hline
+/dev/printer&5&2046\\ \hline
+\(\vdots\)&\(\vdots\)&\(\vdots\)\\ \hline
+\end{tabular}\par\smallskip (a) 表一
+\end{minipage}\hfill
+\begin{minipage}[t]{.45\linewidth}\centering
+\begin{tabular}[t]{|c|c|}
+\hline \rule{0pt}{1.75em}逻辑设备名&系统设备表指针\\ \hline
+/dev/tty&3\\ \hline
+/dev/printer&5\\ \hline
+\(\vdots\)&\(\vdots\)\\ \hline
+\end{tabular}\par\smallskip (b) 表二
+\end{minipage}
+\end{OSDiagram}
+
+\begin{OSTopics}[2]
+\OSTopic{逻辑设备表的设置问题}
+在系统中可采取两种方式设置逻辑设备表：
+
+第一种方式，是在整个系统中只设置一张 LUT。由于系统中所有进程的设备分配情况都记录在同一张 LUT 中，因而不允许在 LUT 中具有相同的逻辑设备名，这就要求所有用户都不使用相同的逻辑设备名。在多用户环境下这通常是难以做到的，因而这种方式主要用于单用户系统中。
+
+第二种方式，是为每个用户设置一张 LUT。每当用户登录时，系统便为该用户建立一个进程，同时也为之建立一张 LUT，并将该表放入进程的 PCB 中。由于通常在多用户系统中都配置了系统设备表，故此时的逻辑设备表可以采用\OSSubFigRef{os_lut}{b}中的格式。
+\end{OSTopics}
+
+\section{用户层的 I/O 软件}\label{os_user_io}\label{ossecSixSix}
+一般而言，大部分的 I/O 软件都放在操作系统内部，但仍有一小部分在用户层，其中包括与用户程序链接在一起的库函数，以及完全运行于内核之外的假脱机系统等。
+
+\subsection{系统调用与库函数}\label{os_syscall_lib}
+\begin{OSTopics}
+\OSTopic{系统调用}
+一方面，为使诸进程能有条不紊地使用 I/O 设备，且能保护设备的安全性，不允许运行在用户态的应用进程去直接调用运行在核心态(系统态)的 OS 过程。但另一方面，应用进程在运行时，又必须取得 OS 所提供的服务，否则，应用程序几乎无法运行。为了解决此矛盾，OS 在用户层中引入了一个中介过程——系统调用，应用程序可以通过它间接调用 OS 中的 I/O 过程，对 I/O 设备进行操作。
+
+\begin{OSColumns}{.53}{.445}
+系统中会有许多系统调用，它们的实现方法是基本相同的。下面简单说明系统调用的执行过程。当应用程序需要执行某种 I/O 操作时，在应用程序中必须使用相应的系统调用。当 OS 捕获到应用程序中的该系统调用后，便将 CPU 的状态从用户态转换到核心态，然后转向操作系统中相应过程，由该过程完成所需的 I/O 操作。执行完成后，系统又将 CPU 状态从核心态转换到用户态，返回到应用程序继续执行。\OSFigRef{os_syscall}示出
+\OSColumnBreak{.445}
+\begin{OSDiagram}{os_syscall}{系统调用的执行过程}
+\begin{tikzpicture}[x=.87cm,y=.84cm]
+\node at (1,0){用户态}; \node at (4.1,0){内核态};
+\draw[dashed] (2.56,-.07)--(2.56,-3.70);
+\node[above] at (.82,-.84){用户程序};
+\draw (0,-.84) rectangle (1.64,-1.70);
+\node[align=center] at (.82,-1.27){系统调用\\命令};
+\draw[dashed] (0,-1.70)--(0,-2.74) (1.64,-1.70)--(1.64,-2.74);
+\draw (0,-2.74) rectangle (1.64,-3.61);
+\draw (3.8,-1.42) rectangle (5.61,-2.97);
+\node[above] at (4.70,-1.42){系统调用};
+\draw[->] (1.64,-1.70)--node[pos=.29,above]{调用}(3.8,-1.42);
+\draw[->] (3.8,-2.97)--node[pos=.66,below]{返回}(1.64,-2.74);
+\end{tikzpicture}
+\end{OSDiagram}
+\end{OSColumns}
+\end{OSTopics}

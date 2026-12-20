@@ -1,0 +1,31 @@
+\OSLeaf{297}
+\noindent 前用户以及有关空闲内存和磁盘空间大小等多方面的信息。
+
+\subsection{POSIX 标准}\label{os_posix_standard}
+目前许多操作系统都提供了上面所介绍的各种类型的系统调用，实现的功能也相类似，但在实现的细节和形式方面却相差很大，这种差异给实现应用程序与操作系统平台的无关性带来了很大的困难。为解决这一问题，国际标准化组织 ISO 给出的有关系统调用的国际标准 POSIX1003.1(Portable Operating System IX)，也称为“基于 UNIX 的可移植操作系统接口”。
+
+POSIX 定义了标准应用程序接口(API)，用于保证编制的应用程序可以在源代码一级上在多种操作系统上移植运行。只有符合这一标准的应用程序，才有可能完全兼容多种操作系统，即在多种操作系统下都能够运行。
+
+POSIX 标准定义了一组过程，这组过程是构造系统调用所必须的，通过调用这些过程所提供的服务，确定了一系列系统调用的功能。一般而言，在 POSIX 标准中，大多数的系统调用是一个系统调用直接映射一个过程，但也有一个系统调用对应若干个过程的情形，如当一个系统调用所需要的过程是其它系统调用的组合或变形时，则往往会对应多个过程。
+
+需要明确的是，POSIX 标准所定义的一组过程虽然指定了系统调用的功能，但并没有明确规定系统调用以什么形式实现，是库函数还是其它形式。如早期操作系统的系统调用使用汇编语言编写，这时的系统调用可看成扩展的机器指令，因而，能在汇编语言编程中直接使用。而在一些高级语言或 C 语言中，尤其是最新推出的一些操作系统，如 UNIX 新版本、Linux、Windows 和 OS/2 等，其系统调用干脆用 C 语言编写，并以库函数形式提供，所以在用 C 语言编制的应用程序中，可直接通过使用对应的库函数来使用系统调用，库函数的目的是隐藏访管指令的细节，使系统调用更像过程调用。但一般地说，库函数属于用户程序而非系统调用程序。如 \OSFigRef{os_system_interface_layers} 示出了 UNIX/Linux 的系统程序、库函数、系统调用的层次关系。
+
+\begin{OSDiagram}{os_system_interface_layers}{UNIX/Linux 系统程序、库函数、系统调用的分层关系}
+\begin{tikzpicture}[x=1.05cm,y=.93cm,font=\small]
+ \draw (-.94,3.03) rectangle (.94,3.70);
+ \draw (-2.59,1.99) rectangle (2.59,3.03);
+ \draw (-3.28,.92) rectangle (3.28,1.99);
+ \draw (-3.92,-.16) rectangle (3.92,.92);
+ \node at (0,3.37){用户};
+ \node[align=center] at (0,2.50){标准系统程序(实用程序)\\系统程序：汇编、编译、编辑、Shell};
+ \node[align=center] at (0,1.46){标准库函数\\标准函数：打开、关闭、读、写、创建、撤销};
+ \node[align=center] at (0,.38){操作系统\\系统调用：进程管理、存储管理、文件管理、设备管理};
+ \node[draw,minimum width=1.8cm,minimum height=.58cm] (a) at (3.67,3.83){用户接口};
+ \node[draw,minimum width=1.8cm,minimum height=.58cm] (b) at (4.99,2.88){库函数接口};
+ \node[draw,minimum width=1.8cm,minimum height=.58cm] (c) at (5.72,1.91){系统调用接口};
+ \draw[->] (a.south west)--(1.00,3.08) (b.south west)--(2.62,2.03) (c.south west)--(3.34,.96);
+\end{tikzpicture}
+\end{OSDiagram}
+
+\section{UNIX 系统调用}\label{ossecNineFive}
+在上一节中，我们对系统调用做了一般性的描述。为使读者能对系统调用有较具体的

@@ -1,0 +1,50 @@
+% Source physical 194; printed 185.
+\bookpaged{185}
+\begingroup\fontsize{10.35bp}{14.30bp}\selectfont
+\begin{ositem}{2. 设备控制器的组成}
+由于设备控制器位于 CPU 与设备之间，它既要与 CPU 通信，又要与设备通信，还应具有按照 CPU 所发来的命令去控制设备工作的功能，因此，现有的大多数控制器都是由以下三部分组成：
+\begin{sourcelist}[(\arabic*)]
+\item 设备控制器与处理机的接口。该接口用于实现 CPU 与设备控制器之间的通信，在该接口中共有三类信号线：数据线、地址线和控制线。数据线通常与两类寄存器相连接：① 第一类是数据寄存器，在控制器中可以有一个或多个数据寄存器，用于存放从设备送来的数据(输入)，或从 CPU 送来的数据(输出)。② 第二类是控制/状态寄存器，在控制器中可以有一个或多个这类寄存器，用于存放从 CPU 送来的控制信息或设备的状态信息。
+\item 设备控制器与设备的接口。在一个设备控制器上，可以连接一个或多个设备。相应的，在控制器中便有一个或多个设备接口。在每个接口中都存在数据、控制和状态三种类型的信号。控制器中的 I/O 逻辑根据处理机发来的地址信号去选择一个设备接口。
+\item I/O 逻辑。I/O 逻辑用于实现对设备的控制。它通过一组控制线与处理机交互，处理机利用该逻辑向控制器发送 I/O 命令。每当 CPU 要启动一个设备时，一方面将启动命令发送给控制器，另一方面又同时通过地址线把地址发送给控制器，由控制器的 I/O 逻辑对收到的地址进行译码，再根据所译出的命令对所选设备进行控制。
+\end{sourcelist}
+设备控制器的组成示于\osfigref{osfigSixFour}中。
+\end{ositem}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.94cm,y=.68cm,font=\scriptsize, every node/.style={align=center,inner sep=2pt}]
+ \draw (0,0) rectangle (7.45,3.78);
+ \draw (.42,.19) rectangle (2.60,3.61);
+ \node[above] at (1.24,3.96){CPU与控制器接口};
+ \node[above] at (6.11,3.96){控制器与设备接口};
+ \node[draw,minimum width=1.72cm,minimum height=.48cm] (data) at (1.51,3.14){数据寄存器};
+ \node[draw,minimum width=1.72cm,minimum height=.70cm] (ctl) at (1.51,2.24){控制/状态\\寄存器};
+ \node[draw,minimum width=1.07cm,minimum height=1.18cm] (logic) at (4.11,1.01){I/O逻辑};
+ \node[draw,minimum width=1.19cm,minimum height=1.16cm] (e1) at (6.18,3.02){控制器\\与设备\\接口1};
+ \node[draw,minimum width=1.19cm,minimum height=1.16cm] (en) at (6.18,.92){控制器\\与设备\\接口i};
+ \node at (6.18,1.95){\(\vdots\)};\node at (4.98,1.0){\(\vdots\)};
+ \draw[<->] (-1.30,3.14)--node[above]{数据线}(data.west);
+ \draw[->] (-1.30,1.47)--node[above]{地址线}(3.52,1.47);
+ \draw[->] (-1.30,.55)--node[above]{控制线}(3.52,.55);
+ \draw[<->] (data.east)-|(4.48,1.58);
+ \draw[<-] (ctl.east)-|(3.82,1.58);
+ \draw[->] (4.70,1.48)--(5.0,1.48)|-(e1.west);
+ \draw[<-] (4.70,.53)--(5.14,.53)|-(en.west);
+ \foreach \Y in {3.38,1.29}{
+  \draw[<->] (6.825,\Y)--(7.84,\Y) node[right]{数据};
+  \draw[<-] (6.825,\Y-.39)--(7.84,\Y-.39) node[right]{状态};
+  \draw[->] (6.825,\Y-.78)--(7.84,\Y-.78) node[right]{控制};
+ }
+\end{tikzpicture}
+\caption{设备控制器的组成}\label{osfigSixFour}
+\end{sourcefigure}
+\booksubsection{内存映像 I/O}{ossecSixTwoThree}
+\begin{bookbody}
+驱动程序将抽象 I/O 命令转换出的一系列具体的命令、参数等数据装入设备控制器的相应寄存器，由控制器来执行这些命令，具体实施对 I/O 设备的控制。这一工作可用如下两种方法完成：
+\end{bookbody}
+\begin{ositem}{1. 利用特定的 I/O 指令}
+在早期的计算机中，包括大型计算机，为实现 CPU 和设备控制器之间的通信，为每个控制寄存器分配一个 I/O 端口，这是一个 8 位或 16 位的整数，如\hyperref[osfigSixFive]{图6-5(a)}所示。另外还设置了一些特定的 I/O 指令。例如，为了将 CPU 寄存器中的内容复制到控制器寄存器中，所需使用的特定 I/O 指令可表示如下：
+\begin{programstatements}
+io-store\quad cpu-reg, dev-no, dev-reg
+\end{programstatements}
+\end{ositem}
+\par\endgroup

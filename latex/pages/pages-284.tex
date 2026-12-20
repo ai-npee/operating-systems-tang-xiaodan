@@ -1,0 +1,40 @@
+\OSLeaf{284}
+\begingroup\fontsize{10.2bp}{14.30bp}\selectfont
+\begin{OSItems}[2]
+\item C Shell。C Shell 是一种比 B Shell 更适于编程的 Shell，是标准 BSD(Berkeley System Distribution)命令解释。它的名字是 C Sh，其语法与 C 语言很相似，用 \% 作为提示符。随着 UNIX 系统标准化的发展，使用 UNIX 作为操作系统的工作站，大都同时支持 B Shell 和 C Shell。
+
+C Shell 不仅和 B Shell 提示符兼容，而且还提供比 B Shell 更多的提示符参数。例如，C Shell 可以使用许多特殊的字符，当输入这类字符时，可以执行许多特殊的功能，例如，惊叹号(!)表示重复执行命令，两个惊叹号(!!)表示重复执行最后输入的命令。在 Linux 系统中，与 C Shell 对应的是 Tcsh。Tcsh 也是 C Shell 的一个扩展版本，包括命令行编辑、可编程单词补全、拼写校正、历史命令替换、作业控制等。
+\item Korn Shell。Korn Shell 集合了 C Shell 和 B Shell 的优点，并且和 B Shell 完全兼容，它的名字是 K Sh。对应地，Linux 系统提供了 Pdksh，也是对 Korn Shell 的扩展，它支持任务控制，可以在命令行上挂起、后台执行、唤醒或终止程序。
+\end{OSItems}
+
+\subsection{简单命令的类型}\label{os_simple_command_types}
+根据简单命令功能的不同，可将它们分成如下五大类：
+
+\begin{OSTopics}
+\OSTopic{进入与退出系统}
+\begin{OSItems}
+\item 进入系统，也称为注册。事先，用户须与系统管理员商定一个唯一的用户名。管理员用该名字在系统文件树上为用户建立一个子目录树的根结点。当用户打开自己的终端时，屏幕上会出现 Login: 提示，这时用户便可键入自己的注册名，并用回车符结束。然后，系统又询问用户口令，用户可用回车符或事先约定的口令键入。在通过这两步检查后，才能出现系统提示符，以提示用户可以使用系统。若任一步有错，系统均会提示要用户重新键入。
+\item 退出系统。每当用户用完系统后，应向系统报告自己要退出。系统得知后，马上为用户记账，清除用户的使用环境。如果用户使用的是多终端中的一个终端，为了退出，用户只须按下 Control-D 键即可，系统会重新给出提示符即 Login，以表明该终端可供另一新用户使用。用户的进入与退出过程是由系统直接调用 Login 及 Logout 程序完成的。
+\end{OSItems}
+
+\OSTopic{文件操作命令}
+\begin{OSItems}
+\item 显示文件内容命令 cat。如果用户想了解自己在当前目录中的某个或某几个指定文件的内容时，便可使用下述格式的 cat 命令：
+\begin{OSCode}
+\OSCodeLine{0}{\$ cat filename1 filename2}
+\end{OSCode}
+\noindent 执行上述命令后，将按参数指定的顺序，依次把所列名字的文件内容送屏幕显示。若键入的文件名有错，或该文件不在当前目录下，则该命令执行结果将显示指定文件不能打开的信息。
+\item 复制文件副本的命令 cp。其格式为：
+\begin{OSCode}
+\OSCodeLine{0}{cp source target}
+\end{OSCode}
+\noindent 该命令用于对已存在的文件 source 建立一个名为 target 的副本。
+\item 对已有文件改名的命令 mv。其格式为：
+\begin{OSCode}
+\OSCodeLine{0}{mv oldname newname}
+\end{OSCode}
+\noindent 用于把原来的老名字改成指定的新名字。
+\item 撤消文件的命令 rm。它给出一个参数表，是要撤消的文件名清单。
+\end{OSItems}
+\end{OSTopics}
+\par\endgroup

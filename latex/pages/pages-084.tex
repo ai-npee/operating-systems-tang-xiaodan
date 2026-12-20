@@ -1,0 +1,46 @@
+% Source physical 93; printed 84.
+\bookpaged{84}
+\begingroup\fontsize{10.35bp}{14.5bp}\selectfont
+\begin{bookcontinuation}
+新恢复运行。为此，调用线程须调用一条被称为“等待线程终止”的连接命令来与该线程进行连接。如果在一个调用者线程调用“等待线程终止”的连接命令，试图与指定线程相连接时，若指定线程尚未被终止，则调用连接命令的线程将会阻塞，直至指定线程被终止后，才能实现它与调用者线程的连接并继续执行；若指定线程已被终止，则调用者线程不会被阻塞而是继续执行。
+\end{bookcontinuation}
+\vspace{13bp}
+\phantomsection\label{osexTwo}
+\pdfbookmark[1]{习题}{osquestionstwo}
+{\centering\sffamily\bfseries\Large 习\qquad 题\par}
+\medskip
+\begin{osexercises}
+\item\label{osexTwoA} 什么是前趋图？为什么要引入前趋图？
+\item\label{osexTwoB} 试画出下面四条语句的前趋图：
+\begin{programstatements}
+S1: a = x+y;\\
+S2: b = z+1;\\
+S3: c = a-b;\\
+S4: w = c+1;
+\end{programstatements}
+\item\label{osexTwoC} 为什么程序并发执行会产生间断性特征？
+\item\label{osexTwoD} 程序并发执行时为什么会失去封闭性和可再现性？
+\item\label{osexTwoE} 在操作系统中为什么要引入进程的概念？它会产生什么样的影响？
+\item\label{osexTwoF} 试从动态性、并发性和独立性上比较进程和程序。
+\item\label{osexTwoG} 试说明PCB的作用具体表现在哪几个方面，为什么说PCB是进程存在的唯一标志？
+\item\label{osexTwoH} PCB提供了进程管理和进程调度所需要的哪些信息？
+\item\label{osexTwoI} 进程控制块的组织方式有哪几种？
+\item\label{osexTwoJ} 何谓操作系统内核？内核的主要功能是什么？
+\item\label{osexTwoK} 试说明进程在\hyperref[osfigTwoFive]{三个基本状态之间转换}的典型原因。
+\item\label{osexTwoL} 为什么要引入挂起状态？该状态有哪些性质？
+\item\label{osexTwoM} 在进行进程切换时，所要保存的处理机状态信息有哪些？
+\item\label{osexTwoN} 试说明引起进程创建的主要事件。
+\item\label{osexTwoO} 试说明引起进程被撤消的主要事件。
+\item\label{osexTwoP} 在创建一个进程时所要完成的主要工作是什么？
+\item\label{osexTwoQ} 在撤消一个进程时所要完成的主要工作是什么？
+\item\label{osexTwoR} 试说明引起进程阻塞或被唤醒的主要事件是什么？
+\item\label{osexTwoS} 为什么要在OS中\hyperref[ossecTwoSevenOne]{引入线程}？
+\item\label{osexTwoT} 试说明线程具有哪些属性。
+\item\label{osexTwoU} 试从调度性、并发性、拥有资源及系统开销方面对\hyperref[ossecTwoSevenTwo]{进程和线程进行比较}。
+\item\label{osexTwoV} 线程控制块TCB中包含了哪些内容？
+\item\label{osexTwoW} 何谓用户级线程和内核支持线程？
+\item\label{osexTwoX} 试说明用户级线程的实现方法。
+\item\label{osexTwoY} 试说明内核支持线程的实现方法。
+\item\label{osexTwoZ} \hyperref[osfigTwoEighteen]{多线程模型}有哪几种类型？多对一模型有何优缺点？
+\end{osexercises}
+\endgroup

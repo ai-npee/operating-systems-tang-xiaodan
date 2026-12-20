@@ -1,0 +1,32 @@
+% Source physical 124; printed 115.
+\bookpaged{115}
+\begingroup\fontsize{10.35bp}{14.55bp}\selectfont
+\booksection{死锁的检测与解除}{ossecThreeEight}
+\begin{bookbody}
+如果在系统中，既不采取\hyperref[ossecThreeSix]{死锁预防}措施，也未配有\hyperref[ossecThreeSeven]{死锁避免}算法，系统很可能会发生死锁。在这种情况下，系统应当提供两个算法：
+
+① 死锁检测算法。该方法用于检测系统状态，以确定系统中是否发生了死锁。
+
+② 死锁解除算法。当认定系统中已发生了死锁，利用该算法可将系统从死锁状态中解脱出来。
+\end{bookbody}
+\booksubsection{死锁的检测}{ossecThreeEightOne}
+\begin{bookbody}
+为了能对系统中是否已发生了死锁进行检测，在系统中必须：① 保存有关资源的请求和分配信息；② 提供一种算法，它利用这些信息来检测系统是否已进入死锁状态。
+\end{bookbody}
+\osresetitems
+\begin{osnumbereditem}{资源分配图(Resource Allocation Graph)}
+系统死锁，可利用资源分配图来描述。该图是由一组结点\(N\)和一组边\(E\)所组成的一个对偶\(G=(N,E)\)，它具有下述形式的定义和限制：
+\begin{sourcelist}[(\arabic*)]
+\item 把\(N\)分为两个互斥的子集，即一组进程结点\(P=\{P_1,P_2,\dots,P_n\}\)和一组资源结点\(R=\{R_1,R_2,\dots,R_n\}\)，\(N=P\cup R\)。在\osfigref{osfigThreeNineteen}所示的例子中，\(P=\{P_1,P_2\}\)，\(R=\{R_1,R_2\}\)，\(N=\{R_1,R_2\}\cup\{P_1,P_2\}\)。
+\item 凡属于\(E\)中的一个边\(e\in E\)，都连接着\(P\)中的一个结点和\(R\)中的一个结点，\(e=\{P_i,R_j\}\)是资源请求边，由进程\(P_i\)指向资源\(R_j\)，它表示进程\(P_i\)请求一个单位的\(R_j\)资源。\(E=\{R_j,P_i\}\)是资源分配边，由资源\(R_j\)指向进程\(P_i\)，它表示把一个单位的资源\(R_j\)分配给进程\(P_i\)。\osfigref{osfigThreeNineteen}中示出了两个请求边和两个分配边，即\allowbreak{}\(E=\{(P_1,R_2),\allowbreak(R_2,P_2),\allowbreak(P_2,R_1),\allowbreak(R_1,P_1)\}\)。
+\end{sourcelist}
+\input{figures/resourcegraph}
+\begin{sourcefigure}
+\begin{tikzpicture}[scale=1.13,font=\small,>=latex]
+\osResourceGraph{2}
+\end{tikzpicture}
+\caption{每类资源有多个时的情况}\label{osfigThreeNineteen}
+\end{sourcefigure}
+我们用圆圈代表一个进程，用方框代表一类资源。由于一种类型的资源可能有多个，我们用方框中的一个点代表一类资源中的一个资源。此时，请求边是由进程指向方框中的\(R_j\)，而分配边则应始于方框中的一个点。\osfigref{osfigThreeTwenty}示出了一个资源分配图。图中，\(P_1\)进程已经分得了两个\(R_1\)资源，并又请求一个\(R_2\)资源；\(P_2\)进程分得了一个\(R_1\)和一个\(R_2\)资源，并又请求\(R_1\)资源。
+\end{osnumbereditem}
+\endgroup

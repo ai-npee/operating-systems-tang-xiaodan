@@ -1,0 +1,31 @@
+\OSLeaf{242}
+\begin{OSDiagram}{os_file_share_before_after}{进程 B 链接前后的情况}
+\begin{tikzpicture}[x=.87cm,y=.71cm,font=\scriptsize]
+\foreach \x/\name in {0/C,2.75/B,4.81/C,7.56/B}{
+ \node[above] at (\x+.70,0){\name 的目录};
+ \draw (\x,0) rectangle ++(1.40,-1.42);
+ \foreach \i in {1,2,3}{\draw (\x,{-.355*\i})--++(1.4,0);}
+ \fill (\x+.70,-1.25) circle[radius=1.0pt];
+}
+\foreach \x/\num/\desc in {.70/1/链接前,4.42/2/建立链接后,8.26/1/拥有者删除文件后}{
+ \draw (\x-.92,-2.36) rectangle (\x+.92,-3.55);
+ \node[align=center] at (\x,-2.93){owner=c\\count=\num};
+ \node[circle,draw,minimum size=4.50mm,inner sep=0pt] (f) at (\x,-4.47){};
+ \draw[->] (\x,-3.55)--(f);
+ \node[below] at (f.south){\desc};
+}
+\draw[->] (.70,-1.25)--(.25,-2.36);
+\draw[->] (3.45,-1.25)--(3.98,-2.36);\draw[->] (5.51,-1.25)--(4.86,-2.36);
+\draw[->] (8.26,-1.25)--(8.71,-2.36);
+\end{tikzpicture}
+\end{OSDiagram}
+
+\subsection{利用符号链接实现文件共享}\label{os_symbolic_file_share}
+\begin{OSTopics}
+\OSTopic{利用符号链接(Symbolic Linking)的基本思想}
+利用符号链接实现文件共享的基本思想，是允许一个文件或子目录有多个父目录，但其中仅有一个作为主(属主)父目录，其它的几个父目录都是通过符号链接方式与之相链接的(简称链接父目录)。\OSFigRef{os_file_symbolic_diagram}及\OSFigRef{os_file_dag_diagram}基本相同，差别仅在于将原图中的某些实线改为虚线，如在\OSFigRef{os_file_dag_diagram}中有三条实线指向了文件 F8。而在\OSFigRef{os_file_symbolic_diagram}中仅有 D6 指向 F8 的一条实线，另外两条都已成为虚线。这表示 F8 仍然有三个父目录，但只有 D6 才是其主父目录，而 D5 和 D3 都是链接父目录。类似地，D6 的主父目录是 D2，D1 是链接父目录。这样做的最大好处是，属主结构(用实线连接起来的结构)仍然是简单树，这对文件的删除、查找等都更为方便。
+
+\begin{OSDiagram}{os_file_symbolic_diagram}{使用符号链接的目录层次}
+\def\OSDagOptional{dashed}\input{assets/fig-dag.tex}
+\end{OSDiagram}
+\end{OSTopics}

@@ -1,0 +1,26 @@
+\OSLeaf{219}
+\noindent 小型机器和网络中的磁盘调度。但也存在这样的问题：当磁头刚从里向外移动而越过了某一磁道时，恰好又有一进程请求访问此磁道，这时，该进程必须等待，待磁头继续从里向外，然后再从外向里扫描完处于外面的所有要访问的磁道后，才处理该进程的请求，致使该进程的请求被大大地推迟。为了减少这种延迟，CSCAN 算法规定磁头单向移动，例如，只是自里向外移动，当磁头移到最外的磁道并访问后，磁头立即返回到最里的欲访问磁道，亦即将最小磁道号紧接着最大磁道号构成循环，进行循环扫描。采用循环扫描方式后，上述请求进程的请求延迟将从原来的 \(2T\) 减为 \(T+S_{\mathrm{max}}\)，其中 \(T\) 为由里向外或由外向里单向扫描完要访问的磁道所需的寻道时间，而 \(S_{\mathrm{max}}\) 是将磁头从最外面被访问的磁道直接移到最里面欲访问的磁道的寻道时间(或相反)。\OSFigRef{os_cscan_trace}示出了 CSCAN 算法对 9 个进程调度的次序及每次磁头移动的距离。
+
+\begin{OSTwinDiagrams}
+\begin{OSDiagram}{os_scan_trace}{SCAN 调度算法示例}
+\begin{OSDiskTrace}{\shortstack{(从100\# 磁道开始，向磁道号\\增加方向访问)}}{27.8}
+150&50\\ \hline 160&10\\ \hline 184&24\\ \hline 90&94\\ \hline 58&32\\ \hline 55&3\\ \hline 39&16\\ \hline 38&1\\ \hline 18&20\\ \hline
+\end{OSDiskTrace}
+\end{OSDiagram}
+\OSTwinBreak
+\begin{OSDiagram}{os_cscan_trace}{CSCAN 调度算法示例}
+\begin{OSDiskTrace}{\shortstack{(从100\# 磁道开始，向磁道号\\增加方向访问)}}{35.8}
+150&50\\ \hline 160&10\\ \hline 184&24\\ \hline 18&166\\ \hline 38&20\\ \hline 39&1\\ \hline 55&16\\ \hline 58&3\\ \hline 90&32\\ \hline
+\end{OSDiskTrace}
+\end{OSDiagram}
+\end{OSTwinDiagrams}
+
+\begin{OSTopics}[3]
+\OSTopic{NStepSCAN 和 FSCAN 调度算法}
+\begin{OSSubtopics}
+\OSSubtopic{NStepSCAN 算法}
+在 SSTF、SCAN 及 CSCAN 几种调度算法中，都可能出现磁臂停留在某处不动的情况，例如，有一个或几个进程对某一磁道有较高的访问频率，即这个(些)进程反复请求对某一磁道的 I/O 操作，从而垄断了整个磁盘设备。我们把这一现象称为“磁臂粘着”(Armstickiness)。在高密度磁盘上容易出现此情况。N 步 SCAN 算法是将磁盘请求队列分成若干个长度为 N 的子队列，磁盘调度将按 FCFS 算法依次处理这些子队列。而每处理一个队列时又是按 SCAN 算法，对一个队列处理完后，再处理其他队列。当正在处理某子队列时，如果又出现新的磁盘 I/O 请求，便将新请求进程放入其他队列，这样就可避免出现粘着现象。当 N 值取得很大时，会使 N 步扫描法的性能接近于 SCAN 算法的性能；当 N=1 时，N 步 SCAN 算法便蜕化为 FCFS 算法。
+\OSSubtopic{FSCAN 算法}
+FSCAN 算法实质上是 N 步 SCAN 算法的简化，即 FSCAN 只将磁盘请求队列分成两个
+\end{OSSubtopics}
+\end{OSTopics}

@@ -1,0 +1,64 @@
+% Source physical 138; printed 129.
+\bookpaged{129}
+\begingroup\fontsize{10.35bp}{14.25bp}\selectfont
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.97cm,y=.85cm,font=\small,>=latex,
+ block/.style={draw,minimum width=3.85cm,minimum height=.44cm,align=center,inner sep=2pt},
+ rounded/.style={block,rounded corners=4pt,minimum width=1.28cm}]
+\node[block] (start) at (0,9.23){从头开始查表};
+\foreach \y/\t in {7.78/检索完否？,6.20/{m.size>u.size?},4.60/{m.size\( - \)u.size\(\le\)size?}}{
+ \draw (-1.97,\y)--(0,\y+.57)--(1.97,\y)--(0,\y-.57)--cycle;
+ \node at (0,\y){\t};
+}
+\node[rounded] (returntop) at (3.72,7.78){返回};
+\node[block] (next) at (4.58,6.20){继续检索下一个表项};
+\node[block] (split) at (0,3.18){从该分区中划出\\u.size大小的分区};
+\node[block] (remove) at (4.46,3.18){将该分区从链中移出};
+\node[block] (give) at (0,1.61){将该分区分配给请求者，\\修改有关数据结构};
+\node[rounded] (returnbottom) at (0,.54){返回};
+\draw[->] (start)--(0,8.35);
+\draw[->] (1.97,7.78)--(returntop) node[midway,above]{Y};
+\draw[->] (0,7.21)--(0,6.77) node[midway,right]{N};
+\draw[->] (1.97,6.20)--(next) node[midway,above]{N};
+\draw[->] (next.east)--(7.04,6.20)--(7.04,8.64)--(0,8.64);
+\draw[->] (0,5.63)--(0,5.17) node[midway,right]{Y};
+\draw[->] (0,4.03)--(split) node[midway,right]{N};
+\draw[->] (1.97,4.60)--(4.46,4.60) node[midway,above]{Y}--(remove);
+\draw[->] (remove.south)--(4.46,2.46)--(0,2.46);
+\draw[->] (split)--(give);
+\draw[->] (give)--(returnbottom);
+\end{tikzpicture}
+\caption{内存分配流程}\label{osfigFourEight}
+\end{sourcefigure}
+\begin{bookbody}
+2) 回收内存
+
+当进程运行完毕释放内存时，系统根据回收区的首址，从空闲区链(表)中找到相应的插入点，此时可能出现以下四种情况之一：
+\begin{sourcelist}[(\arabic*)]
+\item 回收区与插入点的前一个空闲分区\(F_1\)相邻接，见\hyperref[osfigFourNine]{图\ref*{osfigFourNine}(a)}。此时应将回收区与插入点的前一分区合并，不必为回收分区分配新表项，而只需修改其前一分区\(F_1\)的大小。
+\item 回收分区与插入点的后一空闲分区\(F_2\)相邻接，见\hyperref[osfigFourNine]{图\ref*{osfigFourNine}(b)}。此时也可将两分区合并，形成新的空闲分区，但用回收区的首址作为新空闲区的首址，大小为两者之和。
+\item 回收区同时与插入点的前、后两个分区邻接，见\hyperref[osfigFourNine]{图\ref*{osfigFourNine}(c)}。此时将三个分区合并，使用\(F_1\)的表项和\(F_1\)的首址，取消\(F_2\)的表项，大小为三者之和。
+\end{sourcelist}
+\end{bookbody}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.96cm,y=.76cm,font=\small]
+\foreach \x/\n in {0/a,2.77/b,5.54/c}{
+ \begin{scope}[shift={(\x,0)}]
+ \draw (0,0) rectangle (2.25,2.7);
+ \foreach \y in {.54,1.08,1.62,2.16}{\draw (0,\y)--(2.25,\y);}
+ \node at (1.13,2.43){…};
+ \node at (1.13,.27){…};
+ \node at (1.13,1.35){回收区};
+ \node[below] at (1.13,-.15){(\n)};
+ \end{scope}
+}
+\fill[black!54] (0,.54) rectangle (2.25,1.08);
+\fill[black!54] (2.77,1.62) rectangle (5.02,2.16);
+\node at (1.13,1.89){\(F_1\)};
+\node at (3.9,.81){\(F_2\)};
+\node at (6.67,1.89){\(F_1\)};
+\node at (6.67,.81){\(F_2\)};
+\end{tikzpicture}
+\caption{内存回收时的情况}\label{osfigFourNine}
+\end{sourcefigure}
+\endgroup

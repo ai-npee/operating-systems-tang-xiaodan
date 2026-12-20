@@ -1,0 +1,36 @@
+% Source page: pages-049
+\bookpaged{49}
+\normalsize
+\noindent 消费者进程能并发执行，在两者之间设置了一个具有$n$个缓冲区的缓冲池。生产者进程将其所生产的产品放入一个缓冲区中；消费者进程可从一个缓冲区中取走产品去消费。尽管所有的生产者进程和消费者进程都是以异步方式运行的，但它们之间必须保持同步，既不允许消费者进程到一个空缓冲区去取产品，也不允许生产者进程向一个已装满产品且尚未被取走的缓冲区中投放产品。
+
+我们可利用一个数组buffer来表示上述的具有$n$个缓冲区的缓冲池。每投入(或取出)一个产品时，缓冲池buffer中暂存产品(或已取走产品的空闲单元)的数组单元指针in(或out)加1。由于这里由buffer组成的缓冲池是被组织成循环缓冲的，故应把输入指针in(或输出指针out)加1，表示成in = (in+1) \% n(或out = (out+1) \% n)。当(in+1) \% n=out时表示缓冲池满；而in=out则表示缓冲池空。此外，还引入了一个整型变量counter，其初始值为0。每当生产者进程向缓冲池中投放(或取走)一个产品后，使counter加1(或减1)。生产者和消费者两进程共享下面的变量：
+\begin{bookcode}
+int in=0, out=0, count=0;
+item buffer[n];
+\end{bookcode}
+\noindent 指针in和out初始化为0。在生产者进程中使用一局部变量nextp，用于暂时存放每次刚刚生产出来的产品；而在消费者进程中，则使用一个局部变量nextc，用于存放每次要消费的产品。
+\begin{bookcode}
+void producer(){
+    while(1){
+        produce an item in nextp;
+        ...
+        while (counter==n)
+        ;
+        buffer [in] = nextp;
+        in = (in+1) % n;
+        counter++;
+    }
+};
+void consumer()
+{
+    while(1){
+        while (counter==0)
+        ;
+        nextc=buffer [out] ;
+        out = (out+1) % n;
+        counter--;
+        consumer the item in nextc;
+        ...
+    }
+};
+\end{bookcode}

@@ -1,0 +1,62 @@
+% Source physical 123; printed 114.
+\bookpaged{114}
+\begingroup\fontsize{10.35bp}{14.65bp}\selectfont
+\begin{sourcelist}[(\arabic*),start=2]
+\item \(P_1\)请求资源：\(P_1\)发出请求向量\(\mathrm{Request}_1(1,0,2)\)，系统按银行家算法进行检查：
+
+① \(\mathrm{Request}_1(1,0,2)\le\mathrm{Need}_1(1,2,2)\)；
+
+② \(\mathrm{Request}_1(1,0,2)\le\mathrm{Available}(3,3,2)\)；
+
+③ 系统先假定可为\(P_1\)分配资源，并修改Available、\(\mathrm{Allocation}_1\)和\(\mathrm{Need}_1\)向量，由此形成的资源变化情况如\osfigref{osfigThreeFifteen}中的圆括号所示；
+
+④ 再利用安全性算法检查此时系统是否安全，如\osfigref{osfigThreeSeventeen}所示。
+\end{sourcelist}
+\begin{sourcefigure}
+\small\setlength{\tabcolsep}{6.35pt}\renewcommand{\arraystretch}{1.39}
+\begin{tabular}{|c|ccc|ccc|ccc|ccc|c|}\hline
+资源情况&\multicolumn{3}{c|}{Work}&\multicolumn{3}{c|}{Need}&\multicolumn{3}{c|}{Allocation}&\multicolumn{3}{c|}{Work+Allocation}&\\\cline{2-13}
+进\quad 程&A&B&C&A&B&C&A&B&C&A&B&C&Finish\\\hline
+\(P_1\)&2&3&0&0&2&0&3&0&2&5&3&2&true\\
+\(P_3\)&5&3&2&0&1&1&2&1&1&7&4&3&true\\
+\(P_4\)&7&4&3&4&3&1&0&0&2&7&4&5&true\\
+\(P_0\)&7&4&5&7&4&3&0&1&0&7&5&5&true\\
+\(P_2\)&7&5&5&6&0&0&3&0&2&10&5&7&true\\\hline
+\end{tabular}
+\caption{\(P_1\)申请资源时的安全性检查}\label{osfigThreeSeventeen}
+\end{sourcefigure}
+\begin{bookbody}
+由所进行的安全性检查得知，可以找到一个安全序列\(\{P_1,P_3,P_4,P_2,P_0\}\)。因此，系统是安全的，可以立即将\(P_1\)所申请的资源分配给它。
+\begin{sourcelist}[(\arabic*),start=3]
+\item \(P_4\)请求资源：\(P_4\)发出请求向量\(\mathrm{Request}_4(3,3,0)\)，系统按银行家算法进行检查：
+
+① \(\mathrm{Request}_4(3,3,0)\le\mathrm{Need}_4(4,3,1)\)；
+
+② \(\mathrm{Request}_4(3,3,0)>\mathrm{Available}(2,3,0)\)，让\(P_4\)等待。
+\item \(P_0\)请求资源：\(P_0\)发出请求向量\(\mathrm{Request}_0(0,2,0)\)，系统按银行家算法进行检查：
+
+① \(\mathrm{Request}_0(0,2,0)\le\mathrm{Need}_0(7,4,3)\)；
+
+② \(\mathrm{Request}_0(0,2,0)\le\mathrm{Available}(2,3,0)\)；
+
+③ 系统暂时先假定可为\(P_0\)分配资源，并修改有关数据，如\osfigref{osfigThreeEighteen}所示。
+\end{sourcelist}
+\begin{sourcefigure}
+\small\setlength{\tabcolsep}{9.15pt}\renewcommand{\arraystretch}{1.39}
+\begin{tabular}{|c|ccc|ccc|ccc|}\hline
+资源情况&\multicolumn{3}{c|}{Allocation}&\multicolumn{3}{c|}{Need}&\multicolumn{3}{c|}{Available}\\\cline{2-10}
+进\quad 程&A&B&C&A&B&C&A&B&C\\\hline
+\(P_0\)&0&3&0&7&2&3&2&1&0\\
+\(P_1\)&3&0&2&0&2&0&&&\\
+\(P_2\)&3&0&2&6&0&0&&&\\
+\(P_3\)&2&1&1&0&1&1&&&\\
+\(P_4\)&0&0&2&4&3&1&&&\\\hline
+\end{tabular}
+\caption{为\(P_0\)分配资源后的有关资源数据}\label{osfigThreeEighteen}
+\end{sourcefigure}
+\begin{sourcelist}[(\arabic*),start=5]
+\item 进行安全性检查：可用资源\(\mathrm{Available}(2,1,0)\)已不能满足任何进程的需要，故系统进入不安全状态，此时系统不分配资源。
+\end{sourcelist}
+如果在银行家算法中把\(P_0\)发出的请求向量改为\(\mathrm{Request}_0(0,1,0)\)，系统是否能将资源分配给它，请读者考虑。
+\end{bookbody}
+\endgroup

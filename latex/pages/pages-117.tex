@@ -1,0 +1,39 @@
+% Source physical 126; printed 117.
+\bookpaged{117}
+\begingroup\fontsize{10.35bp}{14.5bp}\selectfont
+\begin{programstatements}
+\qquad for(all \(\mathrm{Request}_i\le\mathrm{Work}\)) \{\\
+\qquad\quad Work=Work + \(\mathrm{Allocation}_i\);\\
+\qquad\qquad \(L_i\cup L\);\\
+\qquad \}\\
+\quad \}\\
+\quad deadlock=\((L=\{P_1,\ P_2,\ \dots,\ P_n\})\);
+\end{programstatements}
+\booksubsection{死锁的解除}{ossecThreeEightTwo}
+\begin{bookbody}
+如果利用死锁检测算法检测出在系统中已发生了死锁，则应立即采取相应的措施，以解除死锁。最简单的处理措施就是立即通知操作员，请操作员来以人工方法处理死锁。另一种措施则是利用死锁解除算法，把系统从死锁状态中解脱出来。常用解除死锁的两种方法是：
+\begin{sourcelist}[(\arabic*)]
+\item 抢占资源。从一个或多个进程中抢占足够数量的资源，分配给死锁进程，以解除死锁状态。
+\item 终止(或撤消)进程。终止(或撤消)系统中的一个或多个死锁进程，直至打破循环环路，使系统从死锁状态解脱出来。
+\end{sourcelist}
+\end{bookbody}
+\osresetitems
+\begin{osnumbereditem}{终止进程的方法}
+1) 终止所有死锁进程
+
+这是一种最简单的方法，即是终止所有的死锁进程，死锁自然也就解除了，但所付出的代价可能会很大。因为其中有些进程可能已经运行了很长时间，已接近结束，一旦被终止真可谓“功亏一篑”，以后还得从头再来。还可能会有其它方面的代价，在此不再一一列举。
+
+2) 逐个终止进程
+
+稍微温和的方法是，按照某种顺序，逐个地终止进程，直至有足够的资源，以打破循环等待，把系统从死锁状态解脱出来为止。但该方法所付出的代价也可能很大。因为每终止一个进程，都需要用死锁检测算法确定系统死锁是否已经被解除，若未解除还需再终止另一个进程。另外，在采取逐个终止进程策略时，还涉及到应采用什么策略选择一个要终止的进程。选择策略最主要的依据是，为死锁解除所付出的“代价最小”。但怎么样才算是“代价最小”，很难有一个精确的度量。我们在此仅提供在选择被终止进程时应考虑的若干因素：
+\begin{sourcelist}[(\arabic*)]
+\item 进程的优先级的大小；
+\item 进程已执行了多少时间，还需要多少时间方能完成？
+\item 进程在运行中已经使用资源的多少，以后还需要多少资源？
+\item 进程的性质是交互式的还是批处理式的？
+\end{sourcelist}
+\end{osnumbereditem}
+\begin{osnumbereditem}{付出代价最小的死锁解除算法}
+一种付出代价最小的死锁解除算法如\osfigref{osfigThreeTwentyOne}所示。假定在死锁状态时，已有死锁进程\(P_1,P_2,\dots,P_k\)。首先终止进程\(P_1\)，使系统状态由\(S\to U_1\)，付出的代价为\(C_{u1}\)，然后，仍然从\(S\)状态中终止进程\(P_2\)，使状态由\(S\to U_2\)，其代价为\(C_{u2}\)，…，如此下去可得到状态\(U_1,U_2,\dots\)，
+\end{osnumbereditem}
+\endgroup

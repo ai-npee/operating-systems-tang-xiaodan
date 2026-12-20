@@ -1,0 +1,51 @@
+% Source physical 192; printed 183.
+\bookpaged{183}
+\begingroup\fontsize{10.35bp}{14.40bp}\selectfont
+\booksection{I/O 设备和设备控制器}{ossecSixTwo}
+\begin{bookbody}
+I/O 设备一般是由执行 I/O 操作的机械部分和执行控制 I/O 的电子部件组成。通常将这两部分分开，执行 I/O 操作的机械部分就是一般的 I/O 设备，而执行控制 I/O 的电子部件则称为设备控制器或适配器(adapter)。在微型机和小型机中的控制器常做成印刷电路卡形式，因而也常称为控制卡、接口卡或网卡，可将它插入计算机的扩展槽中。在有的大、中型计算机系统中，还配置了 I/O 通道或 I/O 处理机。
+\end{bookbody}
+\booksubsection{I/O 设备}{ossecSixTwoOne}
+\begin{ositem}{1. I/O 设备的类型}
+I/O 设备的类型繁多，除了能将它们分为块设备和字符设备、独占设备和共享设备外，还可从设备使用特性上分为存储设备和 I/O 设备；从设备的传输速率上又分为高速设备、中速共享设备和高速共享设备。下面对这两种分类进行介绍。
+\begin{sourcelist}[\arabic*)]
+\item 按使用特性分类
+
+第一类是存储设备，也称外存、辅存，是用以存储信息的主要设备。该类设备存取速度较内存慢，但容量却大得多，价格也便宜。第二类就是 I/O 设备，它又可分为输入设备、输出设备和交互式设备。输入设备用来接收外部信息，如键盘、鼠标、扫描仪、视频摄像等。输出设备用于将计算机处理后的信息送向处理机外部的设备，如打印机、绘图仪等。交互式设备则是指集成的上述两类设备，主要是显示器，用于同步显示用户命令以及命令执行的结果。
+\item 按传输速率分类
+
+按传输速度的高低，可将 I/O 设备分为三类。第一类是低速设备，其传输速率仅为每秒钟几个字节至数百个字节。典型的低速设备有键盘、鼠标器。第二类是中速设备，其传输速率在每秒钟数千个字节至数十万个字节。典型的中速设备有行式打印机、激光打印机等。第三类是高速设备，其传输速率在数十万字节至千兆字节。典型的高速设备有磁带机、磁盘机、光盘机等。
+\end{sourcelist}
+\end{ositem}
+\begin{ositem}{2. 设备与控制器之间的接口}
+\noindent\begin{minipage}[t]{.51\linewidth}
+\setlength\parindent{2em}
+\indent 通常，设备并不是直接与 CPU 进行通信，而是与设备控制器通信，因此，在 I/O 设备中应含有与设备控制器间的接口，在该接口中有三种类型的信号(见\osfigref{osfigSixThree}所示)，各对应一条信号线。
+\begin{sourcelist}[(\arabic*)]
+\item 数据信号线。这类信号线用于在设备和设备控制器之间传送数据信号。对输入设备
+\end{sourcelist}
+\end{minipage}\hfill
+\begin{minipage}[t]{.47\linewidth}
+\vspace{0pt}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.69cm,y=.61cm,font=\scriptsize]
+ \draw (0,0) rectangle (3.55,2.65);
+ \node[above] at (1.775,2.65){I/O设备};
+ \draw (.62,1.62) rectangle (2.99,2.18);
+ \draw (1.72,1.62)--(1.72,2.18);
+ \node at (1.17,1.90){缓冲};
+ \node at (2.355,1.90){转换器};
+ \draw (.62,.59) rectangle (2.99,1.14) node[midway]{控制逻辑};
+ \node[anchor=east,align=center] at (-1.75,1.86){至设备\\控制器};
+ \node[anchor=west,align=center] at (4.65,1.87){信号\\数据};
+ \draw[<->] (-1.69,1.9)--node[above]{数据信号线}(.62,1.9);
+ \draw[<->] (2.99,1.9)--(4.62,1.9);
+ \draw[<-] (-1.69,1.03)--node[above]{状态信号线}(.62,1.03);
+ \draw[->] (-1.69,.68)--node[below]{控制信号线}(.62,.68);
+\end{tikzpicture}
+\caption{设备与控制器间的接口}\label{osfigSixThree}
+\end{sourcefigure}
+\end{minipage}\par
+\noindent 而言，由外界输入的信号经转换器转换后，所形成的数据通常先送入缓冲器中，当数据量达到一定的比特(字符)数后，再从缓冲器通过一组数据信号线传送给设备控制器，如\osfigref{osfigSixThree}
+\end{ositem}
+\par\endgroup

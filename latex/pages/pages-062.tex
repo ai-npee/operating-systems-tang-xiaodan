@@ -1,0 +1,45 @@
+% Source page: pages-062
+\bookpaged{62}
+\begin{bookcode}
+        in :=(in+1) % n;
+        Ssignal(mutex, full);
+    }while(TRUE);
+}
+void consumer() {
+    do {
+        Swait(full, mutex);
+        nextc= buffer[out];
+        out =(out+1) % n;
+        Ssignal(mutex, empty);
+        consumer the item in nextc;
+        ...
+    }while(TRUE);
+}
+\end{bookcode}
+\end{osnumbereditem}
+\begin{osnumbereditem}{利用管程解决生产者-消费者问题}
+在利用管程方法来解决生产者-消费者问题时，首先便是为它们建立一个管程，并命名为procducerconsumer，或简称为PC。其中包括两个过程：
+\begin{sourcelist}[(\arabic*)]
+\item put(x)过程。生产者利用该过程将自己生产的产品投放到缓冲池中，并用整型变量count来表示在缓冲池中已有的产品数目，当count$\geq N$时，表示缓冲池已满，生产者须等待。
+\item get(x)过程。消费者利用该过程从缓冲池中取出一个产品，当count$\leq 0$时，表示缓冲池中已无可取用的产品，消费者应等待。
+\end{sourcelist}
+对于条件变量notfull和notempty，分别有两个过程cwait和csignal对它们进行操作：
+\begin{sourcelist}[(\arabic*)]
+\item cwait(condition)过程：当管程被一个进程占用时，其他进程调用该过程时阻塞，并挂在条件condition的队列上。
+\item csignal(condition)过程：唤醒在cwait执行后阻塞在条件condition队列上的进程，如果这样的进程不止一个，则选择其中一个实施唤醒操作；如果队列为空，则无操作而返回。
+\end{sourcelist}
+PC管程可描述如下：
+\begin{bookcode}
+Monitor procducerconsumer {
+    item buffer[N];
+    int in, out;
+    condition notfull, notempty;
+    int count;
+    public:
+    void put(item x) {
+        if (count>=N) cwait(notfull);
+        buffer[in] = x;
+        in = (in+1) % N;
+        count++;
+        csignal(notempty);
+\end{bookcode}

@@ -1,0 +1,45 @@
+\OSLeaf{202}
+\noindent 器控制表，如\OSSubFigRef{os_controller}{a}所示。
+\begin{OSItems}[2]
+\item 通道控制表(CHCT)。每个通道都有一张通道控制表，如\OSSubFigRef{os_controller}{b}所示。
+\item 系统设备表(SDT)。这是系统范围的数据结构，记录了系统中全部设备的情况，每个设备占一个表目，其中包括有设备类型、设备标识符、设备控制表及设备驱动程序的入口等项，如\OSSubFigRef{os_controller}{c}所示。
+\end{OSItems}
+\begin{OSDiagram}{os_controller}{COCT、CHCT 和 SDT 表}
+\begin{tikzpicture}[x=.86cm,y=.67cm,font=\scriptsize]
+\OSFieldTable{0}{0}{4.06}{.48}{控制器标识符：controllerid,控制器状态：忙/闲,与控制器连接的通道表指针,控制器队列的队首指针,控制器队列的队尾指针}
+\OSFieldTable{4.3}{0}{4.07}{.48}{通道标识符：channelid,通道状态：忙/闲,与通道连接的控制器表首址,通道队列的队首指针,通道队列的队尾指针}
+\OSFieldTable{8.62}{.18}{1.10}{.66}{表目1,\(\vdots\),表目i,\(\vdots\)}
+\OSFieldTable{10.86}{-.49}{2.35}{.48}{设备类,设备标识符,DCT,驱动程序入口}
+\draw[dashed,->] (9.72,-1.14)--(10.86,-.49);
+\draw[dashed,->] (9.72,-1.80)--(10.86,-2.41);
+\OSPanelText{a}{2.03}{-2.86}{控制器控制表(COCT)}
+\OSPanelText{b}{6.33}{-2.86}{通道控制表(CHCT)}
+\OSPanelText{c}{10.9}{-2.86}{系统设备表(SDT)}
+\end{tikzpicture}
+\end{OSDiagram}
+
+\begin{OSTopics}[2]
+\OSTopic{设备分配时应考虑的因素}
+系统在分配设备时，应考虑如下几个因素：
+\begin{OSSubtopics}
+\OSSubtopic{设备的固有属性}
+设备的固有属性可分成三种，对它们应采取不同的分配策略：
+\begin{OSItems}
+\item 独占设备的分配策略。将一个设备分配给某进程后，便由该进程独占，直至该进程完成或释放该设备。
+\item 共享设备的分配策略。对于共享设备，可同时分配给多个进程使用，此时须注意对这些进程访问该设备的先后次序进行合理的调度。
+\item 虚拟设备的分配策略，虚拟设备属于可共享的设备，可以将它同时分配给多个进程使用。
+\end{OSItems}
+\OSSubtopic{设备分配算法}
+对设备分配的算法，通常只采用以下两种分配算法：
+\begin{OSItems}
+\item 先来先服务。该算法是根据诸进程对某设备提出请求的先后次序，将这些进程排成一个设备请求队列，设备分配程序总是把设备首先分配给队首进程。
+\item 优先级高者优先。在利用该算法形成设备队列时，将优先级高的进程排在设备队列前面，而对于优先级相同的 I/O 请求，则按先来先服务原则排队。
+\end{OSItems}
+\OSSubtopic{设备分配中的安全性}
+从进程运行的安全性上考虑，设备分配有以下两种方式：
+\begin{OSItems}
+\item 安全分配方式。每当进程发出 I/O 请求后，便进入阻塞状态，直到其 I/O 操作完成时才被唤醒。在采用该策略时，一旦进程已经获得某种设备后便阻塞，不能再请求任何资源，而在它阻塞时又不保持任何资源。因此，摒弃了造成死锁的四个必要条件之一的“请求和保持”条件，故设备分配是安全的。其缺点是 CPU 与 I/O 设备是顺序工作的。
+\item 不安全分配方式。在这种分配方式中，进程在发出 I/O 请求后仍继续运行，需要时又发出第二个 I/O 请求、第三个 I/O 请求等。仅当进程所请求的设备已被另一进程占用时，才进入阻塞状态。该策略的优点是，一个进程可同时操作多个设备，使进程推进迅速。其
+\end{OSItems}
+\end{OSSubtopics}
+\end{OSTopics}

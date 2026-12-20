@@ -1,0 +1,49 @@
+% Source physical 200; printed 191.
+\bookpaged{191}
+\begingroup\fontsize{10.35bp}{14.40bp}\selectfont
+\begin{sourcelist}[(\arabic*),start=2]
+\item 保护被中断进程的 CPU 环境。在把控制权转交给中断处理程序之前，需要先保护被中断进程的 CPU 环境，以便以后能恢复运行。首先需要保存的是，从中断现场恢复到当前进程运行所需要的信息。通常由硬件自动将处理机状态字(PSW)和保存在程序计数器(PC)中下一条指令的地址保存在中断保留区(栈)中。然后，把被中断进程的 CPU 现场信息，即将包括所有 CPU 寄存器的(如通用寄存器、段寄存器等)内容都压入中断栈中。因为在中断处理时可能会用到这些寄存器。\osfigref{osfigSixTen}给出了一个简单的保护中断现场的示意图。该程序是指令在 N 位置时被中断的，程序计数器中的内容为 N+1，所有寄存器的内容都被保留在栈中。
+\end{sourcelist}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.95cm,y=.64cm,font=\scriptsize]
+ \node[draw,minimum width=1.55cm,minimum height=.34cm] (psw) at (1.9,5.2){PSW};\node[below] at (psw.south){程序状态字};
+ \node[draw,minimum width=1.55cm,minimum height=.34cm] (pc) at (1.9,4.10){PC(N+1)};\node[below] at (pc.south){程序计数器};
+ \draw[->] (.36,4.10) node[left]{Y}--(pc.west);
+ \node[draw,minimum width=1.58cm,minimum height=.34cm] (r0) at (5.55,5.51){\(R_0\)};
+ \node[draw,minimum width=1.58cm,minimum height=.34cm] (rn) at (5.55,4.43){\(R_n\)};
+ \node at (5.55,4.97){\(\vdots\)}; \node[below] at (rn.south){寄存器};
+ \node[draw,minimum width=1.53cm,minimum height=.34cm] (ts) at (9.12,4.85){T};\node[below] at (ts.south){栈指针};
+ \draw[->] (7.50,4.85) node[left]{T+M}--(ts.west);
+ \draw (1.10,.22) rectangle (2.7,2.60);
+ \foreach \y in {.6,1.02,1.37,1.76,2.22}{\draw (1.10,\y)--(2.7,\y);}
+ \node[anchor=east] at (1.11,1.20){N}; \node[anchor=east] at (1.11,.80){N-1};
+ \node at (1.9,2.00){\(\vdots\)}; \node at (1.9,.41){\(\vdots\)};\node[below] at (1.9,.22){用户程序};
+ \draw (4.16,.55) rectangle (5.79,2.60);
+ \draw (4.16,.99)--(5.79,.99) (4.16,2.22)--(5.79,2.22);
+ \node at (4.975,2.42){开始}; \node at (4.975,.76){返回}; \node[below] at (4.975,.55){中断服务子例程};
+ \draw[dotted,->] (2.7,1.29)--(4.16,2.60) (2.7,1.02)--(4.16,.55);
+ \draw (8.32,.55) rectangle (9.90,2.60);
+ \draw (8.32,1.77)--(9.90,1.77) (8.32,2.18)--(9.90,2.18);
+ \node at (9.11,2.40){PSW}; \node at (9.11,1.98){PC(N+1)};
+ \node at (9.11,1.43){\(R_0\)}; \node at (9.11,1.13){\(\vdots\)}; \node at (9.11,.78){\(R_n\)};
+ \node[below] at (9.12,.55){中断栈};
+ \draw[->] (psw.east)--(4.34,5.2)--(4.34,3.59)--(7.31,3.59)--(7.31,2.40)--(8.32,2.40);
+ \draw[->] (pc.east)--(3.83,4.10)--(3.83,3.24)--(7.58,3.24)--(7.58,1.98)--(8.32,1.98);
+ \draw[->] (r0.east)--(6.93,5.51)--(6.93,1.43)--(8.32,1.43);
+ \draw[->] (rn.east)--(6.56,4.43)--(6.56,.78)--(8.32,.78);
+ \node at (7.54,1.11){\(\vdots\)};
+\end{tikzpicture}
+\caption{中断现场保护示意图}\label{osfigSixTen}
+\end{sourcefigure}
+\begin{sourcelist}[(\arabic*),start=3]
+\item 转入相应的设备处理程序。由处理机对各个中断源进行测试，以确定引起本次中断的 I/O 设备，并向提供中断信号的设备发送确认信号。在该设备收到确认信号后，就立即取消它所发出的中断请求信号。然后，将相应的设备中断处理程序的入口地址装入到程序计数器中。这样，当处理机运行时，便可自动地转向中断处理程序。
+\item 中断处理。对不同的设备，有不同的中断处理程序。该程序首先从设备控制器中读出设备状态，以判别本次中断是正常完成中断还是异常结束中断。若是前者，中断程序便做结束处理。假如这次是字符设备的读操作，则来自输入设备的中断是表明该设备已经读入了一个字符(字)的数据，并已放入数据寄存器中。此时中断处理应将该数据传送给 CPU，再将它存入缓冲区中，并修改相应的缓冲区指针，使其指向下一个内存单元。若还有命令，可再向控制器发送新的命令，进行新一轮的数据传送。若是异常结束中断，则根据发生异常的原因做相应的处理。
+\item 恢复 CPU 的现场并退出中断。当中断处理完成以后，需要恢复 CPU 的现场，退出中断。但是，此刻是否会返回被中断的进程，取决于两个因素：
+
+① 本中断是否采用了屏蔽(禁止)中断方式，若是，就会返回被中断的进程。
+
+② 采用的是中断嵌套方式，如果没有优先级更高的中断请求 I/O，在中断完成后，仍会返回被中断的进程；反之，系统将处理优先级更高的中断请求。
+
+如果是要返回到被中断的进程，可将保存在中断栈中的被中断进程的现场信息取出，并装入到相应的寄存器中，其中包括该程序下一次要执行的指令的地址 N+1、处理机状态
+\end{sourcelist}
+\par\endgroup

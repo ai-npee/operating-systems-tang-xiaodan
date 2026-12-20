@@ -1,0 +1,66 @@
+% Source physical 112; printed 103.
+\bookpaged{103}
+\begin{bookcontinuation}
+存在而延长了\(P_1\)被阻塞的时间，而且被延长的时间是不可预知和无法限定的。由此所产生的“优先级倒置”的现象是非常有害的，它不应出现在实时系统中。
+\end{bookcontinuation}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=1cm,y=.64cm,font=\small,>=latex]
+\foreach \y/\n in {3/1,1.5/2,0/3}{
+ \draw (0,\y)--(10.45,\y);
+ \node[left] at (-.18,\y){\(P_\n\)};
+}
+\foreach \l/\r/\y in {.48/1.86/0,1.86/3.10/1.5,3.10/3.97/3,3.97/6.48/1.5,6.48/8.48/0,8.48/10.22/3}{
+ \begin{scope}
+ \clip (\l,\y) rectangle (\r,\y+.30);
+ \foreach \z in {0,.1,...,10.3}{\draw[gray,line width=.24pt] (\z,\y)--(\z+.18,\y+.30);}
+ \end{scope}
+ \draw (\l,\y) rectangle (\r,\y+.30);
+}
+\foreach \x/\a/\b/\time in {1.86/0/1.5/a,3.10/1.5/3/b,3.97/3/1.5/c,6.48/1.5/0/d,8.48/0/3/e}{
+ \draw[dashed,->] (\x,\a)--(\x,\b);
+ \node[below] at (\x,{min(\a,\b)}){\(\time\)};
+}
+\node[anchor=west,align=left] at (3.64,4.05){阻塞在\\P(mutex)};
+\node[anchor=west,align=left] at (8.51,4.05){进入\\CS-1};
+\node[above left] at (1.68,.3){抢占};
+\node[above left] at (2.98,1.8){抢占};
+\node[above left] at (8.35,1.86){抢占};
+\node[anchor=west] at (6.57,1.02){\(P_2\)结束};
+\node[below,align=left] at (1.35,-.44){进入\\CS-3\\P(mutex)};
+\node[below,align=left] at (8.63,-.44){离开CS-3\\V(mutex)};
+\node[right] at (10.46,3.12){…};
+\end{tikzpicture}
+\caption{优先级倒置示意图}\label{osfigThreeTen}
+\end{sourcefigure}
+\begin{osnumbereditem}{优先级倒置的解决方法}
+一种简单的解决方法是规定：假如进程\(P_3\)在进入临界区后\(P_3\)所占用的处理机就不允许被抢占。由\osfigref{osfigThreeTen}可以看出，\(P_2\)即使优先级高于\(P_3\)也不能执行。于是\(P_3\)就有可能会较快地退出临界区，不会出现上述情况。如果系统中的临界区都较短且不多，该方法是可行的。反之，如果\(P_3\)临界区非常长，则高优先级进程\(P_1\)仍会等待很长的时间，其效果是无法令人满意的。
+
+一个比较实用的方法是建立在动态优先级继承基础上的。该方法规定，当高优先级进程\(P_1\)要进入临界区，去使用临界资源\(R\)，如果已有一个低优先级进程\(P_3\)正在使用该资源，此时一方面\(P_1\)被阻塞，另一方面由\(P_3\)继承\(P_1\)的优先级，并一直保持到\(P_3\)退出临界区。这样做的目的在于不让比\(P_3\)优先级稍高，但比\(P_1\)优先级低的进程如\(P_2\)进程插进来，导致延缓\(P_3\)退出临界区。\osfigref{osfigThreeEleven}示出了采用动态优先级继承方法后，\(P_1\)、\(P_2\)、\(P_3\)三个进程的运行情况。由图可以看出，在时刻\(c\)，\(P_1\)被阻塞，但由于\(P_3\)已经继承了\(P_1\)的优先级，它比\(P_2\)优先级高，这样就避免了\(P_2\)的插入，使\(P_1\)在时刻\(d\)进入临界区。该方法已在一些操作系统中得到应用，而在实时操作系统中是必须的。
+\begin{sourcefigure}
+\begin{tikzpicture}[x=1cm,y=.64cm,font=\small,>=latex]
+\foreach \y/\n in {3/1,1.5/2,0/3}{
+ \draw (0,\y)--(10.45,\y);
+ \node[left] at (-.18,\y){\(P_\n\)};
+}
+\foreach \l/\r/\y in {.47/1.94/0,1.94/3.29/1.5,3.29/4.25/3,4.25/5.73/0,5.73/8.65/3,8.65/10.08/1.5}{
+ \begin{scope}
+ \clip (\l,\y) rectangle (\r,\y+.30);
+ \foreach \z in {0,.1,...,10.3}{\draw[gray,line width=.24pt] (\z,\y)--(\z+.18,\y+.30);}
+ \end{scope}
+ \draw (\l,\y) rectangle (\r,\y+.30);
+}
+\foreach \x/\a/\b/\time in {1.94/0/1.5/a,3.29/1.5/3/b,4.25/3/0/c,5.73/0/3/d,8.65/3/1.5/e}{
+ \draw[dashed,->] (\x,\a)--(\x,\b);
+ \node[below] at (\x,{min(\a,\b)}){\(\time\)};
+}
+\node[anchor=west,align=left] at (3.72,4.05){阻塞在\\P(mutex)};
+\node[anchor=west,align=left] at (5.79,4.05){进入\\CS-1};
+\node[anchor=west] at (8.49,3.61){\(P_1\)结束};
+\node[below,align=left] at (1.36,-.40){进入\\CS-3\\P(mutex)};
+\node[below,align=left] at (4.25,-.55){继承};
+\node[below,align=left] at (5.83,-.55){离开CS-3\\V(mutex)};
+\node[right] at (10.46,1.62){…};
+\end{tikzpicture}
+\caption{采用了动态优先级继承方法的运行情况}\label{osfigThreeEleven}
+\end{sourcefigure}
+\end{osnumbereditem}

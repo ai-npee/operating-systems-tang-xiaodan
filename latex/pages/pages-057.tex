@@ -1,0 +1,47 @@
+% Source page: pages-057
+\bookpaged{57}
+\noindent $P_2$。$P_1$中有语句$S_1$；$P_2$中有语句$S_2$。我们希望在$S_1$执行后再执行$S_2$。为实现这种前趋关系，只需使进程$P_1$和$P_2$共享一个公用信号量$S$，并赋予其初值为0，将signal(S)操作放在语句$S_1$后面，而在$S_2$语句前面插入wait(S)操作，即
+\begin{programstatements}
+在进程$P_1$中，用$S_1$；signal(S)；\\
+在进程$P_2$中，用wait(S)；$S_2$；
+\end{programstatements}
+由于$S$被初始化为0，这样，若$P_2$先执行必定阻塞，只有在进程$P_1$执行完$S_1$；signal(S)；操作后使$S$增为1时，$P_2$进程方能成功执行语句$S_2$。同样，我们可以利用信号量按照语句间的前趋关系(见\osfigref{osfigTwoFourteen})，写出一个更为复杂的可并发执行的程序。\osfigref{osfigTwoFourteen}中$S_1,S_2,S_3,\dots,S_6$是最简单的程序段(只有一条语句)。为使各程序段能正确执行，应设置若干个初始值为“0”的信号量。
+\par\noindent
+\begin{minipage}[t]{.66\linewidth}\vspace{0pt}
+如为保证$S_1\to S_2$、$S_1\to S_3$的前趋关系，应分别设置信号量a和b，同样，为了保证$S_2\to S_4$，$S_2\to S_5$，$S_3\to S_6$，$S_4\to S_6$和$S_5\to S_6$，应设置信号量c，d，e，f，g。代码框架描述如下：
+\begin{bookcode}[xleftmargin=1em]
+p1() { S1; signal(a); signal(b);}
+p2() { wait(a); S2; signal(c); signal(d);}
+p3() { wait(b); S3; signal(e);}
+p4() { wait(c); S4; signal(f);}
+p5() { wait(d); S5; signal(g);}
+p6() { wait(e); wait(f); wait(g); S6;}
+main() {
+    semaphore a, b, c, d, e, f, g;
+    a.value=b.value=c.value=0;
+    d.value=e.value=0;
+    f.value=g.value=0;
+    cobegin
+        p1(); p2(); p3(); p4(); p5(); p6();
+    coend
+}
+\end{bookcode}
+\end{minipage}\hfill
+\begin{minipage}[t]{.32\linewidth}\vspace{0pt}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.55cm,y=.55cm,>=latex,font=\scriptsize,point/.style={draw,circle,inner sep=2pt}]
+\foreach \i/\x/\y in {1/3.15/3.71,2/1.46/2.8,3/4.15/1.50,4/0/1.50,5/2.02/1.5,6/1.28/0}
+\node[point](S\i)at(\x,\y){$S_\i$};
+\foreach \a/\b in {1/2,1/3,2/4,2/5,3/6,4/6,5/6}\draw[->](S\a)--(S\b);
+\end{tikzpicture}
+\caption{前趋图举例}\label{osfigTwoFourteen}
+\end{sourcefigure}
+\end{minipage}\par
+\end{osnumbereditem}
+\booksubsection{管程机制}{ossecTwoFourFive}
+\begin{bookbody}
+虽然信号量机制是一种既方便、又有效的进程同步机制，但每个要访问临界资源的进程都必须自备同步操作wait(S)和signal(S)。这就使大量的同步操作分散在各个进程中。这不仅给系统的管理带来了麻烦，而且还会因同步操作的使用不当而导致系统死锁。这样，在解决上述问题的过程中，便产生了一种新的进程同步工具——管程(Monitors)。
+\end{bookbody}
+\osresetitems
+\begin{osnumbereditem}{管程的定义}
+系统中的各种硬件资源和软件资源均可用数据结构抽象地描述其资源特性，即用少量信息和对该资源所执行的操作来表征该资源，而忽略它们的内部结构和实现细节。因此，可以利用共享数据结构抽象地表示系统中的共享资源，并且将对该共享数据结构实施的特

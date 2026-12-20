@@ -1,0 +1,53 @@
+% Source page: pages-034
+\bookpaged{34}
+\noindent 指程序在封闭的环境下运行，即程序运行时独占全机资源，资源的状态(除初始状态外)只有本程序才能改变它，程序一旦开始执行，其执行结果不受外界因素影响；③ 可再现性：指只要程序执行时的环境和初始条件相同，当程序重复执行时，不论它是从头到尾不停顿地执行，还是“停停走走”地执行，都可获得相同的结果。程序顺序执行时的这种特性，为程序员检测和校正程序的错误带来了很大的方便。
+\end{osnumbereditem}
+\booksubsection{程序并发执行}{ossecTwoOneThree}
+\begin{bookbody}
+程序顺序执行时，虽然可以给程序员带来方便，但系统资源的利用率却很低。为此，在系统中引入了多道程序技术，使程序或程序段间能并发执行。然而，并非所有的程序都能并发执行。事实上，只有在不存在前趋关系的程序之间才有可能并发执行，否则无法并发执行。
+\end{bookbody}
+\osresetitems
+\begin{osnumbereditem}{程序的并发执行}
+我们通过一个常见的例子来说明程序的顺序执行和并发执行。在\osfigref{osfigTwoTwo}中的输入程序、计算程序和打印程序三者之间，存在着$I_i\to C_i\to P_i$这样的前趋关系，以至对一个作业的输入、计算和打印三个程序段必须顺序执行。但若是对一批作业进行处理时，每道作业的输入、计算和打印程序段的执行情况如\osfigref{osfigTwoThree}所示。输入程序($I_1$)在输入第一次数据后，由计算程序($C_1$)对该数据进行计算的同时，输入程序($I_2$)可再输入第二次数据，从而使第一个计算程序($C_1$)可与第二个输入程序($I_2$)并发执行。事实上，正是由于$C_1$和$I_2$之间并不存在前趋关系，因此它们之间可以并发执行。一般来说，输入程序($I_{i+1}$)在输入第$i+1$次数据时，计算程序($C_i$)可能正在对程序($I_i$)的第$i$次输入的数据进行计算，而打印程序($P_{i-1}$)正在打印程序($C_{i-1}$)的计算结果。
+
+由\osfigref{osfigTwoThree}可以看出，存在前趋关系$I_i\to C_i$，$I_i\to I_{i+1}$，$C_i\to P_i$，$C_i\to C_{i+1}$，$P_i\to P_{i+1}$，而$I_{i+1}$和$C_i$及$P_{i-1}$是重叠的，即在$P_{i-1}$和$C_i$以及$I_{i+1}$之间，不存在前趋关系，可以并发执行。
+
+对于具有下述四条语句的程序段：
+\begin{quote}
+$S_1$: a :=x+2\\
+$S_2$: b :=y+4\\
+$S_3$: c :=a+b\\
+$S_4$: d :=c+b
+\end{quote}
+\noindent 可画出\osfigref{osfigTwoFour}所示的前趋关系。可以看出：$S_3$必须在a和b被赋值后方能执行；$S_4$必须在$S_3$之后执行；但$S_1$和$S_2$则可以并发执行，因为它们彼此互不依赖。
+\par\noindent
+\begin{minipage}[b]{.54\linewidth}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.53cm,y=.55cm,>=latex,font=\scriptsize,
+point/.style={draw,circle,inner sep=1.5pt}]
+\foreach \i in {1,...,4}{
+ \pgfmathsetmacro\x{\i*1.35}
+ \node[point](I\i)at(\x,2.4){$I_\i$};
+ \node[point](C\i)at(\x+.55,1.2){$C_\i$};
+ \node[point](P\i)at(\x+1.10,0){$P_\i$};
+ \draw[->](I\i)--(C\i);\draw[->](C\i)--(P\i);
+}
+\foreach \t in {I,C,P}{\foreach \a/\b in {1/2,2/3,3/4}{\draw[->](\t\a)--(\t\b);} \draw[->](\t4.east)--++(.85,0);}
+\end{tikzpicture}
+\caption{程序并发执行时的前趋图}\label{osfigTwoThree}
+\end{sourcefigure}
+\end{minipage}\hfill
+\begin{minipage}[b]{.44\linewidth}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.72cm,y=.55cm,>=latex,font=\scriptsize,
+point/.style={draw,circle,inner sep=1.5pt}]
+\node[point](s1)at(0,2.2){$S_1$};\node[point](s2)at(0,0){$S_2$};
+\node[point](s3)at(1.68,1.1){$S_3$};\node[point](s4)at(3.05,1.1){$S_4$};
+\draw[->](s1)--(s3);\draw[->](s2)--(s3);\draw[->](s3)--(s4);\draw[->](s4.east)--++(.9,0);
+\end{tikzpicture}
+\caption{四条语句的前趋关系}\label{osfigTwoFour}
+\end{sourcefigure}
+\end{minipage}\par
+\end{osnumbereditem}
+\begin{osnumbereditem}{程序并发执行时的特征}
+在引入了程序间的并发执行功能后，虽然提高了系统的吞吐量和资源利用率，但由于它们共享系统资源，以及它们为完成同一项任务而相互合作，致使在这些并发执行的程序

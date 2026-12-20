@@ -1,0 +1,55 @@
+\OSLeaf{289}
+\noindent 字符被全部传送给用户程序后，便将该缓冲区从输入链中移出，再重新链入空缓冲区链中。显然，利用公用缓冲池方式可有效地提高缓冲的利用率。\OSSubFigRef{os_terminal_buffer}{b}示出了公用缓冲池方式。
+
+\begin{OSDiagram}{os_terminal_buffer}{两种缓冲方式}
+\begin{tikzpicture}[x=1.15cm,y=1.10cm,font=\scriptsize]
+\foreach \shift/\form in {0/a,5.02/b}{
+ \begin{scope}[shift={(\shift,0)}]
+ \draw (0,0) circle(1.2);
+ \foreach \angle in {28,90,152,208,332}{\draw (\angle:1.2)--(\angle:1.63) (\angle:1.82) circle(.19);}
+ \foreach \side in {-1,1}{
+   \node at ({\side*1.86},0){终端};
+ }
+ \draw[->] (152:1.9) arc[start angle=152,end angle=174,radius=1.94];
+ \draw[->] (208:1.9) arc[start angle=208,end angle=186,radius=1.94];
+ \draw[->] (28:1.9) arc[start angle=28,end angle=6,radius=1.94];
+ \draw[->] (332:1.9) arc[start angle=332,end angle=354,radius=1.94];
+ \node at (0,-1.39){主机};
+ \OSPanelText{\form}{0}{-1.84}{}
+ \end{scope}
+}
+\foreach \angle in {28,90,152,208,332}{
+ \begin{scope}[rotate=\angle]\draw (.72,-.195) rectangle (.96,.195);\end{scope}
+}
+\node at (0,0){专用缓冲区};
+\begin{scope}[shift={(5.02,0)}]
+ \draw (-.79,-.22) rectangle (.79,.24);
+ \foreach \x in {-.55,-.41,.36,.53,.68}{\draw (\x,-.22)--(\x,.24);}
+ \node at (0,.012){\(\cdots\)};
+ \node at (0,-.53){公用缓冲池};
+ \draw[densely dashed,->] (-.82,.25) .. controls (-.67,.67) and (-.26,.91) .. (0,.94);
+ \draw[densely dashed,->] (-.44,-.19) .. controls (-.58,-.43) and (-.85,-.53) .. (-1.07,-.56);
+\end{scope}
+\end{tikzpicture}
+\end{OSDiagram}
+
+\begin{OSTopics}[3]
+\OSTopic{回送显示}
+回送显示(回显)是指每当用户从键盘输入一个字符后，终端处理程序便将该字符送往屏幕显示。有些终端的回显由硬件实现，其速度较快，但往往会引起麻烦。如当用户键入口令时，为防止口令被盗用，显然不该有回显。此外，用硬件实现回显也缺乏灵活性，因而近年来多改用软件来实现回显，这样可以做到在用户需要时才回显。用软件实现回显，还可方便地进行字符变换，如将键盘输入的小写英文字母变成大写，或相反。驱动程序在将输入的字符送往屏幕回显时，应打印在正确的位置上；当光标走到一行的最后一个位置后，便应返回到下一行的开始位置。例如，当所键入的字符数目超过一行的 80 个(字符)时，应自动地将下一个字符打印到下一行的开始位置。
+
+\OSTopic{屏幕编辑}
+用户经常希望能对从键盘打入的数据(字符)进行修改，如删除(插入)一个或多个字符。为此，在终端处理程序中，还应能实现屏幕编辑功能，包括能提供若干个编辑键。常用的编辑键有：
+\begin{OSItems}
+\item 删除字符键。它允许将用户刚键入的字符删除。在有的系统中是利用退格键即 Bakespace(Ctrl + H)键。当用户敲击该键时，处理程序并不将刚键入的字符送入字符队列，而是从字符队列中移出其前的一个字符。
+\item 删除一行键。该键用于将刚输入的一行删去。
+\item 插入键。利用该键在光标处可插入一个字符或一行正文。
+\item 移动光标键。在键盘上有用于对光标进行上、下、左、右移动的键。
+\item 屏幕上卷或下移键等。
+\end{OSItems}
+
+\OSTopic{特殊字符处理}
+终端处理程序必须能对若干特殊字符进行及时处理，这些字符是：
+\begin{OSItems}
+\item 中断字符。当程序在运行中出现异常情况时，用户可通过键入中断字符的办法来中止当前程序的运行。在许多系统中是利用 Break 或 Delete 或 Ctrl + C 键作为中断字符。对中断字符的处理比较复杂。当终端处理程序收到用户键入的中断字符后，将向该终端上的所有进程发送一个要求进程终止的软中断信号，这些进程收到该软中断信号后，便进行自我终止。
+\end{OSItems}
+\end{OSTopics}

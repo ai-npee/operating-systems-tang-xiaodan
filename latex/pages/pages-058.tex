@@ -1,0 +1,53 @@
+% Source page: pages-058
+\bookpaged{58}
+\noindent 定操作定义为一组过程。进程对共享资源的申请、释放和其它操作必须通过这组过程，间接地对共享数据结构实现操作。对于请求访问共享资源的诸多并发进程，可以根据资源的情况接受或阻塞，确保每次仅有一个进程进入管程，执行这组过程，使用共享资源，达到对共享资源所有访问的统一管理，有效地实现进程互斥。
+
+代表共享资源的数据结构以及由对该共享数据结构实施操作的一组过程所组成的资源
+\par\noindent
+\begin{minipage}[t]{.59\linewidth}\vspace{0pt}
+管理程序共同构成了一个操作系统的资源管理模块，我们称之为管程。管程被请求和释放资源的进程所调用。Hansan为管程所下的定义是：“一个管程定义了一个数据结构和能为并发进程所执行(在该数据结构上)的一组操作，这组操作能同步进程和改变管程中的数据。”
+
+由上述的定义可知，管程由四部分组成：① 管程的名称；② 局部于管程的共享数据结构说明；③ 对该数据结构进行操作的一组过程；④ 对局部于管程的共享数据设置初始值的语句。\osfigref{osfigTwoFifteen}是一个管程的示意图。
+\end{minipage}\hfill
+\begin{minipage}[t]{.39\linewidth}\vspace{0pt}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.65cm,y=.65cm,>=latex,thin,font=\scriptsize]
+\draw(0,0)ellipse(1.5 and 2.10);
+\draw(-1.43,.67)--(1.43,.67) (-1.06,-1.50)--(1.06,-1.50);
+\node at(0,1.62){共享数据};
+\node at(0,-1.77){初始化代码};
+\foreach \x in {-.86,-.27,.31}{\draw(\x,1.0)rectangle++(.24,.24);}
+\draw[->](-.60,1.12)--(-.28,1.12);\draw[->](-.02,1.12)--(.32,1.12);
+\foreach \x in {-1.17,-.56,.75}{\draw(\x,-.54)rectangle++(.44,.92);}
+\node at(.33,-.08){…};
+\draw (-1.19,-.65)--(1.24,-.65);
+\node at(0,-.88){一组操作过程};
+\draw(1.06,1.50)--(2.24,2.64);
+\foreach \n in {0,...,4}{\begin{scope}[shift={(1.2+.23*\n,1.66+.23*\n)},rotate=45]\draw(-.09,-.09)rectangle(.10,.10);\end{scope}}
+\node[right] at(1.30,1.40){进入队列};
+\node[left] at(-1.26,1.43){条件(不忙)队列};
+\end{tikzpicture}
+\caption{管程的示意图}\label{osfigTwoFifteen}
+\end{sourcefigure}
+\end{minipage}\par
+管程的语法描述如下：
+\begin{bookcode}
+Monitor monitor_name    {   /*管程名*/
+    share variable declarations;      /*共享变量说明*/
+    cond declarations;                /*条件变量说明*/
+    public:                           /*能被进程调用的过程*/
+    void P1(……)                      /*对数据结构操作的过程*/
+    {……}
+    void P2(……)
+    {……}
+……
+    void (……)
+    {……}
+    ……
+    {                                 /*管程主体*/
+        initialization code;          /*初始化代码*/
+        ……
+    }
+}
+\end{bookcode}
+实际上，管程中包含了面向对象的思想，它将表征共享资源的数据结构及其对数据结构操作的一组过程，包括同步机制，都集中并封装在一个对象内部，隐藏了实现细节。封装于管程内部的数据结构仅能被封装于管程内部的过程所访问，任何管程外的过程都不能访问它；反之，封装于管程内部的过程也仅能访问管程内的数据结构。所有进程要访问临界资源时，都只能通过管程间接访问，而管程每次只准许一个进程进入管程，执行管程内

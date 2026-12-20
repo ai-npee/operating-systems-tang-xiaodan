@@ -1,0 +1,37 @@
+% Source page: pages-055
+\bookpaged{55}
+\noindent 同步，或称为同时wait操作，即Swait(Simultaneous wait)定义如下：
+\begin{bookcode}[fontsize=\footnotesize,xleftmargin=2em]
+Swait(S1, S2, ..., Sn)
+{
+    while (TRUE)
+    {
+        if (Si>=1 && ... && Sn>=1){
+            for (i =1; i<=n; i++) Si--;
+            break;
+        }
+        else   {
+            place the process in the waiting queue associated with the first Si found with
+            Si<1, and set the program count of this process to the beginning of Swait operation
+        }
+    }
+}
+Ssignal(S1, S2, ..., Sn) {
+    while (TRUE) {
+        for (i=1; i<=n; i++) {
+            Si++;
+            Remove all the process waiting in the queue associated with Si into
+                the ready queue
+        }
+    }
+}
+\end{bookcode}
+\end{osnumbereditem}
+\begin{osnumbereditem}{信号量集}
+在前面所述的记录型信号量机制中，wait(S)或signal(S)操作仅能对信号量施以加1或减1操作，意味着每次只能对某类临界资源进行一个单位的申请或释放。当一次需要$N$个单位时，便要进行$N$次wait(S)操作，这显然是低效的，甚至会增加死锁的概率。此外，在有些情况下，为确保系统的安全性，当所申请的资源数量低于某一下限值时，还必须进行管制，不予以分配。因此，当进程申请某类临界资源时，在每次分配之前，都必须测试资源的数量，判断是否大于可分配的下限值，决定是否予以分配。
+
+基于上述两点，可以对AND信号量机制加以扩充，对进程所申请的所有资源以及每类资源不同的资源需求量，在一次P、V原语操作中完成申请或释放。进程对信号量$S_i$的测试值不再是1，而是该资源的分配下限值$t_i$，即要求$S_i\geq t_i$，否则不予分配。一旦允许分配，进程对该资源的需求值为$d_i$，即表示资源占用量，进行$S_i:=S_i-d_i$操作，而不是简单的$S_i=S_i-1$。由此形成一般化的“信号量集”机制。对应的Swait和Ssignal格式为：
+\begin{programstatements}
+Swait($S_1$, $t_1$, $d_1$, …, $S_n$, $t_n$, $d_n$);\\
+Ssignal($S_1$, $d_1$, …, $S_n$, $d_n$);
+\end{programstatements}

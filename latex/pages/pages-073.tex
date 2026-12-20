@@ -1,0 +1,44 @@
+% Source physical 82; printed 73.
+\bookpaged{73}
+\begingroup\fontsize{10.35bp}{14.3bp}\selectfont
+\begin{bookcontinuation}
+可把消息发送到该邮箱中，也可从邮箱中读取发送给自己的消息。显然，公用邮箱应采用双向通信链路的邮箱来实现。通常，公用邮箱在系统运行期间始终存在。
+\end{bookcontinuation}
+\begin{sourcelist}[(\arabic*),start=3]
+\item 共享邮箱。由某进程创建，在创建时或创建后指明它是可共享的，同时须指出共享进程(用户)的名字。邮箱的拥有者和共享者都有权从邮箱中取走发送给自己的消息。
+\end{sourcelist}
+\begin{bookbody}
+在利用邮箱通信时，在发送进程和接收进程之间，存在以下四种关系：① 一对一关系。发送进程和接收进程可以建立一条两者专用的通信链路，使两者之间的交互不受其他进程的干扰。② 多对一关系。允许提供服务的进程与多个用户进程之间进行交互，也称为客户/服务器交互(client/server interaction)。③ 一对多关系。允许一个发送进程与多个接收进程进行交互，使发送进程可用广播方式向接收者(多个)发送消息。④ 多对多关系。允许建立一个公用邮箱，让多个进程都能向邮箱中投递消息；也可从邮箱中取走属于自己的消息。
+\end{bookbody}
+\booksubsection{直接消息传递系统实例}{ossecTwoSixThree}
+\begin{bookbody}
+消息缓冲队列通信机制首先由美国的Hansan提出，并在RC 4000系统上实现，后来被广泛应用于本地进程之间的通信中。在这种通信机制中，发送进程利用Send原语将消息直接发送给接收进程；接收进程则利用Receive原语接收消息。
+\end{bookbody}
+\osresetitems
+\begin{osnumbereditem}{消息缓冲队列通信机制中的数据结构}
+\begin{sourcelist}[(\arabic*)]
+\item 消息缓冲区。在消息缓冲队列通信方式中，主要利用的数据结构是消息缓冲区。它可描述如下：
+\begin{bookcode}[commandchars=\\\[\]]
+type struct message_buffer   {
+    int sender;                    \textrm[发送者进程标识符]
+    int size;                      \textrm[消息长度]
+    char *text;                    \textrm[消息正文]
+    struct message_buffer *next;  \textrm[指向下一个消息缓冲区的指针]
+}
+\end{bookcode}
+\item PCB中有关通信的数据项。在操作系统中采用了消息缓冲队列通信机制时，除了需要为进程设置消息缓冲队列外，还应在进程的PCB中增加消息队列队首指针，用于对消息队列进行操作，以及用于实现同步的互斥信号量mutex和资源信号量sm。在PCB中应增加的数据项可描述如下：
+\begin{bookcode}[commandchars=\\\[\]]
+type struct processcontrol_block     {
+    ...
+    struct message_buffer *mq       ;  \textrm[消息队列队首指针]
+    semaphore mutex;                   \textrm[消息队列互斥信号量]
+    semaphore sm;                      \textrm[消息队列资源信号量]
+    ...
+}PCB;
+\end{bookcode}
+\end{sourcelist}
+\end{osnumbereditem}
+\begin{osnumbereditem}{发送原语}
+发送进程在利用发送原语发送消息之前，应先在自己的内存空间设置一发送区a，如\osfigref{osfigTwoSeventeen}所示，把待发送的消息正文、发送进程标识符、消息长度等信息填入其中，然后调
+\end{osnumbereditem}
+\endgroup

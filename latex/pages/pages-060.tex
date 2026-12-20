@@ -1,0 +1,33 @@
+% Source page: pages-060
+\bookpaged{60}
+\begin{bookbody}
+采用哪种处理方式，当然是各执一词。Hoare采用了第一种处理方式，而Hansan选择了两者的折中，他规定管程中的过程所执行的signal操作是过程体的最后一个操作，于是，进程P执行signal操作后立即退出管程，因而，进程Q马上被恢复执行。
+\end{bookbody}
+\booksection{经典进程的同步问题}{ossecTwoFive}
+\begin{bookbody}
+在多道程序环境下，进程同步问题十分重要，也是相当有趣的问题，因而吸引了不少学者对它进行研究，由此而产生了一系列经典的进程同步问题，其中较有代表性的是“生产者—消费者”问题、“读者—写者问题”、“哲学家进餐问题”等等。通过对这些问题的研究和学习，可以帮助我们更好地理解进程同步的概念及实现方法。
+\end{bookbody}
+\booksubsection{生产者-消费者问题}{ossecTwoFiveOne}
+\begin{bookbody}
+前面我们已经对生产者-消费者问题(The proceducer-consumer problem)做了一些描述，但未考虑进程的互斥与同步问题，因而造成了数据Counter的不定性。由于生产者-消费者问题是相互合作的进程关系的一种抽象，例如，在输入时，输入进程是生产者，计算进程是消费者；而在输出时，则计算进程是生产者，而打印进程是消费者，因此，该问题有很大的代表性及实用价值。本小节将利用信号量机制来解决生产者-消费者问题。
+\end{bookbody}
+\osresetitems
+\begin{osnumbereditem}{利用记录型信号量解决生产者-消费者问题}
+假定在生产者和消费者之间的公用缓冲池中具有$n$个缓冲区，这时可利用互斥信号量mutex实现诸进程对缓冲池的互斥使用；利用信号量empty和full分别表示缓冲池中空缓冲区和满缓冲区的数量。又假定这些生产者和消费者相互等效，只要缓冲池未满，生产者便可将消息送入缓冲池；只要缓冲池未空，消费者便可从缓冲池中取走一个消息。对生产者-消费者问题可描述如下：
+\begin{bookcode}
+int in=0, out=0;
+item buffer[n];
+semaphore mutex=1, empty=n, full=0;
+void proceducer() {
+    do {
+        producer an item nextp;
+        ...
+        wait(empty);
+        wait(mutex);
+        buffer[in] =nextp;
+        in :=(in+1) % n;
+        signal(mutex);
+        signal(full);
+    }while(TRUE);
+}
+\end{bookcode}

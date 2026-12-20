@@ -1,0 +1,52 @@
+\OSLeaf{269}
+在磁盘双工时，文件服务器同时将数据写到两个处于不同控制器下的磁盘上，使两者有完全相同的位像图。如果某个通道或控制器发生故障时，另一通道上的磁盘仍能正常工作，不会造成数据的丢失。在磁盘双工时，由于每一个磁盘都有自己的独立通道，故可同时(并行)地将数据写入磁盘或读出数据。
+
+\begin{OSTwinDiagrams}
+\begin{OSDiagram}{os_disk_mirror}{磁盘镜像示意图}
+ \begin{tikzpicture}[x=.84cm,y=.75cm,font=\scriptsize]
+  \draw (0,0) rectangle (1.01,2.12) (2.26,0) rectangle (3.26,2.12);
+  \node[align=center] at (.5,1.08){主\\机};
+  \node[align=center] at (2.76,1.08){磁\\盘\\控\\制\\器};
+  \draw (1.01,1.06)--node[above]{通道}(2.26,1.06) (3.26,1.53)--(4.55,1.53) (3.26,.63)--(4.55,.63);
+  \draw (5.08,1.53) ellipse (.53 and .22) (5.08,.63) ellipse (.53 and .22);
+  \node at (5,.18){磁盘驱动器};
+ \end{tikzpicture}
+\end{OSDiagram}
+\OSTwinBreak
+\begin{OSDiagram}{os_disk_duplex}{磁盘双工示意图}
+ \begin{tikzpicture}[x=.84cm,y=.75cm,font=\scriptsize]
+  \draw (0,.43) rectangle (1.01,1.71) (2.27,0) rectangle (3.54,.85) (2.27,1.27) rectangle (3.54,2.12);
+  \node[align=center] at (.51,1.08){主\\[.45ex]机};
+  \foreach \y in {.425,1.695} {
+    \node[align=center] at (2.91,\y){磁盘\\控制器};
+    \draw (3.54,\y)--(4.55,\y) (5.08,\y) ellipse (.53 and .16);
+  }
+  \draw (1.01,.7)--node[above]{通道}(2.27,.7) (1.01,1.43)--node[above]{通道}(2.27,1.43);
+  \node at (5,.98){磁盘驱动器};
+ \end{tikzpicture}
+\end{OSDiagram}
+\end{OSTwinDiagrams}
+
+\subsection{基于集群技术的容错功能}\label{os_cluster_fault_tolerance}
+在进入上个世纪 90 年代后，为了进一步增强服务器的并行处理能力和可用性，采用了对称多台处理机 SMP 来实现集群系统的服务器功能。所谓集群，是指由一组互连的自主计算机组成统一的计算机系统，给人们的感觉是，它们是一台机器。利用集群系统不仅可提高系统的并行处理能力，还可用于提高系统的可用性，它们是当前使用最广泛的一类具有容错功能的集群系统。其主要工作模式有三种：热备份模式、互为备份模式和公用磁盘模式。下面我们介绍如何利用集群系统来提高服务器的可用性。
+
+\begin{OSTopics}
+\OSTopic{双机热备份模式}
+如 \OSFigRef{os_cluster_hot_standby} 所示，在这种模式的系统中，备有两台服务器，两者的处理能力通常是完全相同的，一台作为主服务器，另一台作为备份服务器。平时主服务器运行，备份服务器则时刻监视着主服务器的运行，一旦主服务器出现故障，备份服务器便立即接替主服务器的工作而成为系统中的主服务器，修复后的服务器再作为备份服务器。
+
+\begin{OSDiagram}{os_cluster_hot_standby}{双机热备份模式}
+\begin{tikzpicture}[x=.89cm,y=.75cm,font=\small]
+ \draw (.68,1.92) rectangle (3.03,2.86) (5.51,1.92) rectangle (7.86,2.86);
+ \draw (2.44,2.13) rectangle (2.73,2.64) (5.79,2.13) rectangle (6.08,2.64);
+ \node at (1.58,2.39){主服务器};
+ \node at (7.11,2.39){备份服务器};
+ \draw (2.73,2.4)--node[above]{MSL}(5.79,2.4);
+ \draw (2.02,1.92)--(2.02,1.24) (6.48,1.92)--(6.48,1.24);
+ \draw[semithick] (0,1.24)--(8.72,1.24) node[midway,above]{传输介质};
+\end{tikzpicture}
+\end{OSDiagram}
+
+为使在这两台服务器间能保持镜像关系，应在这两台服务器上各装入一块网卡，并通过一条镜像服务器链路 MSL(Mirrored Server Link)将两台服务器连接起来。两台服务器之间保持一定的距离，其所允许的距离取决于所配置的网卡和传输介质，如果用 FDDI 单模光纤，两台服务器间的距离可达到 20 公里。此外，还必须在系统中设置某种机制来检测主服务器中数据的改变。一旦该机制检测到主服务器中有数据变化，便立即通过通信系统将修改后的数据传送到备份服务器的相应数据文件中。为了保证在两台服务器之间通信的高速性和安全性，通常都选用高速通信信道，并有备份线路。
+
+在这种模式下，一旦主服务器发生故障，系统能自动地将主要业务用户切换到备份服
+\end{OSTopics}

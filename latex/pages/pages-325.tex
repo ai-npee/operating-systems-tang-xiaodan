@@ -1,0 +1,45 @@
+\OSLeaf{325}
+\begingroup\fontsize{10.22bp}{13.70bp}\selectfont
+\begin{OSCode}
+\OSCodeLine{0}{await(E,V) \{}
+\OSCodeLine{1}{if (E\textless V) \{}
+\OSCodeLine{2}{i=EP;}
+\OSCodeLine{2}{stop();}
+\OSCodeLine{2}{i-\textgreater status=“block”;}
+\OSCodeLine{2}{i-\textgreater sdata=EQ;}
+\OSCodeLine{2}{insert(EQ,i);}
+\OSCodeLine{2}{scheduler();}
+\OSCodeLine{1}{\}}
+\OSCodeLine{1}{else continue;}
+\OSCodeLine{0}{\}}
+\end{OSCode}
+
+\begin{OSSubtopics}[2]
+\OSSubtopic{advance(E)}
+每当进程退出临界区时，应执行 advance(E)操作，使 \(E\) 值增 1。如果 EQ 队列不空，则进一步检查队首进程的 \(V\) 值；若 \(E=V\)，则唤醒该进程。advance(E)操作可描述如下：
+\begin{OSCode}
+\OSCodeLine{0}{advance(eventcount E ) \{}
+\OSCodeLine{1}{E=E+1;}
+\OSCodeLine{1}{if (EQ\textless\textgreater NIL) \{}
+\OSCodeLine{2}{V=inspect(EQ,1);}
+\OSCodeLine{2}{if (E==V) wakeup(EQ,1);}
+\OSCodeLine{1}{\}}
+\OSCodeLine{0}{\}}
+\end{OSCode}
+一个进程执行临界区的操作序列为：
+\begin{OSCode}
+\OSCodeLine{0}{await(E,V);}
+\OSCodeLine{0}{Access the critical resources;}
+\OSCodeLine{0}{advance(E);}
+\end{OSCode}
+\OSSubtopic{read(E)}
+返回 \(E\) 的当前值，提供给进程参考，以决定是否要转去处理其它事件。如果设计得当，允许 await、read 和 advance 这三个操作，在同一事件上并发执行，但对定序器必须互斥使用。
+\end{OSSubtopics}
+
+\subsection{面包房算法}\label{os_mps_bakery}
+该算法是最早的分布式进程同步算法，是利用事件排序的方法对要求访问临界资源的全部事件进行排序，按照 FCFS 次序对事件进行处理。该算法可以非常直观地类比为顾客去面包店采购：面包店只能接待一位顾客，已知有 \(n\) 位顾客要进入面包店，安排他们按照次序在前台登记一个签到号码，签到号码逐次加 1；顾客根据签到号码由小到大的顺序，依次入店购买；完成购买的顾客在前台把其签到号码归 0。如果完成购买的顾客需再次进店购买，必须重新排队。该算法的基本假定如下：
+\begin{OSItems}
+\item 系统由 \(N\) 个结点组成，每个结点只有一个进程，仅负责控制一种临界资源，并处理那些同时到达的请求。
+\item 每个进程保持一个队列，用来记录本结点最近收到的消息，以及本结点自己产生
+\end{OSItems}
+\par\endgroup

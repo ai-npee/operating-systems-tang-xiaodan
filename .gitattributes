@@ -1,0 +1,8 @@
+* text=auto
+*.ps1 text eol=crlf
+*.tex text eol=lf
+*.cls text eol=lf
+*.sty text eol=lf
+*.tikz text eol=lf
+*.jpg binary
+*.png binary

@@ -1,0 +1,42 @@
+\OSLeaf{214}
+\OSCodeLine{0}{\}}
+\OSCodeLine{0}{void Putbuf(type,\quad number)}
+\OSCodeLine{0}{\{}
+\OSCodeLine{1}{Wait(MS(type));}
+\OSCodeLine{1}{Addbuf(type,\quad number);}
+\OSCodeLine{1}{Signal(MS(type));}
+\OSCodeLine{1}{Signal(RS(type));}
+\OSCodeLine{0}{\}}
+\end{OSCode}
+
+\begin{OSTopics}[3]
+\OSTopic{缓冲区的工作方式}
+缓冲区可以工作在如下四种工作方式，如\OSFigRef{os_pool_operation}所示。
+
+\begin{OSDiagram}{os_pool_operation}{缓冲区的工作方式}
+\begin{tikzpicture}[x=.98cm,y=.8cm,font=\scriptsize,cell/.style={draw,fill=white,minimum width=.98cm,inner sep=2.3pt}]
+\draw (-1.1,.5)--(-.95,.68)--(-.12,.68)--(-.12,.20)--(-1.1,.20)--cycle;
+\draw (-.62,-.03) rectangle (-.12,-.90);
+\draw[fill=white] (-.62,-.88)..controls(-.50,-1.02)and(-.26,-.77)..(-.12,-.94);
+\draw (2.12,1.14) rectangle (5.79,-1.10);
+\node[above] at (3.95,1.14){缓冲池};
+\node[cell] (hin) at (3.12,.44){hin};\node[cell] (sin) at (4.81,.44){sin};
+\node[cell] (sout) at (3.12,-.46){sout};\node[cell] (hout) at (4.81,-.46){hout};
+\node[draw,align=center,minimum width=.72cm] (user) at (8.22,.01){用\\户\\程\\序};
+\draw[->] (-.12,.44)--node[pos=.48,above]{收容输入}(hin);
+\draw[->] (sout)--node[pos=.52,above]{提取输出}(-.12,-.46);
+\draw[->] (sin)--node[pos=.50,above]{提取输入}(user.west |- sin);
+\draw[->] (user.west |- hout)--node[pos=.52,above]{收容输出}(hout);
+\end{tikzpicture}
+\end{OSDiagram}
+
+\begin{OSItems}
+\item 收容输入。输入进程可调用 Getbuf(emq)过程，从空缓冲队列 emq 的队首摘下一空缓冲区，把它作为收容输入工作缓冲区 hin。然后，把数据输入其中，装满后再调用 Putbuf(inq, hin)过程，将它挂在输入队列 inq 队列上。
+\item 提取输入。计算进程可调用 Getbuf(inq)过程，从输入队列 inq 的队首取得一缓冲区，作为提取输入工作缓冲区(sin)，计算进程从中提取数据。计算进程用完该数据后，再调用 Putbuf(emq, sin)过程，将它挂到空缓冲队列 emq 上。
+\item 收容输出。计算进程可调用 Getbuf(emq)，从空缓冲队列 emq 的队首取得一空缓冲，作为收容输出工作缓冲区 hout。当其中装满输出数据后，又调用 Putbuf(outq, hout)过程，将它挂在 outq 末尾。
+\item 提取输出。输出进程可调用 Getbuf(outq)过程，从输出队列的队首取得一装满输出数据的缓冲区，作为提取输出工作缓冲区 sout。在数据提取完后，再调用 Putbuf(emq, sout)过程，将它挂在空缓冲队列末尾。
+\end{OSItems}
+\end{OSTopics}
+
+\section{磁盘存储器的性能和调度}\label{os_disk_perf_scheduling}\label{ossecSixEight}
+磁盘存储器是计算机系统中的最重要的存储设备，在其中存放了大量的文件。对文件的读、写操作都将涉及到对磁盘的访问。磁盘 I/O 速度的高低和磁盘系统的可靠性，将直接影响到系统的性能。可以通过多种途径来改善磁盘系统的性能。首先可通过选择好的磁盘调度算法，以减少磁盘的寻道时间；其次是提高磁盘 I/O 速度，以提高对文件的访问速度；第三采取冗余技术，提高磁盘系统的可靠性，建立高度可靠的文件系统。第二和第三点我们将它放在磁盘存储器管理一章中介绍。

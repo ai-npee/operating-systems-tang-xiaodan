@@ -1,0 +1,58 @@
+% Source physical 108; printed 99.
+\bookpaged{99}
+\begingroup\fontsize{10.35bp}{14.6bp}\selectfont
+\begin{bookcontinuation}
+法分为硬实时调度算法和软实时调度算法；② 按调度方式，则可分为非抢占调度算法和抢占调度算法。
+\end{bookcontinuation}
+\osresetitems
+\begin{osnumbereditem}{非抢占式调度算法}
+\begin{sourcelist}[(\arabic*)]
+\item 非抢占式轮转调度算法。由一台计算机控制若干个相同的(或类似的)对象，为每一个被控对象建立一个实时任务，并将它们排成一个轮转队列。调度程序每次选择队列中的第一个任务投入运行。当该任务完成后，便把它挂在轮转队列的末尾等待，调度程序再选择下一个队首任务运行。这种调度算法可获得数秒至数十秒的响应时间，可用于要求不太严格的实时控制系统中。
+\item 非抢占式优先调度算法。如果在系统中还含有少数具有一定要求的实时任务，则可采用非抢占式优先调度算法，系统为这些任务赋予了较高的优先级。当这些实时任务到达时，把它们安排在就绪队列的队首，等待当前任务自我终止或运行完成后，便可去调度执行队首的高优先进程。这种调度算法在做了精心的处理后有可能使其响应时间减少到数秒至数百毫秒，因而可用于有一定要求的实时控制系统中。
+\end{sourcelist}
+\end{osnumbereditem}
+\begin{osnumbereditem}{抢占式调度算法}
+可根据抢占发生时间的不同而进一步分成以下两种调度算法：
+\begin{sourcelist}[(\arabic*)]
+\item 基于时钟中断的抢占式优先级调度算法。在某实时任务到达后，如果它的优先级高于当前任务的优先级，这时并不立即抢占当前任务的处理机，而是等到时钟中断发生时，调度程序才剥夺当前任务的执行，将处理机分配给新到的高优先级任务。该算法能获得较好的响应效果，其调度延迟可降为几十至几毫秒，可用于大多数的实时系统中。
+\item 立即抢占(Immediate Preemption)的优先级调度算法。在这种调度策略中，要求操作系统具有快速响应外部事件中断的能力。一旦出现外部中断，只要当前任务未处于临界区，便能立即剥夺当前任务的执行，把处理机分配给请求中断的紧迫任务。这种算法能获得非常快的响应，可把调度延迟降低到几毫秒至100微秒，甚至更低。\osfigref{osfigThreeFive}中的(a)、(b)、(c)、(d)分别示出了四种情况的调度时间。
+\end{sourcelist}
+\end{osnumbereditem}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.92cm,y=.72cm,font=\scriptsize,>=latex]
+\begin{scope}[shift={(0,2.99)}]
+\foreach \a/\b/\t in {0/1.35/进程1,1.35/2.7/进程2,3.25/4.60/进程n,4.60/5.95/实时进程}{
+ \draw (\a,0) rectangle (\b,.38);
+ \node at ({(\a+\b)/2},.19){\t};
+}
+\node at (2.98,.19){…};
+\draw[dashed,->] (.68,.92)--(.68,.38);
+\draw[dashed,->] (4.60,.92)--(4.60,.38);
+\node at (1.04,1.06){实时进程请求调度};
+\node at (4.60,1.06){调度实时进程运行};
+\draw (0,0)--(0,-.56) (4.6,0)--(4.6,-.56);
+\draw[<->] (0,-.47)--(4.60,-.47) node[midway,fill=white]{调度时间};
+\node at (2.98,-.92){(a) 非抢占轮转调度};
+\end{scope}
+\foreach \x/\y/\total/\cut/\rq/\lab/\ready in {0/0/5.95/3.77/.6/{(b) 非抢占优先权调度}/{当前进程运行完成},6.18/2.99/4.86/3.08/1.56/{(c) 基于时钟中断抢占的优先权抢占调度}/{时钟中断到来时},6.18/0/4.86/3.08/1.56/{(d) 立即抢占的优先权调度}/{实时进程抢占当前\\进程，并立即执行}}{
+\begin{scope}[shift={(\x,\y)}]
+ \draw (0,0) rectangle (\total,.38);
+ \draw (\cut,0)--(\cut,.38);
+ \node at (\cut/2,.19){当前进程};
+ \node at ({(\total+\cut)/2},.19){实时进程};
+ \draw[dashed,->] (\rq,.92)--(\rq,.38);
+ \draw[dashed,->] (\cut,.92)--(\cut,.38);
+ \node at ({\rq*.75+.16},1.09){实时进程请求调度};
+ \node[align=center] at ({\cut+.63},1.09){\ready};
+ \draw (\rq,0)--(\rq,-.58) (\cut,0)--(\cut,-.58);
+ \draw[<->] (\rq,-.45)--(\cut,-.45) node[midway,fill=white,inner sep=1pt]{调度时间};
+ \node at (\total/2,-.91){\lab};
+\end{scope}}
+\end{tikzpicture}
+\caption{实时进程调度}\label{osfigThreeFive}
+\end{sourcefigure}
+\booksubsection{最早截止时间优先EDF(Earliest Deadline First)算法}{ossecThreeFourThree}
+\begin{bookbody}
+该算法是根据任务的截止时间确定任务的优先级，任务的截止时间愈早，其优先级愈
+\end{bookbody}
+\endgroup

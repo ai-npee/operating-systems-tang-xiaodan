@@ -1,0 +1,49 @@
+\OSLeaf{384}
+\noindent 技术的迅速发展。
+\begin{OSColumns}{.56}{.43}
+一个数据加密模型如 \OSLaterRef{os_encryption_model}{图12-1} 所示。它由四部分组成：
+\begin{OSItems}
+\item 明文。被加密的文本称为明文 P。
+\item 密文。加密后的文本称为密文 Y。
+\item 加密(解密)算法 E(D)。这是指用于实现从明文(密文)到密文(明文)转换的公式、规则或程序。
+\item 密钥 K。密钥是加密和解密算法中的关键参数。
+\end{OSItems}
+\OSColumnBreak{.43}
+\begin{OSDiagram}{os_encryption_model}{数据加密模型}
+\centering
+\begin{tikzpicture}[x=.73cm,y=.61cm,font=\scriptsize]
+ \node[draw,minimum width=1.03em,inner sep=4pt,align=center] (e) at (1.2,0){加密\\算法\\\(E_{Ke}\)};
+ \node[draw,minimum width=1.03em,inner sep=4pt,align=center] (d) at (4.61,0){解密\\算法\\\(D_{Kd}\)};
+ \node[draw,minimum width=1.24em,minimum height=1.1em,inner sep=0pt] (n) at (2.91,0){};
+ \draw[->] (-.18,0)--node[above]{明文P}(e.west);
+ \draw[->] (e.east)--node[above]{Y}(n.west);
+ \draw[->] (n.east)--node[above]{Y}(d.west);
+ \draw[->] (d.east)--node[above]{明文P}(5.99,0);
+ \draw[->] (1.20,-1.44) node[below]{加密钥匙Ke}--(e.south);
+ \draw[->] (4.61,-1.44) node[below]{解密钥匙Kd}--(d.south);
+ \draw[->] (2.91,1.58)--node[sloped,above]{密\hspace{.6em}文}(n.north);
+ \draw[->] (1.95,1.46) node[above]{干扰}--(2.73,.56);
+ \draw[->] (3.87,1.46) node[above]{干扰}--(3.11,.56);
+\end{tikzpicture}
+\end{OSDiagram}
+\end{OSColumns}
+加密过程可描述为：在发送端利用加密算法 E 和加密密钥 Ke，对明文 P 进行加密，得到密文 \(Y=E_{Ke}(P)\)；密文 Y 被传送到接收端后，再进行解密。解密过程可描述为：接收端利用解密算法 D 和解密密钥 Kd，对密文 Y 进行解密，将密文恢复为明文 \(P=D_{Kd}(Y)\)。在密码学中把设计密码技术称为密码编码，把破译密码技术称为密码分析。密码编码和密码分析合起来称为密码学。在加密系统中算法是相对稳定的。为了加密数据的安全性，应经常改变密钥。
+\begin{OSTopics}[2]
+\OSTopic{基本加密方法}
+最基本的加密方法有两种：易位法和置换法，其它方法大多是基于这两种方法形成的。
+\begin{OSSubtopics}
+\OSSubtopic{易位法}
+易位法是按照一定的规则，重新安排明文中的比特或字符的顺序来形成密文，而字符本身保持不变。按易位单位的不同，又可分成比特易位和字符易位两种。前者的实现方法简单易行，并可用硬件实现，主要用于数字通信中；而字符易位法是利用密钥对明文进行易位后形成密文，具体方法是：假定有一密钥 MEGABUCK，其长度为 8，则其明文是以 8 个字符为一组写在密钥的下面，如 \OSLaterRef{os_transposition_fig}{图12-2} 所示。按密钥中字母在英文字母表中的顺序来确定明文排列后的列号。如密钥中的 A 所对应的列号为 1，B 为 2，C 为 3，E 为 4 等。然后再按照密钥所指示的列号，先读出第一列中的字符，读完第 1 列后，再读出第 2 列中的字符，……，这样，即完成了将明文 please transfer \(\cdots\) 转换为密文 AFLLSKSOSELAWAIA \(\cdots\) 的加密过程。
+\end{OSSubtopics}
+\end{OSTopics}
+\begin{OSDiagram}{os_transposition_fig}{按字符易位加密算法}
+\centering
+\begin{tikzpicture}[x=.45cm,y=.43cm,font=\scriptsize]
+ \foreach[count=\j from 0] \row in {{M,E,G,A,B,U,C,K},{7,4,5,1,2,8,3,6},{p,l,e,a,s,e,t,r},{a,n,s,f,e,r,o,n},{e,m,i,l,l,i,o,n},{d,o,l,l,a,r,s,t},{o,m,y,s,w,i,s,s},{b,a,n,k,a,c,c,o},{u,n,t,s,i,x,t,w},{o,t,w,o,a,b,c,d}}{
+  \foreach[count=\i from 0] \x in \row {\node at (\i,-\j){\x};}
+ }
+ \foreach \j in {1,...,9}{\draw (2.52,-\j+.5) rectangle ++(.96,-1);}
+ \node[anchor=north west,align=left] at (10.88,-1.1){原文\\Please transfer one\\million dollars to my\\Swiss Bank account six\\two two \(\cdots\)};
+ \node[anchor=north west,align=left] at (10.88,-5.35){密文\\AFLLSKSOSELAWAIA\\TOOSSCTCLNMOMANT\\ESIL YNTWRNNTSOWD\\FAEDOBNO\(\cdots\)};
+\end{tikzpicture}
+\end{OSDiagram}

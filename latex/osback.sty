@@ -1,0 +1,46 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{osback}[2026/12/19 Semantic environments for OS4 later chapters]
+\RequirePackage{refcount}
+\usetikzlibrary{arrows.meta,calc,positioning,patterns,shapes.geometric}
+\setcounter{secnumdepth}{2}
+\newcommand\OSLeaf[1]{\clearpage\setcounter{page}{#1}}
+\newenvironment{OSTopics}[1][1]{\begin{enumerate}[label={\sffamily\bfseries\arabic*.},start=#1,leftmargin=0pt,itemindent=3.4em,labelsep=.55em,itemsep=2.4pt,topsep=3.6pt,listparindent=2em,parsep=0pt]}{\end{enumerate}}
+\newenvironment{OSSubtopics}[1][1]{\begin{enumerate}[label={\arabic*)},start=#1,leftmargin=0pt,itemindent=3.4em,labelsep=.55em,itemsep=1.6pt,topsep=2pt,listparindent=2em,parsep=0pt]}{\end{enumerate}}
+\newenvironment{OSItems}[1][1]{\begin{enumerate}[label={(\arabic*)},start=#1,leftmargin=0pt,itemindent=3.7em,labelsep=.5em,itemsep=0pt,topsep=0pt,listparindent=2em,parsep=0pt]}{\end{enumerate}}
+\newcommand\OSTopic[1]{\item{\sffamily\bfseries #1}\par\indent\ignorespaces}
+\newcommand\OSSubtopic[1]{\item{#1}\par\indent\ignorespaces}
+\newcommand\OSInlineItem[1]{\ifcase#1\or ①\or ②\or ③\or ④\or ⑤\fi}
+\newenvironment{OSDiagram}[2]{\begin{sourcefigure}\refstepcounter{figure}\label{#1}\def\OSCaption{#2}\small}{\par\vskip.3em{\centering\small 图\,\thefigure\quad\OSCaption\par}\end{sourcefigure}}
+\newcommand\OSFigRef[1]{\hyperref[#1]{图\,\ref*{#1}}}
+\newcommand\OSPanelGlyph[1]{\textnormal{(#1)}}
+\newcommand\OSSubFigRef[2]{\hyperref[#1]{图\,\ref*{#1}\OSPanelGlyph{#2}}}
+\newcommand\OSSectionRef[1]{\hyperref[#1]{\ref*{#1}\,节}}
+\newcommand\OSPanelText[4]{\node at (#2,#3){\OSPanelGlyph{#1}\thinspace #4};}
+\newenvironment{OSColumns}[2]{\par\noindent\begin{minipage}[t]{#1\linewidth}\setlength\parindent{2em}\ignorespaces}{\end{minipage}\par}
+\newcommand\OSColumnBreak[1]{\end{minipage}\hfill\begin{minipage}[t]{#1\linewidth}\ignorespaces}
+\newcommand\OSFieldTable[5]{%
+ \foreach[count=\osfield from 1] \osrow in {#5}{%
+  \draw (#1,{#2-(\osfield-1)*#4}) rectangle ++(#3,-#4);
+  \node[anchor=west,inner sep=3pt] at (#1,{#2-(\osfield-.5)*#4}){\strut\osrow};}}
+\newcommand\OSCylinder[5]{%
+ \draw ({#1-#3},#2)--({#1-#3},{#2-#4}) ({#1+#3},#2)--({#1+#3},{#2-#4});
+ \draw (#1,#2) ellipse [x radius=#3,y radius=#5];
+ \draw (#1,{#2-#4}) ellipse [x radius=#3,y radius=#5];}
+\newenvironment{OSCode}{\par\begingroup}{\par\endgroup}
+\newcommand\OSCodeLine[2]{\par\noindent\hspace*{\dimexpr 4em+#1em\relax}#2\par}
+\newenvironment{OSTwinDiagrams}{\par\noindent\begin{minipage}[t]{.48\linewidth}}{\end{minipage}\par}
+\newcommand\OSTwinBreak{\end{minipage}\hfill\begin{minipage}[t]{.48\linewidth}}
+\newenvironment{OSDiskTrace}[2]{%
+ \def\OSTraceAverage{#2}\renewcommand\arraystretch{1.04}\setlength\tabcolsep{5pt}%
+ \begin{tabular}{|c|c|}\hline
+ \multicolumn{2}{|c|}{#1}\\ \hline
+ \shortstack{被访问的\\下一个磁道号}&\shortstack{移动距离\\(磁道数)}\\ \hline
+}{\multicolumn{2}{|c|}{平均寻道长度：\OSTraceAverage}\\ \hline\end{tabular}}
+\newenvironment{OSExercises}[1]{%
+ \par\vspace{2.05em}\pdfbookmark[1]{习题}{#1}%
+ {\centering\sffamily\bfseries\Large 习\qquad 题\par}\vspace{1.5em}%
+ \begin{enumerate}[label=\arabic*.,leftmargin=1.13em,labelsep=.55em,itemsep=0pt,parsep=0pt,topsep=0pt]%
+}{\end{enumerate}\par}
+\newcommand\OSLaterRef[2]{\IfRefUndefinedExpandable{#1}{#2}{\hyperref[#1]{#2}}}
+\newcommand\OSDiagCell{\begin{tikzpicture}[baseline=-.5ex,font=\scriptsize]\draw (0,1.1em)--(3.35em,-.6em);\node[anchor=north east,inner sep=0pt] at (3.35em,1.1em){对象};\node[anchor=south west,inner sep=0pt] at (0,-.6em){域};\end{tikzpicture}}
+\newenvironment{OSMatrix}[1]{\setlength\tabcolsep{3.8pt}\renewcommand\arraystretch{1.25}\scriptsize\begin{tabular}{#1}\hline}{\end{tabular}}

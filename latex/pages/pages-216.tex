@@ -1,0 +1,55 @@
+\OSLeaf{216}
+\noindent 特盘)中一条磁道格式化的情况。其中每条磁道(Track)含有 30 个固定大小的扇区(Sectors)，每个扇区容量为 600 个字节，其中 512 个字节存放数据，其余的用于存放控制信息。每个扇区包括两个字段：\OSInlineItem{1} 标识符字段(ID Field)，其中一个字节的 SYNCH 具有特定的位图像，作为该字段的定界符，利用磁道号(Track)、磁头号(Head \#)及扇区号(Sectors \#)三者来标识一个扇区；CRC 字段用于段校验。\OSInlineItem{2} 数据字段(Data Field)，存放 512 个字节的数据。存放 512 个字节的数据。值得强调的是，在磁盘一个盘面的不同磁道(Track)、每个磁道的不同扇区(Sector)，以及每个扇区的不同字段(Field)之间，为了简化和方便磁头的辨识，都设置了一个到若干个字节不同长度的间距(Gap，也称间隙)。
+
+\begin{OSDiagram}{os_disk_format}{磁盘的格式化}
+\begin{tikzpicture}[x=.89cm,y=.71cm,font=\scriptsize]
+\def\SectorBlocks#1#2{\foreach[count=\slot from 0] \txt/\bytes in {Gap\\1/17,ID\\Field\\#2/7,Gap\\2/41,Data\\Field\\#2/515,Gap\\3/20}{
+ \pgfmathsetmacro\leftEdge{#1+.70*\slot}
+ \draw (\leftEdge,0) rectangle ++(.70,-1.04);
+ \node[align=center,inner sep=.2pt] at (\leftEdge+.35,-.52){\txt};
+ \node[below,inner sep=1pt] at (\leftEdge+.35,-1.04){\bytes};
+}}
+\SectorBlocks{0}{0}\SectorBlocks{3.5}{29}\SectorBlocks{8.03}{29}
+\draw (7,0)--(7.31,0) (7.47,0)--(8.03,0) (7,-1.04)--(7.31,-1.04) (7.47,-1.04)--(8.03,-1.04);
+\foreach \offset in {7.30,7.46}{\draw (\offset,0) .. controls (\offset-.27,-.37) and (\offset+.36,-.56) .. (\offset,-1.04);}
+\draw (-1.2,.66)--(-.31,.66)--(-.31,1.37)--(0,1.37)--(0,.66)--(3.19,.66)--(3.19,1.37)--(3.50,1.37)--(3.50,.66)--(6.69,.66)--(6.69,1.37)--(7,1.37)--(7,.66)--(7.28,.66);
+\draw (7.46,.66)--(7.72,.66)--(7.72,1.37)--(8.03,1.37)--(8.03,.66)--(11.22,.66)--(11.22,1.37)--(11.53,1.37)--(11.53,.66)--(11.84,.66);
+\draw (7.28,.52) to[out=60,in=250] (7.29,.78) (7.43,.52) to[out=60,in=250] (7.44,.78);
+\foreach \offset in {0,3.5,7,8.03,11.53}{\draw[densely dotted] (\offset,0)--(\offset,.66);}
+\node[above] at (-.77,.66){Sector};\node[above] at (1.75,.66){Physical Sector 0};
+\node[above] at (5.25,.66){Physical Sector 1};\node[above] at (9.64,.66){Physical Sector 29};
+\node[left] at (-.17,-1.04){Byte};
+\draw (.70,-1.04)--(-1.16,-2.13) (1.40,-1.04)--(3.20,-2.13);
+\foreach[count=\slot from 0] \labelname/\bytes in {Synch\\Byte/1,Track\\\#/2,Head\\\#/1,Sector\\\#/1,CRC/3}{
+ \pgfmathsetmacro\leftEdge{-1.16+.872*\slot}
+ \draw (\leftEdge,-2.13) rectangle ++(.872,-.86);
+ \node[align=center] at (\leftEdge+.436,-2.56){\labelname};
+ \node[below] at (\leftEdge+.436,-2.99){\bytes};
+}
+\node[below left] at (-.92,-2.99){Byte};
+\draw (5.60,-1.04)--(4.59,-2.13) (6.30,-1.04)--(7.38,-2.13);
+\foreach[count=\slot from 0] \labelname/\bytes in {Synch\\Byte/1,Data/512,CRC/2}{
+ \pgfmathsetmacro\leftEdge{4.59+.93*\slot}
+ \draw (\leftEdge,-2.13) rectangle ++(.93,-.86);
+ \node[align=center] at (\leftEdge+.465,-2.56){\labelname};
+ \node[below] at (\leftEdge+.465,-2.99){\bytes};
+}
+\draw (8.03,-1.04)--(8.03,-2.34) (11.53,-1.04)--(11.53,-2.34);
+\draw[<->] (8.03,-2.04)--node[below]{600 Byte/Sector}(11.53,-2.04);
+\end{tikzpicture}
+\end{OSDiagram}
+
+在磁盘格式化完成后，一般要对磁盘进行分区。在逻辑上，每个分区就是一个独立的逻辑磁盘。每个分区的起始扇区和大小都记录在磁盘 0 扇区的主引导记录分区表所包含的分区表中。在这个分区表中必须有一个分区被标记成活动的(即引导块)，以保证能够从硬盘引导系统。
+
+但是，在真正可以使用磁盘前，还需要对磁盘进行一次高级格式化，即设置一个引导块、空闲存储管理、根目录和一个空文件系统，同时在分区表中标记该分区所使用的文件系统。
+\begin{OSTopics}[2]
+\OSTopic{磁盘的类型}
+对于磁盘，可以从不同的角度进行分类。最常见的有：将磁盘分成硬盘和软盘、单片盘和多片盘、固定头磁盘和活动头(移动头)磁盘等。下面仅对固定头磁盘和移动头磁盘做些介绍。
+\begin{OSItems}
+\item 固定头磁盘。这种磁盘在每条磁道上都有一读/写磁头，所有的磁头都被装在一刚性磁臂中。通过这些磁头可访问所有各磁道，并进行并行读/写，有效地提高了磁盘的 I/O 速度。这种结构主要用于大容量磁盘上。
+\item 移动头磁盘。每一个盘面仅配有一个磁头，也被装入磁臂中。为能访问该盘面上的所有磁道，该磁头必须能移动以进行寻道。可见，移动磁头仅能以串行方式读/写，致使其 I/O 速度较慢；但由于其结构简单，故仍广泛应用于中小型磁盘设备中。在微型机上配置的温盘和软盘，都采用移动磁头结构，故本节主要针对这类磁盘的 I/O 进行讨论。
+\end{OSItems}
+
+\OSTopic{磁盘访问时间}
+磁盘设备在工作时以恒定速率旋转。为了读或写，磁头必须能移动到所指定的磁道上，并等待所指定的扇区的开始位置旋转到磁头下，然后再开始读或写数据。故可把对磁盘的访问时间分成以下三部分。
+\end{OSTopics}

@@ -1,0 +1,52 @@
+\OSLeaf{286}
+\begingroup\fontsize{10.2bp}{14.30bp}\selectfont
+\noindent 用户必须不使用标准输入、标准输出，而把另外的某个指定文件或设备作为输入或输出文件。
+
+Shell 向用户提供了这种用于改变输入、输出设备的手段，此即标准输入与标准输出的重新定向。用重定向符“\textless”和“\textgreater”分别表示输入转向与输出转向。例如，对于命令
+\begin{OSCode}
+\OSCodeLine{0}{\$ cat file1}
+\end{OSCode}
+\noindent 表示将文件 file1 的内容在标准输出上打印出来。若改变其输出，用命令
+\begin{OSCode}
+\OSCodeLine{0}{\$ cat file1\textgreater file2}
+\end{OSCode}
+\noindent 表示把文件 file1 的内容打印输出到文件 file2 上。同理，对于命令
+\begin{OSCode}
+\OSCodeLine{0}{\$ wc}
+\end{OSCode}
+\noindent 表示对标准输入中的行中字和字符进行计数。若改变其输入，用命令
+\begin{OSCode}
+\OSCodeLine{0}{\$ wc\textless file3}
+\end{OSCode}
+\noindent 则表示把从文件 file3 中读出的行中的字和字符进行计数。
+
+须指明的是，在做输出转向时，若上述的文件 file2 并不存在，则先创建它；若已存在，则认为它是空白的，执行上述输出转向命令时，是用命令的输出数据去重写该文件；如果文件 file2 事先已有内容，则用文件 file1 的内容去更新文件 file2 的原有内容。现在，如果又要求把 file4 的内容附加到现有的文件 file2 的末尾，则应使用另一个输出转向符“\textgreater\textgreater”，即此时应再用命令
+\begin{OSCode}
+\OSCodeLine{0}{\$ cat file4 \textgreater\textgreater\ file2}
+\end{OSCode}
+\noindent 便可在文件 file2 中，除了上次复制的 file1 内容外，后面又附加上 file4 的内容。
+
+此外，也可在一个命令行中同时改变输入与输出。例如，命令行
+\begin{OSCode}
+\OSCodeLine{0}{a.out\textless file1\textgreater file0}
+\end{OSCode}
+\noindent 表示在可执行文件 a.out 执行时，将从文件 file1 中提取数据，而把 a.out 的执行结果数据输出到文件 file0 中。
+
+\begin{OSTopics}[2]
+\OSTopic{管道命令}
+人们又进一步把重定向思想加以扩充，用符号“\textbar”来连接两条命令，使其前一条命令的输出作为后一条命令的输入。即
+\begin{OSCode}
+\OSCodeLine{0}{\$ command 1 \textbar\ command 2}
+\end{OSCode}
+例如，对于下述输入
+\begin{OSCode}
+\OSCodeLine{0}{cat file \textbar\ wc}
+\end{OSCode}
+\noindent 将使命令 cat 把文件 file 中的数据作为 wc 命令的计数输入。
+
+系统执行上述输入时，将为管道建立一个作为通信通道的 pipe 文件。这时，cat 命令的输出是由 Linux 系统来“缓冲”第一条命令的输出，并作为第二条命令的输入，在用管道线所连接的命令之间实现单向、同步运行。其单向性表现在：只把管道线前面命令的输出送入管道，而管道的输出数据仅供管道线后面的命令去读取。管道的同步特性则表现为：当一条管道满时，其前一条命令停止执行；而当管道空时，则其后一条命令停止运行。除此两种情况外，用管道所连接的两条命令“同时”运行。可见，利用管道功能，可以流水线方式实现命令的流水线化，即在单一命令行下同时运行多条命令，以加速复杂任务的完成。
+\end{OSTopics}
+
+\subsection{通信命令}\label{os_communication_command}
+在 Linux 系统中为用户提供了实时和非实时两种通信方式，分别使用 write 及 mail 命令。
+\par\endgroup

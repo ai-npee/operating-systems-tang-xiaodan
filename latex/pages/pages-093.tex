@@ -1,0 +1,50 @@
+% Source physical 102; printed 93.
+\bookpaged{93}
+\begingroup\fontsize{10.35bp}{14.45bp}\selectfont
+\booksubsection{轮转调度算法}{ossecThreeThreeTwo}
+\begin{bookbody}
+在分时系统中，最简单也是较常用的是基于时间片的轮转(round robin, RR)调度算法。该算法采取了非常公平的处理机分配方式，即让就绪队列上的每个进程每次仅运行一个时间片。如果就绪队列上有\(n\)个进程，则每个进程每次大约都可获得\(1/n\)的处理机时间。
+\end{bookbody}
+\osresetitems
+\begin{osnumbereditem}{轮转法的基本原理}
+在轮转(RR)法中，系统将所有的就绪进程按FCFS策略排成一个就绪队列。系统可设置每隔一定时间(如30 ms)便产生一次中断，去激活进程调度程序进行调度，把CPU分配给队首进程，并令其执行一个时间片。当它运行完毕后，又把处理机分配给就绪队列中新的队首进程，也让它执行一个时间片。这样，就可以保证就绪队列中的所有进程在确定的时间段内，都能获得一个时间片的处理机时间。
+\end{osnumbereditem}
+\begin{osnumbereditem}{进程切换时机}
+在RR调度算法中，应在何时进行进程的切换，可分为两种情况：① 若一个时间片尚未用完，正在运行的进程便已经完成，就立即激活调度程序，将它从就绪队列中删除，再调度就绪队列中队首的进程运行，并启动一个新的时间片。② 在一个时间片用完时，计时器中断处理程序被激活。如果进程尚未运行完毕，调度程序将把它送往就绪队列的末尾。
+\end{osnumbereditem}
+\begin{osnumbereditem}{时间片大小的确定}
+在轮转算法中，时间片的大小对系统性能有很大的影响。若选择很小的时间片，将有利于短作业，因为它能在该时间片内完成。但时间片小，意味着会频繁地执行进程调度和进程上下文的切换，这无疑会增加系统的开销。反之，若时间片选择得太长，且为使每个进程都能在一个时间片内完成，RR算法便退化为FCFS算法，无法满足短作业和交互式用户的需求。一个较为可取的时间片大小是略大于一次典型的交互所需要的时间，使大多数交互式进程能在一个时间片内完成，从而可以获得很小的响应时间。\osfigref{osfigThreeTwo}示出了时间片大小对响应时间的影响，其中图(a)是时间片略大于典型交互的时间，而图(b)是时间片小于典型交互的时间。\osfigref{osfigThreeThree}示出了时间片分别为\(q=1\)和\(q=4\)时对平均周转时间的影响。
+\begin{sourcefigure}
+\begin{tikzpicture}[x=1.01cm,y=.70cm,font=\scriptsize,>=latex]
+\begin{scope}[shift={(3.04,3.11)}]
+\draw[fill=black!35] (0,0) rectangle (2.16,.23);
+\draw (2.16,0) rectangle (3.23,.23);
+\foreach \x in {2.18,2.33,...,3.08}{\draw (\x,0)--(\x+.15,.23);}
+\draw[->] (.42,1.15)--(2.64,1.15) node[midway,above]{时间};
+\draw[->] (0,.64)--(0,.24);
+\draw[->] (2.16,.64)--(2.16,.24);
+\node[align=left] at (-.26,.92){分配给进程\\的时间片};
+\node at (2.16,.78){交互结束};
+\draw[<->] (0,-.13)--(2.16,-.13) node[midway,below,align=center]{响应时间\\\(s\)};
+\draw[<->] (2.16,-.13)--(3.23,-.13) node[midway,below]{\(q-s\)};
+\draw[<->] (0,-.86)--(3.23,-.86) node[midway,below,align=center]{时间片\\\(q\)};
+\node at (1.61,-1.80){(a) 时间片大于交互时间};
+\end{scope}
+\draw[fill=black!35] (.55,0) rectangle (3.72,.23);
+\draw (3.72,0) rectangle (6.89,.23);
+\foreach \x in {3.74,3.90,...,6.73}{\draw (\x,0)--(\x+.14,.23);}
+\draw[fill=black!35] (6.89,0) rectangle (8.51,.23);
+\foreach \x in {.55,3.72,6.89,8.51}{\draw[->] (\x,.65)--(\x,.24);}
+\node[align=center] at (.61,.95){分配给进程\\的时间片};
+\node at (3.72,.85){进程被抢占};
+\node[align=center] at (6.89,.95){分配给进程\\的时间片};
+\node at (8.51,.85){交互完成};
+\draw[<->] (.55,-.17)--(3.72,-.17) node[midway,below]{\(q\)};
+\draw[<->] (3.72,-.17)--(6.89,-.17) node[midway,below]{其它进程运行};
+\draw[<->] (.55,-.90)--(8.51,-.90) node[midway,below]{\(s\)};
+\node at (4.53,-1.64){(b) 时间片小于交互时间};
+\end{tikzpicture}
+\caption{时间片大小对响应时间的影响}\label{osfigThreeTwo}
+\end{sourcefigure}
+\end{osnumbereditem}
+\endgroup

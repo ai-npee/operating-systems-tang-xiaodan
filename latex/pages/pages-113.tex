@@ -1,0 +1,57 @@
+% Source physical 122; printed 113.
+\bookpaged{113}
+\begingroup\fontsize{10.35bp}{14.55bp}\selectfont
+\begin{bookcontinuation}
+足够资源分配给进程时，再令Finish[i] := true。
+\end{bookcontinuation}
+\begin{sourcelist}[(\arabic*),start=2]
+\item 从进程集合中找到一个能满足下述条件的进程：
+
+① Finish[i]=false;
+
+② \(\mathrm{Need}[i,j]\le\mathrm{Work}[j]\);
+
+若找到，执行步骤(3)，否则，执行步骤(4)。
+\item 当进程\(P_i\)获得资源后，可顺利执行，直至完成，并释放出分配给它的资源，故应执行：
+\begin{programstatements}
+Work[j] = Work[j]+Allocation[i,j];\\
+Finish[i] =true;\\
+go to step 2;
+\end{programstatements}
+\item 如果所有进程的Finish[i]=true都满足，则表示系统处于安全状态；否则，系统处于不安全状态。
+\end{sourcelist}
+\begin{osnumbereditem}{银行家算法之例}
+假定系统中有五个进程\(\{P_0,P_1,P_2,P_3,P_4\}\)和三类资源\(\{A,B,C\}\)，各种资源的数量分别为10、5、7，在\(T_0\)时刻的资源分配情况如\osfigref{osfigThreeFifteen}所示。
+\begin{sourcefigure}
+\small\setlength{\tabcolsep}{7.0pt}\renewcommand{\arraystretch}{1.40}
+\begin{tabular}{|c|ccc|ccc|ccc|ccc|}\hline
+资源情况&\multicolumn{3}{c|}{Max}&\multicolumn{3}{c|}{Allocation}&\multicolumn{3}{c|}{Need}&\multicolumn{3}{c|}{Available}\\\cline{2-13}
+进\quad 程&A&B&C&A&B&C&A&B&C&A&B&C\\\hline
+\(P_0\)&7&5&3&0&1&0&7&4&3&3&3&2\\
+ &&&&&&&&&&(2&3&0)\\
+\(P_1\)&3&2&2&2&0&0&1&2&2&&&\\
+ &&&&(3&0&2)&(0&2&0)&&&\\
+\(P_2\)&9&0&2&3&0&2&6&0&0&&&\\
+\(P_3\)&2&2&2&2&1&1&0&1&1&&&\\
+\(P_4\)&4&3&3&0&0&2&4&3&1&&&\\\hline
+\end{tabular}
+\caption{\(T_0\)时刻的资源分配表}\label{osfigThreeFifteen}
+\end{sourcefigure}
+\begin{sourcelist}[(\arabic*)]
+\item \(T_0\)时刻的安全性：利用安全性算法对\(T_0\)时刻的资源分配情况进行分析(如\osfigref{osfigThreeSixteen}所示)可知，在\(T_0\)时刻存在着一个安全序列\(\{P_1,P_3,P_4,P_2,P_0\}\)，故系统是安全的。
+\end{sourcelist}
+\begin{sourcefigure}
+\small\setlength{\tabcolsep}{6.35pt}\renewcommand{\arraystretch}{1.44}
+\begin{tabular}{|c|ccc|ccc|ccc|ccc|c|}\hline
+资源情况&\multicolumn{3}{c|}{Max}&\multicolumn{3}{c|}{Need}&\multicolumn{3}{c|}{Allocation}&\multicolumn{3}{c|}{Work+Allocation}&\\\cline{2-13}
+进\quad 程&A&B&C&A&B&C&A&B&C&A&B&C&Finish\\\hline
+\(P_1\)&3&3&2&1&2&2&2&0&0&5&3&2&true\\
+\(P_3\)&5&3&2&0&1&1&2&1&1&7&4&3&true\\
+\(P_4\)&7&4&3&4&3&1&0&0&2&7&4&5&true\\
+\(P_2\)&7&4&5&6&0&0&3&0&2&10&4&7&true\\
+\(P_0\)&10&4&7&7&4&3&0&1&0&10&5&7&true\\\hline
+\end{tabular}
+\caption{\(T_0\)时刻的安全序列}\label{osfigThreeSixteen}
+\end{sourcefigure}
+\end{osnumbereditem}
+\endgroup

@@ -1,0 +1,41 @@
+% Source page: pages-044
+\bookpaged{44}
+\noindent 现设备分配和设备独立性功能的模块等。
+\end{sourcelist}
+\end{osnumbereditem}
+\booksubsection{进程的创建}{ossecTwoThreeTwo}
+\osresetitems
+\begin{osnumbereditem}{进程的层次结构}
+在OS中，允许一个进程创建另一个进程，通常把创建进程的进程称为父进程，而把被创建的进程称为子进程。子进程可继续创建更多的孙进程，由此便形成了一个进程的层次结构。如在UNIX中，进程与其子孙进程共同组成一个进程家族(组)。
+
+了解进程间的这种关系是十分重要的。因为子进程可以继承父进程所拥有的资源，例如，继承父进程打开的文件，继承父进程所分配到的缓冲区等。当子进程被撤消时，应将其从父进程那里获得的资源归还给父进程。此外，在撤消父进程时，也必须同时撤消其所有的子进程。为了标识进程之间的家族关系，在PCB中设置了家族关系表项，以标明自己的父进程及所有的子进程。进程不能拒绝其子进程的继承权。
+
+值得注意的是，在Windows中不存在任何进程层次结构的概念，所有的进程都具有相同的地位。如果一个进程创建另外的进程时创建进程获得了一个句柄，其作用相当于一个令牌，可以用来控制被创建的进程。但是，这个句柄是可以进行传递的，也就是说，获得了句柄的进程就拥有控制其它进程的权力，因此，进程之间的关系不再是层次关系了，而是获得句柄与否、控制与被控制的简单关系。
+\end{osnumbereditem}
+\begin{osnumbereditem}{进程图}
+\par\noindent
+\begin{minipage}[t]{.61\linewidth}\vspace{0pt}\setlength\parindent{2em}
+\indent 为了形象地描述一个进程的家族关系而引入了进程图(Process Graph)。所谓进程图就是用于描述进程间关系的一棵有向树，如\osfigref{osfigTwoThirteen}所示。图中的结点代表进程。在进程$P_i$创建了进程$P_j$之后，称$P_i$是$P_j$的父进程(Parent Process)，$P_j$是$P_i$的子进程(Progeny Process)。
+
+这里可用一条由进程$P_i$指向进程$P_j$的有向边来描述它们之间的父子关系。创建父进程的进程称为祖先进程，
+\end{minipage}\hfill
+\begin{minipage}[t]{.36\linewidth}\vspace{0pt}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.53cm,y=.65cm,>=latex,font=\scriptsize,
+point/.style={draw,circle,inner sep=2pt}]
+\foreach \i/\x/\y in {A/3.2/3.1,B/1.52/2.25,C/4.90/2.25,D/.79/1.08,E/2.28/1.08,F/3.60/1.08,G/4.90/1.08,H/6.22/1.08,I/.05/0,J/1.52/0,K/3.0/0,L/4.18/0,M/5.60/0}
+\node[point](\i)at(\x,\y){\i};
+\foreach \a/\b in {A/B,A/C,B/D,B/E,C/F,C/G,C/H,D/I,D/J,E/K,G/L,G/M}\draw[->](\a)--(\b);
+\end{tikzpicture}
+\caption{进程树}\label{osfigTwoThirteen}
+\end{sourcefigure}
+\end{minipage}\par
+\noindent 这样便形成了一棵进程树，把树的根结点作为进程家族的祖先(Ancestor)。
+\end{osnumbereditem}
+\begin{osnumbereditem}{引起创建进程的事件}
+为使程序之间能并发运行，应先为它们分别创建进程。导致一个进程去创建另一个进程的典型事件有四类：
+\begin{sourcelist}[(\arabic*)]
+\item 用户登录。在分时系统中，用户在终端键入登录命令后，若登录成功，系统将为该用户建立一个进程，并把它插入就绪队列中。
+\item 作业调度。在多道批处理系统中，当作业调度程序按一定的算法调度到某个(些)作业时，便将它(们)装入内存，为它(们)创建进程，并把它(们)插入就绪队列中。
+\item 提供服务。当运行中的用户程序提出某种请求后，系统将专门创建一个进程来提供用户所需要的服务，例如，用户程序要求进行文件打印，操作系统将为它创建一个打印进程，这样不仅可使打印进程与该用户进程并发执行，而且还便于计算为完成打印任务所花费的时间。
+\item 应用请求。在上述三种情况下，都是由系统内核为用户创建一个新进程；而这类事件则是由用户进程自己创建新进程，以便使新进程以同创建者进程并发运行的方式完成

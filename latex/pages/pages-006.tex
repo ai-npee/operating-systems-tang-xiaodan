@@ -1,0 +1,60 @@
+% Source page: pages-006
+\bookpaged{6}
+\begin{sourcelist}[(\arabic*)]
+\item 减少了CPU的空闲时间。装带、卸带，以及将数据从低速I/O设备送到高速磁带上(或反之)的操作，都是在脱机情况下由外围机完成的，并不占用主机时间，从而有效地减少了CPU的空闲时间。
+\item 提高了I/O速度。当CPU在运行中需要输入数据时，是直接从高速的磁带上将数据输入到内存的，这便极大地提高了I/O速度，从而进一步减少了CPU的空闲时间。
+\end{sourcelist}
+\end{osnumbereditem}
+\booksubsection{单道批处理系统}{ossecOneTwoTwo}
+\begin{bookbody}
+20世纪50年代中期出现了第二代晶体管计算机，此时计算机虽已具有推广应用的价值，但计算机系统仍然非常昂贵。为了能充分地提高它的利用率，应尽量保持系统的连续运行，即在处理完一个作业后，紧接着处理下一个作业，以减少机器的空闲等待时间。
+\end{bookbody}
+\osresetitems
+\begin{osnumbereditem}{单道批处理系统(Simple Batch Processing System)的处理过程}
+为实现对作业的连续处理，需要先把一批作业以脱机方式输入到磁带上，并在系统中配上监督程序(Monitor)，在它的控制下，使这批作业能一个接一个地连续处理。其处理过程是：
+\par\noindent
+\begin{minipage}[t]{.60\linewidth}\vspace{0pt}
+首先由监督程序将磁带上的第一个作业装入内存，并把运行控制权交给该作业；当该作业处理完成时，又把控制权交还给监督程序，再由监督程序把磁带上的第二个作业调入内存。计算机系统就这样自动地一个作业紧接一个作业地进行处理，直至磁带上的所有作业全部完成，这样便形成了早期的批处理系统。虽然系统对作业的处理是成批进行的，但在内存中始终只保持一道作业，故称为单道批处理系统。\osfigref{osfigOneFour}示出了单道批处理系统的处理流程。
+\end{minipage}\hfill
+\begin{minipage}[t]{.39\linewidth}\vspace{0pt}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.78cm,y=.98cm,thin,>=latex, every node/.style={font=\scriptsize,align=center}]
+\node at (.26,3.24){开始};
+\draw (1,3)--(2.05,3.58)--(3.1,3)--(2.05,2.42)--cycle;
+\node at(2.05,3){还有下\\个作业?};
+\draw (3.9,2.54)rectangle(6.06,3.46)node[pos=.5]{把下一个作业\\的源程序翻译\\为目标程序};
+\draw (3.9,1.28)--(4.98,1.80)--(6.06,1.28)--(4.98,.75)--cycle;
+\node at(4.98,1.28){源程序\\有错吗?};
+\draw (3.9,-.70)rectangle(6.06,.08)node[pos=.5]{装配\\目标程序};
+\draw (1,-.70)rectangle(3.1,.08)node[pos=.5]{运行\\目标程序};
+\draw[->] (3.1,3)--(3.9,3) node[midway,above]{是};
+\draw[->] (4.98,2.54)--(4.98,1.8);
+\draw[->] (4.98,.75)--(4.98,.08) node[midway,left]{否};
+\draw[->] (3.9,-.30)--(3.1,-.30);
+\draw[->] (2.05,2.42)--(2.05,1.86) node[midway,left]{否};
+\node[below] at (2.05,1.86){停止};
+\draw[->] (3.9,1.28)--(.26,1.28) node[pos=.13,above]{是};
+\draw[->] (1,-.30)--(.26,-.30)--(.26,3)--(1,3);
+\end{tikzpicture}
+\caption{单道批处理系统的处理流程}\label{osfigOneFour}
+\end{sourcefigure}
+\end{minipage}\par
+由上述不难看出，单道批处理系统是在解决人机矛盾和CPU与I/O设备速度不匹配矛盾的过程中形成的。换言之，批处理系统旨在提高系统资源的利用率和系统吞吐量。但这种单道批处理系统仍然不能充分地利用系统资源，故现已很少使用。
+\end{osnumbereditem}
+\begin{osnumbereditem}{单道批处理系统的缺点}
+单道批处理系统最主要的缺点是，系统中的资源得不到充分的利用。这是因为在内存中仅有一道程序，每逢该程序在运行中发出I/O请求后，CPU便处于等待状态，必须在其I/O完成后才继续运行。又因I/O设备的低速性，更使CPU的利用率显著降低。\osfigref{osfigOneFive}示出了单道程序的运行情况，从图可以看出：在$t_2$～$t_3$、$t_6$～$t_7$时间间隔内CPU空闲。
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.6cm,y=.46cm,>=latex,thin,every node/.style={font=\scriptsize}]
+\draw[->] (0,0)--(13.1,0) node[right]{$t$};
+\draw (0,3.2)-|(1.2,2.2)-|(1.8,1.1)-|(4.7,2.2)-|(5.3,3.2)-|(6.8,2.2)-|(7.4,1.1)-|(10.1,2.2)-|(10.7,3.2)--(12.8,3.2);
+\foreach \j/\labeltxt in {3.2/用户程序,2.2/监督程序,1.1/{I/O 操作}}{\node[left] at (0,\j){\labeltxt};}
+\foreach \i/\j in {1/1.2,2/1.8,3/4.7,4/5.3,5/6.8,6/7.4,7/10.1,8/10.7}{\node at (\j,.48){$t_{\i}$};}
+\node[above] at (1.5,3.3){I/O 中断请求};
+\node[above] at (7.05,3.3){I/O 中断请求};
+\foreach \a in {2.14,7.78}{\node[above] at (\a,2.24){启动 I/O};}
+\foreach \a in {4.22,9.69}{\node[above] at (\a,2.24){I/O 完成};}
+\foreach \a in {5.64,11.20}{\node at (\a,1.35){结束中断};}
+\end{tikzpicture}
+\caption{单道程序的运行情况}\label{osfigOneFive}
+\end{sourcefigure}
+\end{osnumbereditem}

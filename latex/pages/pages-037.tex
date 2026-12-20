@@ -1,0 +1,65 @@
+% Source page: pages-037
+\bookpaged{37}
+\noindent 队列，称该队列为阻塞队列。实际上，在较大的系统中，为了减少队列操作的开销，提高系统效率，根据阻塞原因的不同，会设置多个阻塞队列。
+\end{sourcelist}
+\end{osnumbereditem}
+\endgroup
+\begingroup
+\fontsize{10.25bp}{13.35bp}\selectfont
+\begin{osnumbereditem}{三种基本状态的转换}
+\par\noindent
+\begin{minipage}[t]{.60\linewidth}\vspace{0pt}
+进程在运行过程中会经常发生状态的转换。例如，处于就绪状态的进程，在调度程序为之分配了处理机之后便可执行，相应地，其状态就由就绪态转变为执行态；正在执行的进程(当前进程)如果因分配给它的时间片已完而被剥夺处理机暂停执行时，其状态便由执行转为就绪；如果因发生某事件，致使当前进程的执行受阻(例如进程访问某临界资源，而该资源正被其它进程访问时)，使之无法继续执行，则该进程状态将由执行转变为阻塞。\osfigref{osfigTwoFive}示出了进程的三种基本状态，以及各状态之间的转换关系。
+\end{minipage}\hfill
+\begin{minipage}[t]{.38\linewidth}\vspace{0pt}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.67cm,y=.63cm,>=latex,thin,font=\scriptsize,state/.style={draw,circle,inner sep=3pt}]
+\node[state](a) at(0,0){阻塞};
+\node[state](b) at(2,2.5){就绪};
+\node[state](c) at(4,0){执行};
+\draw[->](a)--(b)node[midway,left,sloped,above]{I/O 完成};
+\draw[->](c)--(a)node[midway,below]{I/O 请求};
+\draw[->](b.-74)--(c.150)node[midway,sloped,below]{进程调度};
+\draw[->](c.123)--(b.-34)node[midway,sloped,above]{时间片完};
+\draw[->](c)--++(1.65,0)node[midway,below]{终止};
+\end{tikzpicture}
+\caption{进程的三种基本状态及其转换}\label{osfigTwoFive}
+\end{sourcefigure}
+\end{minipage}\par
+\end{osnumbereditem}
+\begin{osnumbereditem}{创建状态和终止状态}
+为了满足进程控制块对数据及操作的完整性要求以及增强管理的灵活性，通常在系统中又为进程引入了两种常见的状态：创建状态和终止状态。
+\begin{sourcelist}[\arabic*)]
+\item 创建状态
+
+如前所述，进程是由创建而产生。创建一个进程是个很复杂的过程，一般要通过多个步骤才能完成：如首先由进程申请一个空白PCB，并向PCB中填写用于控制和管理进程的信息；然后为该进程分配运行时所必须的资源；最后，把该进程转入就绪状态并插入就绪队列之中。但如果进程所需的资源尚不能得到满足，比如系统尚无足够的内存使进程无法装入其中，此时创建工作尚未完成，进程不能被调度运行，于是把此时进程所处的状态称为创建状态。
+
+引入创建状态是为了保证进程的调度必须在创建工作完成后进行，以确保对进程控制块操作的完整性。同时，创建状态的引入也增加了管理的灵活性，OS可以根据系统性能或主存容量的限制推迟新进程的提交(创建状态)。对于处于创建状态的进程，当其获得了所需的资源以及对其PCB的初始化工作完成后，便可由创建状态转入就绪状态。
+\item 终止状态
+
+进程的终止也要通过两个步骤：首先，是等待操作系统进行善后处理，最后将其PCB清零，并将PCB空间返还系统。当一个进程到达了自然结束点，或是出现了无法克服的错
+\par\noindent
+\begin{minipage}[t]{.60\linewidth}\vspace{0pt}
+误，或是被操作系统所终结，或是被其他有终止权的进程所终结，它将进入终止状态。进入终止态的进程以后不能再执行，但在操作系统中依然保留一个记录，其中保存状态码和一些计时统计数据，供其他进程收集。一旦其他进程完成了对其信息的提取之后，操作系统将删除该进程，即将其PCB清零，并将该空白PCB返还系统。\osfigref{osfigTwoSix}示出了增加了创建状态和终止状态后进程的五种状态及转换关系图。
+\end{minipage}\hfill
+\begin{minipage}[t]{.38\linewidth}\vspace{0pt}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.55cm,y=.53cm,>=latex,thin,font=\scriptsize,state/.style={draw,circle,inner sep=1.9pt}]
+\node[state](e)at(-.83,2.48){创建};
+\node[state](a)at(0,0){阻塞};
+\node[state](b)at(1.66,2.48){就绪};
+\node[state](c)at(3.30,0){执行};
+\node[state](d)at(5.65,0){终止};
+\draw[->](e)--(b)node[midway,above]{许可};
+\draw[->](a)--(b)node[midway,sloped,above]{I/O 完成};
+\draw[->](c)--(a)node[midway,below]{I/O 请求};
+\draw[->](b.-74)--(c.150)node[midway,sloped,below]{进程调度};
+\draw[->](c.123)--(b.-34)node[midway,sloped,above]{时间片完};
+\draw[->](c)--(d)node[midway,above]{释放};
+\end{tikzpicture}
+\caption{进程的五种基本状态及转换}\label{osfigTwoSix}
+\end{sourcefigure}
+\end{minipage}\par
+\end{sourcelist}
+\end{osnumbereditem}
+\endgroup

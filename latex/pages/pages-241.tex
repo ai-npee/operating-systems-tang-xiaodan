@@ -1,0 +1,36 @@
+\OSLeaf{241}
+\noindent 或 D6 还要继续向该文件中添加新内容，也必然要相应地再增加新的盘块，这些是由附加操作 Append 来完成的。而这些新增加的盘块也只会出现在执行了操作的目录中。可见，这种变化对其他用户而言，是不可见的，因而新增加的这部分内容已不能被共享。
+
+\begin{OSDiagram}{os_file_dag_diagram}{有向无循环图目录层次}
+\def\OSDagOptional{solid}\input{assets/fig-dag.tex}
+\end{OSDiagram}
+
+\begin{OSTopics}[2]
+\OSTopic{利用索引结点}
+\begin{OSColumns}{.53}{.44}
+为了解决这个问题，可以引用索引结点，即诸如文件的物理地址及其它的文件属性等信息，不再是放在目录项中，而是放在索引结点中。在文件目录中只设置文件名及指向相应索引结点的指针，如\OSFigRef{os_file_inode_share}所示。图中的用户 Wang 和 Lee 的文件目录中，都设置有指向共享文件的索引结点指针。此时，由任何用户对共享文件所进行的 Append 操作或修改，都将引起其相应结点内容的改变(例如，增加了新的盘块号和文件长度等)，这些改变是其他用户可见的，从而也就能提供给其他用户来共享。
+\OSColumnBreak{.44}
+\begin{OSDiagram}{os_file_inode_share}{基于索引结点的共享方式}
+\begin{tikzpicture}[x=.72cm,y=.64cm,font=\scriptsize]
+ \foreach \y/\name in {0/Wang,-2.83/Lee}{
+  \draw (0,\y) rectangle ++(2.41,-1.95);
+  \draw (1.48,\y)--++(0,-1.95);
+  \node[above] at (1.20,\y){\name 用户文件目录};
+  \foreach \a in {1,2,3}{\draw (0,{\y-.40*\a})--++(2.41,0);}
+  \node at (.76,\y-1.01){Test r};\fill (2.18,\y-1.01) circle[radius=.85pt];
+  \draw[->] (2.18,\y-1.01)--(3.30,-1.17);
+ }
+ \draw (3.30,-1.17) rectangle (5.18,-3.17);
+ \node[above] at (4.24,-1.17){索引结点};
+ \node[align=center] at (4.24,-2.14){count=2\\文件物理地址};
+ \node[draw,circle,inner sep=0pt,minimum size=4.5mm] (f) at (6.20,-2.0){};
+ \draw[->] (5.18,-2.30)--(f);
+ \node[below] at (f.south){Test};
+\end{tikzpicture}
+\end{OSDiagram}
+\end{OSColumns}
+
+在索引结点中还应有一个链接计数 count，用于表示链接到本索引结点(亦即文件)上的用户目录项的数目。当 count=3 时，表示有三个用户目录项连接到本文件上，或者说是有三个用户共享此文件。
+
+当用户 C 创建一个新文件时，他便是该文件的所有者，此时将 count 置 1。当有用户 B 要共享此文件时，在用户 B 的目录中增加一目录项，并设置一指针指向该文件的索引结点，此时，文件主仍然是 C，count=2。如果用户 C 不再需要此文件，是否能将此文件删除呢？ 回答是否定的。因为，若删除了该文件，也必然删除了该文件的索引结点，这样便会使 B 的指针悬空，而 B 则可能正在此文件上执行写操作，此时将因此半途而废。但如果 C 不删除此文件而等待 B 继续使用，这样，由于文件主是 C，如果系统要记账收费，则 C 必须为 B 使用此共享文件而付账，直至 B 不再需要。\OSFigRef{os_file_share_before_after}示出了 B 链接到文件前后的情况。
+\end{OSTopics}

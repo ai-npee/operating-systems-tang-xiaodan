@@ -1,0 +1,64 @@
+\OSLeaf{253}
+\begin{OSTopics}[2]
+\OSTopic{显式链接}
+这是指把用于链接文件各物理块的指针显式地存放在内存的一张链接表中。该表在整个磁盘中仅设置一张，如\OSFigRef{os_explicit_fat}所示。表的序号是物理盘块号，从 0 开始，直至 \(N-1\)；\(N\)
+\begin{OSColumns}{.56}{.41}
+\noindent 为盘块总数。在每个表项中存放链接指针，即下一个盘块号。在该表中，凡是属于某一文件的第一个盘块号，或者说是每一条链的链首指针所对应的盘块号，均作为文件地址被填入相应文件的 FCB 的“物理地址”字段中。由于查找记录的过程是在内存中进行的，因而不仅显著地提高了检索速度，而且大大减少了访问磁盘的次数。由于分配给文件的所有盘块号都放在该表中，故把该表称为文件分配表 FAT(File Allocation Table)。
+\OSColumnBreak{.41}
+\begin{OSDiagram}{os_explicit_fat}{显式链接结构}
+\begin{tikzpicture}[x=.72cm,y=.69cm,font=\scriptsize]
+\draw (0,-.22) rectangle (1.13,-1.80);
+\foreach \y in {-.74,-1.27}{\draw (0,\y)--(1.13,\y);}
+\node[above] at (.56,-.22){FCB};\node at (.56,-1.005){2};
+\node[above] at (3.96,0){FAT};\node[above left] at (2.70,0){物理块号};
+\draw (2.70,0) rectangle (5.25,-3.12);
+\foreach \i in {0,...,5}{\draw (2.70,{-.52*\i-.52})--(5.25,{-.52*\i-.52});\node[left] at (2.60,{-.52*\i-.26}){\i};}
+\node at (4.97,-.78){0};\node at (4.97,-1.30){4};\node at (4.97,-2.34){5};\node at (4.97,-2.86){1};
+\draw[->] (1.13,-1.005)--(2.70,-1.005);
+\draw[->] (5.25,-1.30)--(5.72,-1.30)--(5.72,-2.18)--(5.25,-2.18);
+\draw[->] (5.25,-2.47)--(5.72,-2.47)--(5.72,-2.86)--(5.25,-2.86);
+\draw[->] (4.82,-2.86)--(4.44,-2.86)--(4.44,-.78)--(4.80,-.78);
+\end{tikzpicture}
+\end{OSDiagram}
+\end{OSColumns}
+\end{OSTopics}
+
+\subsection{FAT 技术}\label{os_fat}
+微软公司早、中期推出的操作系统一直都是采用的 FAT 技术。即利用文件分配表 FAT 来记录每个文件中所有盘块之间的链接。在 MS-DOS 中，最早使用的是 12 位的 FAT12，后来为 16 位的 FAT16。在 Windows 95 和 Windows 98 操作系统中则升级为 32 位的 FAT32。Windows NT/2000/XP 及以后的 Windows 操作系统又进一步发展为新技术文件系统 NTFS(New Technology File System)。
+
+在 FAT 中引入了“卷”的概念，支持将一个物理磁盘分成四个逻辑磁盘，每个逻辑磁盘就是一个卷(也称为分区)，也就是说每个卷都是一个能够被单独格式化和使用的逻辑单元，供文件系统分配空间时使用。一个卷中包含了文件系统信息、一组文件以及空闲空间。每个卷都专门划出一个单独区域来存放自己的目录和 FAT 表，以及自己的逻辑驱动器字母。通常对仅有一个硬盘的计算机，最多可将其硬盘分为“C:”、“D:”和“E:”“F:”四个卷。需要指出的是，在现代 OS 中，一个物理磁盘可以划分为多个卷，一个卷也可以由多个物理磁盘组成。
+
+\begin{OSColumns}{.57}{.405}
+\begin{OSTopics}
+\OSTopic{FAT12}
+\begin{OSSubtopics}
+\OSSubtopic{早期的 FAT12 文件系统}
+FAT12 是以盘块为基本分配单位的。由于 FAT 是文件系统中最重要的数据结构，为了安全起见，在每个分区中都配有两张相同的文件分配表 FAT1 和 FAT2。在 FAT 的每个表项中存放下一个盘块号，它实际上是用于盘块之间的链接的指针，通过它可以将一个文件的所有的盘块链接起来，而将文件的第一个盘块号放在自己的 FCB 中。\OSFigRef{os_msdos_fat}示出了 MS-DOS 的文件物理结构，这里示出了两个文件，文件 A 占用三个盘块，其盘块号依次为 4、6、11；文件 B 则依次占用 9、10 及 5 号三个盘块。每个文
+\end{OSSubtopics}
+\end{OSTopics}
+\OSColumnBreak{.405}
+\begin{OSDiagram}{os_msdos_fat}{MS-DOS 的文件物理结构}
+\begin{tikzpicture}[x=.72cm,y=.70cm,font=\scriptsize]
+\foreach \y/\blk in {-.38/4,-2.87/9}{
+ \draw (0,\y) rectangle ++(1.63,-1.35);\draw (0,{\y-.45})--++(1.63,0) (0,{\y-.90})--++(1.63,0);
+ \node[above] at (.81,\y){FCB};\node at (.81,{\y-.675}){\blk};
+}
+\draw (2.83,0) rectangle (5.71,-5.54);
+\node[above] at (4.27,0){FAT};
+\foreach \i in {0,...,12}{
+ \pgfmathsetmacro\y{-.426*\i}
+ \draw (2.83,\y)--++(2.88,0);
+ \ifnum\i<10\node[right,inner sep=1.3pt] at (5.71,\y-.213){\i};\fi
+ \coordinate (fat\i) at (4.28,\y-.213);
+}
+\foreach \i/\code in {4/6,5/EOF,6/11,9/10,10/5,11/EOF}{\node[fill=white,inner sep=.25pt] at (fat\i){\code};}
+\draw[->] (1.38,-1.05)--([xshift=-26.5pt]fat4);
+\draw[->] (1.38,-3.54)--([xshift=-26.5pt]fat9);
+\draw[->] ([xshift=5pt]fat4)--(5.20,-1.917)--(5.20,-2.769)--([xshift=8pt]fat6);
+\draw[->] ([xshift=7pt]fat6)--(5.22,-2.769)--(5.22,-4.900)--([xshift=10.5pt]fat11);
+\draw[->] ([xshift=6pt]fat9)--(4.95,-4.047)--(4.95,-4.473)--([xshift=6pt]fat10);
+\draw[->] ([xshift=-5pt]fat10)--(3.14,-4.473)--(3.14,-2.343)--([xshift=-10pt]fat5);
+\foreach \x in {2.83,5.71}{\draw[white,line width=1.8pt] (\x-.18,-5.46)--++(.36,0);\draw (\x-.18,-5.41) to[out=-10,in=-175] (\x+.18,-5.40) (\x-.18,-5.54) to[out=-10,in=-175] (\x+.18,-5.53);}
+\end{tikzpicture}
+\end{OSDiagram}
+\end{OSColumns}

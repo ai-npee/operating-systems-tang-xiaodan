@@ -1,0 +1,49 @@
+\OSLeaf{236}
+\begin{OSDiagram}{os_twolevel_directory}{两级文件目录}
+\begin{tikzpicture}[x=.87cm,y=.72cm,font=\scriptsize]
+\draw (0,0) rectangle (4.06,-3.29) (1.54,0)--(1.54,-3.29);
+\foreach \i in {1,...,4}{\draw (0,{-.55*\i})--(4.06,{-.55*\i});}
+\node at (.77,-.275){用户名};\node at (2.80,-.275){指向子目录指针};
+\node at (.77,-.825){Wang};\node at (.77,-1.375){Zhang};\node at (.77,-1.925){Gao};
+\def\OSDirSpecialWang{}
+\foreach \upper/\who/\names in {0/Wang/{Alpha,Test,{}},-2.17/Zhang/{Report,Test},-4.14/Gao/{Beta,Device,Misx}}{
+ \node[above] at (7.07,\upper){\who 用户目录};
+ \foreach[count=\j from 0] \person in \names {
+  \pgfmathsetmacro\offset{\upper-.45*\j}
+  \draw (5.55,\offset) rectangle ++(2.89,-.45);
+  \draw (7.63,\offset)--++(0,-.45);
+  \node at (6.59,\offset-.225){\person};
+  \fill (8.20,\offset-.225) circle[radius=.94pt];
+  \pgfmathsetmacro\rx{9.25+mod(\j,2)*.85}
+  \draw (\rx,\offset-.225) circle[radius=1.0mm];\draw (8.20,\offset-.225)--(\rx-.14,\offset-.225);
+  \ifnum\j=0
+   \ifcsname OSDirSpecial\who\endcsname
+     \node[above] at (\rx,\offset-.065){\person};
+   \else
+     \node[right] at (\rx+.14,\offset-.225){\person};
+   \fi
+  \else
+   \node[right] at (\rx+.14,\offset-.225){\person};
+  \fi
+ }
+}
+\draw[->] (3.83,-.865)--(5.55,0);
+\draw[->] (3.83,-1.405)--(5.55,-2.17);
+\draw[->] (3.83,-1.865)--(5.55,-4.14);
+\end{tikzpicture}
+\end{OSDiagram}
+
+在两级文件目录中，如果用户希望有自己的用户文件目录 UFD，可以请求系统为自己建立一个用户文件目录；如果自己不再需要 UFD，也可以请求系统管理员将它撤消。在有了 UFD 后，用户可以根据自己的需要创建新文件。每当此时，OS 只需检查该用户的 UFD，判定在该 UFD 中是否已有同名的另一个文件。若有，用户必须为新文件重新命名。若无，便在 UFD 中建立一个新目录项，将新文件名及其有关属性填入目录项中，并置其状态位为“1”。当用户要删除一个文件时，OS 也只需查找该用户的 UFD，从中找出指定文件的目录项，在回收该文件所占用的存储空间后，将该目录项删除。两级文件目录已基本上能够满足对文件目录的四方面的要求，现对能满足第 2、3、4 方面的要求作进一步的说明：
+\begin{OSItems}
+\item 提高了检索目录的速度。如果在主目录中有 \(n\) 个子目录，每个用户目录最多为 \(m\) 个目录项，则为查找一指定的目录项，最多只需检索 \(n+m\) 个目录项。但如果是采用单级目录结构，则最多需检索 \(n\times m\) 个目录项。假定 \(n=m\)，可以看出，采用两级目录可使检索效率提高 \(n/2\) 倍。
+\item 在不同的用户目录中，可以使用相同的文件名。只要在用户自己的 UFD 中，每一个文件名都是唯一的。例如，用户 Wang 可以用 Test 来命名自己的一个测试文件；而用户 Zhang 则可用 Test 来命名自己的一个并不同于 Wang 的 Test 的测试文件。
+\item 不同用户还可使用不同的文件名访问系统中的同一个共享文件。
+\end{OSItems}
+
+采用两级目录结构也存在一些问题。该结构虽然能有效地将多个用户隔开，在各用户之间完全无关时，这种隔离是一个优点。但当多个用户之间要相互合作去完成一个大任务，且一用户又需去访问其他用户的文件时，这种隔离便成为一个缺点，因为这种隔离会使诸用户之间不便于共享文件。
+
+\subsection{树形结构目录(Tree-Structured Directory)}\label{os_tree_directory}
+\begin{OSTopics}
+\OSTopic{树形目录}
+在现代 OS 中，最通用且实用的文件目录无疑是树形结构目录。它可以明显地提高对
+\end{OSTopics}

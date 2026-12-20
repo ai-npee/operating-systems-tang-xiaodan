@@ -1,0 +1,50 @@
+% Source physical 201; printed 192.
+\bookpaged{192}
+\begingroup\fontsize{10.35bp}{14.2bp}\selectfont
+\begin{bookcontinuation}
+字 PSW，以及各通用寄存器和段寄存器的内容。这样，当处理机再执行本程序时，便从 N+1 处开始，最终返回到被中断的程序。
+\end{bookcontinuation}
+\begin{bookbody}
+中断的处理流程如\osfigref{osfigSixEleven}所示。
+\end{bookbody}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.86cm,y=.59cm,font=\scriptsize,every node/.style={align=center,inner sep=2pt},b/.style={draw,minimum width=2.20cm,minimum height=.61cm}]
+ \node[b] (w) at (0,5.96){唤醒被阻塞的\\驱动程序进程};
+ \node[b] (v) at (0,4.65){对被中断进程的\\CPU环境进行保护};
+ \node (a) at (0,3.44){分析中断原因，转入\\相应的中断处理程序};
+ \draw (-1.27,3.02)--(1.27,3.02)--(2.32,3.44)--(1.27,3.86)--(-1.27,3.86)--(-2.32,3.44)--cycle;
+ \node[b,minimum width=1.42cm] (left) at (-3.42,2.20){终端中断\\处理程序};
+ \node[b,minimum width=1.42cm] (mid) at (0,2.20){终端中断\\处理程序};
+ \node[b,minimum width=1.42cm] (right) at (3.42,2.20){终端中断\\处理程序};
+ \node at (1.66,2.20){…};\node at (.39,1.57){…};
+ \node[b,minimum width=1.94cm] (restore) at (0,1.01){恢复被中断\\进程的现场};
+ \node[b,rounded corners=2.2pt,minimum width=2.02cm] (return) at (0,-.13){返回被中断的进\\程，继续执行};
+ \draw[<-] (.35,6.89)--(1.55,6.89) node[right]{中断请求信号};
+ \draw[->] (0,6.89)--(w.north);
+ \draw[->] (w.south)--(v.north);
+ \draw[->] (v.south)--(0,3.86);
+ \draw[->] (-1.27,3.02)--(left.north);
+ \draw[->] (0,3.02)--(mid.north);
+ \draw[->] (1.27,3.02)--(right.north);
+ \draw[->] (left.south)--([xshift=-.7cm]restore.north);
+ \draw[->] (mid.south)--(restore.north);
+ \draw[->] (right.south)--([xshift=.7cm]restore.north);
+ \draw[->] (restore.south)--(return.north);
+\end{tikzpicture}
+\caption{中断处理流程}\label{osfigSixEleven}
+\end{sourcefigure}
+\begin{bookbody}
+I/O 操作完成后，驱动程序必须检查本次 I/O 操作中是否发生了错误，并向上层软件报告，最终向调用者报告本次 I/O 的执行情况。除了上述的第 4 步外，其它各步骤对所有 I/O 设备都是相同的，因而对于某种操作系统，例如 UNIX 系统，是把这些共同的部分集中起来，形成中断总控程序。每当要进行中断处理时，都要首先进入中断总控程序。而对于第 4 步，则对不同设备须采用不同的设备中断处理程序继续执行。
+\end{bookbody}
+\booksection{设备驱动程序}{ossecSixFour}
+\begin{bookbody}
+设备处理程序通常又称为设备驱动程序，它是 I/O 系统的高层与设备控制器之间的通信程序，其主要任务是接收上层软件发来的抽象 I/O 要求，如 read 或 write 命令，再把它转换为具体要求后，发送给设备控制器，启动设备去执行；反之，它也将由设备控制器发来的信号传送给上层软件。由于驱动程序与硬件密切相关，故通常应为每一类设备配置一种驱动程序。例如，打印机和显示器需要不同的驱动程序。
+\end{bookbody}
+\booksubsection{设备驱动程序概述}{ossecSixFourOne}
+\begin{ositem}{1. 设备驱动程序的功能}
+为了实现 I/O 系统的高层与设备控制器之间的通信，设备驱动程序应具有以下功能：
+\begin{sourcelist}[(\arabic*)]
+\item 接收由与设备无关的软件发来的命令和参数，并将命令中的抽象要求转换为与设
+\end{sourcelist}
+\end{ositem}
+\par\endgroup

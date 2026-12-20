@@ -1,0 +1,47 @@
+% Source physical 142; printed 133.
+\bookpaged{133}
+\begingroup\fontsize{10.35bp}{14.65bp}\selectfont
+\begin{bookcontinuation}
+于对空闲分区进行合并，减少了小的空闲分区，提高了空闲分区的可使用率，故优于快速适应算法，比顺序搜索法略差。
+\end{bookcontinuation}
+\begin{bookbody}
+需要指出的是，在当前的操作系统中，普遍采用的是下面将要讲述的基于离散分配方式的分页和分段机制的虚拟内存机制，该机制较伙伴算法更为合理和高效，但在多处理机系统中，伙伴系统仍不失为一种有效的内存分配和释放的方法，目前仍被广泛使用。
+\end{bookbody}
+\begin{osnumbereditem}{哈希算法}
+在上述的分类搜索算法和伙伴系统算法中，都是将空闲分区根据分区大小进行分类，对于每一类具有相同大小的空闲分区，单独设立一个空闲分区链表。在为进程分配空间时，需要在一张管理索引表中查找到所需空间大小所对应的表项，从中得到对应的空闲分区链表表头指针，从而通过查找得到一个空闲分区。如果对空闲分区分类较细，则相应索引表的表项也就较多，因此会显著地增加搜索索引表的表项的时间开销。
+
+哈希算法就是利用哈希快速查找的优点，以及空闲分区在可利用空闲区表中的分布规律，建立哈希函数，构造一张以空闲分区大小为关键字的哈希表，该表的每一个表项记录了一个对应的空闲分区链表表头指针。
+
+当进行空闲分区分配时，根据所需空闲分区大小，通过哈希函数计算，即得到在哈希表中的位置，从中得到相应的空闲分区链表，实现最佳分配策略。
+\end{osnumbereditem}
+\booksubsection{动态可重定位分区分配}{ossecFourThreeSix}
+\osresetitems
+\begin{osnumbereditem}{紧凑}
+连续分配方式的一个重要特点是，一个系统或用户程序必须被装入一片连续的内存空间中。当一台计算机运行了一段时间后，它的内存空间将会被分割成许多小的分区，而缺乏大的空闲空间。即使这些分散的许多小分区的容量总和大于要装入的程序，但由于这些分区不相邻接，也无法把该程序装入内存。例如，\hyperref[osfigFourEleven]{图\ref*{osfigFourEleven}(a)}中示出了在内存中现有四个互不邻接的小分区，它们的容量分别为10 KB、30 KB、14 KB和26 KB，其总容量是80 KB。但如果现在有一个作业到达，要求获得40 KB的内存空间，由于必须为它分配一个连续空间，故此作业无法装入。这种不能被利用的小分区即是前已提及的“碎片”，或称为“零头”。
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.95cm,y=.48cm,font=\small]
+\draw (0,0) rectangle (2.71,9);
+\foreach \y in {1,...,8}{\draw (0,\y)--(2.71,\y);}
+\foreach \y/\t in {0/{26 KB},2/{14 KB},4/{30 KB},6/{10 KB}}{
+ \begin{scope}
+ \clip (0,\y) rectangle (2.71,\y+1);
+ \foreach \x in {-.80,-.60,...,2.70}{\draw[line width=.35pt] (\x,\y)--(\x+.75,\y+1);}
+ \end{scope}
+ \node[fill=white,inner sep=1.7pt] at (1.36,\y+.50){\t};
+}
+\foreach \y/\t in {8.5/操作系统,7.5/用户程序1,5.5/用户程序3,3.5/用户程序6,1.5/用户程序9}{\node at (1.36,\y){\t};}
+\draw (4.13,0) rectangle (6.84,9);
+\foreach \y in {4,...,8}{\draw (4.13,\y)--(6.84,\y);}
+\begin{scope}
+\clip (4.13,0) rectangle (6.84,4);
+\foreach \x in {1.13,1.33,...,6.84}{\draw[line width=.35pt] (\x,0)--(\x+3.0,4);}
+\end{scope}
+\node[fill=white,inner sep=2pt] at (5.49,2){80 KB};
+\foreach \y/\t in {8.5/操作系统,7.5/用户程序1,6.5/用户程序3,5.5/用户程序6,4.5/用户程序9}{\node at (5.49,\y){\t};}
+\node[below] at (1.35,-.33){(a) 紧凑前};
+\node[below] at (5.48,-.33){(b) 紧凑后};
+\end{tikzpicture}
+\caption{紧凑的示意}\label{osfigFourEleven}
+\end{sourcefigure}
+\end{osnumbereditem}
+\endgroup

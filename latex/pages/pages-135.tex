@@ -1,0 +1,45 @@
+% Source physical 144; printed 135.
+\bookpaged{135}
+\begingroup\fontsize{10.35bp}{14.55bp}\selectfont
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.88cm,y=.67cm,font=\small,>=latex,
+ block/.style={draw,minimum width=3.0cm,align=center,inner sep=4pt}]
+\draw (2.32,7.68) ellipse (1.49 and .66);
+\node[align=center] at (2.32,7.68){请求分配\\u.size分区};
+\node[block] (lookup) at (2.32,6.23){检索空闲分区链(表)};
+\draw (.47,4.46)--(2.32,5.40)--(4.18,4.46)--(2.32,3.52)--cycle;
+\node[align=center] at (2.32,4.46){找到大于u.size\\的可用区否？};
+\draw (-3.98,4.46)--(-2.12,5.40)--(-.26,4.46)--(-2.12,3.52)--cycle;
+\node[align=center] at (-2.12,4.46){空闲分区\\总和\(\ge\)u.size?};
+\draw (-6.02,4.46) ellipse (1.13 and .55);
+\node[align=center] at (-6.02,4.46){无法分配\\返回};
+\node[block] (joinl) at (-2.12,2.22){进行紧凑形成\\连续空闲区};
+\node[block] (edit) at (-2.12,.60){修改有关的\\数据结构};
+\node[block] (dyn) at (2.32,2.22){按动态分区方式\\进行分配};
+\node[block] (joinr) at (2.32,.60){进行紧凑形成\\连续空闲区};
+\node[draw,rounded corners=5pt,align=center,inner sep=4pt] (finish) at (5.92,.60){返回分区号\\及首址};
+\draw[->] (2.32,7.02)--(lookup);
+\draw[->] (lookup)--(2.32,5.40);
+\draw[->] (.47,4.46)--(-.26,4.46) node[midway,above]{否};
+\draw[->] (-3.98,4.46)--(-4.89,4.46) node[midway,above]{否};
+\draw[->] (-2.12,3.52)--(joinl) node[midway,right]{是};
+\draw[->] (joinl)--(edit);
+\draw[->] (edit.south)--(-2.12,-.42)--(.03,-.42)--(.03,3.23)--(2.32,3.23);
+\draw[->] (2.32,3.52)--(dyn) node[midway,right]{是};
+\draw[->] (dyn)--(joinr);
+\draw[->] (joinr)--(finish);
+\end{tikzpicture}
+\caption{动态分区分配算法流程图}\label{osfigFourThirteen}
+\end{sourcefigure}
+\booksection{对换(Swapping)}{ossecFourFour}
+\begin{bookbody}
+对换技术也称为交换技术，最早用于麻省理工学院的单用户分时系统CTSS中。由于当时计算机的内存都非常小，为了使该系统能分时运行多个用户程序而引入了对换技术。系统把所有的用户作业存放在磁盘上，每次只能调入一个作业进入内存，当该作业的一个时间片用完时，将它调至外存的后备队列上等待，再从后备队列上将另一个作业调入内存。这就是最早出现的分时系统中所用的对换技术。现在已经很少使用。
+
+由上所述可知，要实现内、外存之间的对换，系统中必须有一台I/O速度较高的外存，而且其容量也必须足够大，能容纳正在分时运行的所有用户作业，目前最常使用的是大容量磁盘存储器。下面我们主要介绍目前在多道程序环境中广泛使用的对换技术。
+\end{bookbody}
+\booksubsection{多道程序环境下的对换技术}{ossecFourFourOne}
+\osresetitems
+\begin{osnumbereditem}{对换的引入}
+在多道程序环境下，一方面，在内存中的某些进程由于某事件尚未发生而被阻塞运行，但它却占用了大量的内存空间，甚至有时可能出现在内存中所有进程都被阻塞，而无可运行之进程，迫使CPU停止下来等待的情况；另一方面，却又有着许多作业，因内存空间不足，一直驻留在外存上，而不能进入内存运行。显然这对系统资源是一种严重的浪费，且使系统吞吐量下降。为了解决这一问题，在系统中又增设了对换(也称交换)设施。所谓“对换”，是指把内存中暂时不能运行的进程或者暂时不用的程序和数据换出到外存上，以便腾出足够的内存空间，再把已具备运行条件的进程或进程所需要的程序和数据换入
+\end{osnumbereditem}
+\endgroup

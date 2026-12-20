@@ -1,0 +1,72 @@
+% Source physical 186; printed 177.
+\bookpaged{177}
+\begingroup\fontsize{10.35bp}{13.8bp}\selectfont
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.87cm,y=.66cm,font=\scriptsize]
+\foreach \dx in {0,5.75}{
+ \begin{scope}[xshift=\dx cm]
+ \draw (0,1.30)--(2.28,3.14)--(4.56,1.30);
+ \draw (0,1.30) to[out=-37,in=217] (4.56,1.30);
+ \draw (.51,1.71) to[out=-35,in=215] (4.05,1.71);
+ \draw (1.04,2.14) to[out=-29,in=209] (3.52,2.14);
+ \node[above left,inner sep=1.5pt] at (1.44,2.46){环0};
+ \node[above left,inner sep=1.5pt] at (.79,1.93){环1};
+ \node[above left,inner sep=1.5pt] at (.23,1.47){环2};
+ \end{scope}
+}
+ \coordinate (A) at (2.28,2.30);
+ \coordinate (B) at (3.39,1.53);
+ \coordinate (C) at (2.54,.66);
+ \foreach \p in {A,B,C}{\draw[fill=white] (\p) circle[radius=3.4pt];}
+ \foreach \y in {1.10,1.32,1.54,1.76}{\draw[fill=white] (2.08,\y) rectangle ++(.4,.12);}
+ \draw[->] (2.1,1.89)--(2.22,2.17) (2.34,2.17)--(2.46,1.91);
+ \draw[->] (3.26,1.56)--(2.51,1.58) (2.49,1.38)--(3.18,1.45);
+ \draw[->] (2.45,.72)--(2.28,1.1) (2.38,1.1)--(2.58,.79);
+ \node[anchor=east] at (2.03,2.28){调用}; \node[anchor=west] at (2.55,2.28){返回};
+ \node[anchor=west] at (2.55,1.78){调用}; \node[anchor=west] at (2.55,1.23){返回};
+ \begin{scope}[xshift=5.75cm]
+ \draw[fill=white] (3.28,1.78) circle[radius=3.4pt];
+ \draw[fill=white] (3.64,.86) circle[radius=3.4pt];
+ \draw (1.84,1.42) rectangle ++(.39,.085) (2.91,1.30) rectangle ++(.39,.085);
+ \draw[->] (3.11,1.73)--(2.22,1.52) (3.53,.91)--(3.15,1.27);
+ \node[anchor=east] at (1.9,1.72){数据访问}; \node[anchor=east] at (3.13,.90){数据访问};
+ \end{scope}
+ \node at (2.28,.10){(a) 程序间的控制传输};
+ \node[xshift=5.75cm] at (2.28,.10){(b) 数据访问};
+\end{tikzpicture}
+\caption{环保护机构}\label{osfigFiveFifteen}
+\end{sourcefigure}
+\vspace{5bp}
+\phantomsection\label{osexFive}
+\pdfbookmark[1]{习题}{osquestionsfive}
+{\centering\sffamily\bfseries\Large 习\qquad 题\par}
+\medskip
+\begin{osexercises}
+\item 常规存储器管理方式具有哪两大特征？它对系统性能有何影响？
+\item 什么是程序运行时的时间局限性和空间局限性？
+\item 虚拟存储器有哪些特征？其中最本质的特征是什么？
+\item 实现虚拟存储器需要哪些硬件支持？
+\item 实现虚拟存储器需要哪几个关键技术？
+\item 在请求分页系统中，页表应包括哪些数据项？每项的作用是什么？
+\item 试比较缺页中断机构与一般的中断，它们之间有何明显的区别？
+\item 试说明请求分页系统中的地址变换过程。
+\item 何谓固定分配局部置换和可变分配全局置换的内存分配策略？
+\item 在请求分页系统中，应从何处将所需页面调入内存？
+\item 试说明在请求分页系统中页面的调入过程。
+\item 在请求分页系统中，常采用哪几种页面置换算法？
+\item 在一个请求分页系统中，采用 FIFO 页面置换算法时，假如一个作业的页面走向为 4、3、2、1、4、3、5、4、3、2、1、5，当分配给该作业的物理块数 M 分别为 3 和 4 时，试计算在访问过程中所发生的缺页次数和缺页率，并比较所得结果。
+\item 实现 LRU 算法所需的硬件支持是什么？
+\item 试说明改进型 Clock 置换算法的基本原理。
+\item 影响页面换进换出效率的若干因素是什么？
+\item 页面缓冲算法的主要特点是什么？它是如何降低页面换进、换出的频率的？
+\item 在请求分页系统中，产生“抖动”的原因是什么？
+\item 何谓工作集？它是基于什么原理确定的？
+\item 当前可以利用哪几种方法来防止“抖动”？
+\item 试说明如何利用“L=S”准则来调节缺页率，以避免“抖动”的发生。
+\item 为了实现请求分段式存储管理，应在系统中增加配置哪些硬件机构？
+\item 在请求段表机制中，应设置哪些段表项？
+\item 说明请求分段系统中的缺页中断处理过程。
+\item 请对共享段表中的各项作简要说明。
+\item 如何实现共享分段的分配和回收？
+\end{osexercises}
+\par\endgroup

@@ -1,0 +1,64 @@
+% Source physical 115; printed 106.
+\bookpaged{106}
+\begingroup\fontsize{10.35bp}{14.3bp}\selectfont
+\begin{bookcontinuation}
+当箭头从资源指向进程时，表示该资源已被分配给该进程(已被进程打开)。从中可以看出，这时在\(P_1\)、\(P_2\)及\(R_1\)和\(R_2\)之间，已经形成了一个环路，说明已进入死锁状态。
+\end{bookcontinuation}
+\noindent\begin{minipage}[t]{.49\linewidth}
+\begin{sourcefigure}
+\begin{tikzpicture}[font=\small,>=latex]
+\foreach \a/\b in {80/10,-10/-80,-100/-170,170/100}{
+ \draw[->] (\a:1.38) arc[start angle=\a,end angle=\b,radius=1.38];
+}
+\node[draw,circle,fill=white,inner sep=2pt] at (90:1.38){\(P_1\)};
+\node[draw,circle,fill=white,inner sep=2pt] at (-90:1.38){\(P_2\)};
+\node[draw,fill=white,minimum width=.78cm,inner ysep=2pt] at (180:1.38){\(F_1\)};
+\node[draw,fill=white,minimum width=.78cm,inner ysep=2pt] at (0:1.38){\(F_2\)};
+\end{tikzpicture}
+\caption{共享文件时的死锁情况}\label{osfigThreeTwelve}
+\end{sourcefigure}
+\end{minipage}\hfill
+\begin{minipage}[t]{.49\linewidth}
+\begin{sourcefigure}
+\begin{tikzpicture}[font=\small,>=latex]
+\foreach \a/\b in {39/79,100/141,158/200,220/258,283/321,339/380}{
+ \draw[->] (\a:1.38) arc[start angle=\a,end angle=\b,radius=1.38];
+}
+\foreach \a/\n in {90/1,-30/2,210/3}{
+ \node[draw,circle,fill=white,inner sep=2pt] at (\a:1.38){\(P_\n\)};
+}
+\foreach \a/\n in {30/1,270/2,150/3}{
+ \node[draw,fill=white,minimum width=.74cm,inner ysep=2pt] at (\a:1.38){\(m_\n\)};
+}
+\node[right] at (.61,1.24){产生};
+\node[right] at (1.39,-.07){接收};
+\end{tikzpicture}
+\caption{进程之间通信时的死锁}\label{osfigThreeThirteen}
+\end{sourcefigure}
+\end{minipage}\par
+\begin{osnumbereditem}{竞争可消耗资源引起死锁}
+现在进一步介绍竞争可消耗资源所引起的死锁。\osfigref{osfigThreeThirteen}示出了在三个进程之间，在利用消息通信机制进行通信时所形成的死锁情况。图中，\(m_1\)、\(m_2\)和\(m_3\)是可消耗资源。进程\(P_1\)一方面产生消息\(m_1\)，利用send(\(p_2\), \(m_1\))原语将它发送给\(P_2\)；另一方面，它又要求从\(P_3\)接收消息\(m_3\)。而进程\(P_2\)一方面产生消息\(m_2\)，利用send(\(p_3\), \(m_2\))原语将它发送给\(P_3\)；另一方面，它又需要接收进程\(P_1\)所产生的消息\(m_1\)。类似地，进程\(P_3\)也产生消息\(m_3\)，利用send(\(p_1\), \(m_3\))原语将它发送给\(P_1\)，而它又要求从进程\(P_2\)接收其所产生的消息\(m_2\)。如果三个进程间的消息通信，则按下述顺序进行：
+\begin{programstatements}
+\(P_1\)：\quad …send(\(p_2\), \(m_1\));\quad receive(\(p_3\), \(m_3\));\enspace …\\
+\(P_2\)：\quad …send(\(p_3\), \(m_2\));\quad receive(\(p_1\), \(m_1\));\enspace …\\
+\(P_3\)：\quad …send(\(p_1\), \(m_3\));\quad receive(\(p_2\), \(m_2\));\enspace …
+\end{programstatements}
+这三个进程都可以先将消息发送给下一个进程，相应地它们也都能够接收到从上一个进程发来的消息，因此三个进程可以顺利地运行下去，而不会发生死锁。但若改成三个进程都先执行receive操作，后执行send操作，即按下述的运行顺序：
+\begin{programstatements}
+\(P_1\)：\quad …receive(\(p_3\), \(m_3\));\quad send(\(p_2\), \(m_1\));\enspace …\\
+\(P_2\)：\quad …receive(\(p_1\), \(m_1\));\quad send(\(p_3\), \(m_2\));\enspace …\\
+\(P_3\)：\quad …receive(\(p_2\), \(m_2\));\quad send(\(p_1\), \(m_3\));\enspace …
+\end{programstatements}
+则这三个进程就会永远阻塞在它们的receive操作上，等待一条永远不会发出的消息，于是发生了死锁。
+\end{osnumbereditem}
+\begin{osnumbereditem}{进程推进顺序不当引起死锁}
+除了系统中多个进程对资源的竞争会引发死锁外，进程在运行过程中，对资源进行申请和释放的顺序是否合法，也是在系统中是否会产生死锁的一个重要因素。例如，系统中只有一台打印机\(R_1\)和一台磁带机\(R_2\)，可供进程\(P_1\)和\(P_2\)共享，由于进程在运行中具有异步性特征，这就可能使\(P_1\)和\(P_2\)两个进程按下述两种顺序向前推进。
+
+1) 进程推进顺序合法
+
+在进程\(P_1\)和\(P_2\)并发执行时，如果按\osfigref{osfigThreeFourteen}中的曲线①所示的顺序推进：
+\par\noindent \(P_1\)：Request(\(R_1\))\(\to P_1\)：Request(\(R_2\))\(\to P_1\)：Releast(\(R_1\))\(\to P_1\)：Release(\(R_2\))
+\par\noindent \(\to P_2\)：Request(\(R_2\))\(\to P_2\)：Request(\(R_1\))\(\to P_2\)：Release(\(R_2\))\(\to P_2\)：Release(\(R_1\))，
+\par\noindent 两个进程可顺利完成。类似地，若按图中曲线②和③
+\end{osnumbereditem}
+\endgroup

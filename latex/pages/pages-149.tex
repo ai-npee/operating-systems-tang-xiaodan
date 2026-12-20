@@ -1,0 +1,46 @@
+% Source physical 158; printed 149.
+\bookpaged{149}
+\begingroup\fontsize{10.35bp}{14.35bp}\selectfont
+\begin{bookcontinuation}
+分段，且对段的保护也十分简单易行。
+\end{bookcontinuation}
+\osresetitems
+\begin{osnumbereditem}{分页系统中对程序和数据的共享}
+在分页系统中，虽然也能实现对程序和数据的共享，但远不如分段系统来得方便。我们通过一个例子来说明这个问题。例如，有一个多用户系统，可同时接纳40个用户，他们都执行一个文本编辑程序(Text Editor)。如果文本编辑程序有160 KB的代码和另外40 KB的数据区，则总共需有8 MB的内存空间来支持40个用户。如果160 KB的代码是可重入的(Reentrant)，则无论是在分页系统还是在分段系统中，该代码都能被共享，在内存中只需保留一份文本编辑程序的副本，此时所需的内存空间仅为1760 KB(\(40\times40+160\))，而不是8000 KB。假定每个页面的大小为4 KB，那么，160 KB的代码将占用40个页面，数据区占10个页面。为实现代码的共享，应在每个进程的页表中都建立40个页表项，它们的物理块号都是21\#～60\#。在每个进程的页表中，还须为自己的数据区建立页表项，它们的物理块号分别是61\#～70\#、71\#～80\#、81\#～90\#，…，等等。\osfigref{osfigFourTwentyOne}是分页系统中共享editor的示意图。
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.94cm,y=.67cm,font=\small,>=latex]
+\foreach \y/\n/\v/\w in {5.70/1/61/70,.05/2/71/80}{
+ \begin{scope}[shift={(0,\y)}]
+ \draw (0,0) rectangle (1.76,4.43);
+ \draw (2.92,0) rectangle (4.68,4.43);
+ \node[above] at (.88,4.62){进程\n};
+ \node[above] at (3.80,4.62){页表};
+ \foreach \g in {.54,1.43,1.96,2.50,3.39,3.91}{
+  \draw (0,\g)--(1.76,\g) (2.92,\g)--(4.68,\g);
+ }
+ \foreach \g/\txt/\num in {.27/{data 40}/\w,1.0/{\(\vdots\)}/{\(\vdots\)},1.70/{data 1}/\v,2.22/{ed 40}/60,2.95/{\(\vdots\)}/{\(\vdots\)},3.65/{ed 2}/22,4.16/{ed 1}/21}{
+  \node at (.88,\g){\txt};
+  \node at (3.80,\g){\num};
+ }
+ \end{scope}
+}
+\draw (6.99,1.29) rectangle (9.93,9.03);
+\node[above] at (8.46,9.19){主存};
+\foreach \g in {1.81,2.70,3.23,3.76,4.65,5.16,5.70,6.59,7.12,7.65,8.52}{\draw (6.99,\g)--(9.93,\g);}
+\foreach \g/\txt/\num in {8.79/{}/0,8.09/{\(\vdots\)}/{},7.39/{ed 1}/21,6.86/{ed 2}/22,6.14/{\(\vdots\)}/{},5.43/{ed 40}/60,4.91/{data 1}/61,4.20/{\(\vdots\)}/{},3.50/{data 10}/70,2.97/{data 1}/71,2.25/{\(\vdots\)}/{},1.56/{data 10}/80}{
+ \node at (8.44,\g){\txt};
+ \node[right] at (9.93,\g){\num};
+}
+\foreach \a/\b in {9.86/7.65,9.35/7.12,7.92/5.70,7.40/5.16,5.97/3.76,4.21/7.65,3.70/7.12,2.27/5.16,1.75/3.23,.32/1.81}{
+ \draw[->] (4.68,\a)--(6.99,\b);
+}
+\end{tikzpicture}
+\caption{分页系统中共享 editor 的示意图}\label{osfigFourTwentyOne}
+\end{sourcefigure}
+\end{osnumbereditem}
+\begin{osnumbereditem}{分段系统中程序和数据的共享}
+在分段系统中，由于是以段为基本单位的，不管该段有多大，我们都只需为该段设置一个段表项，因此使实现共享变得非常容易。我们仍以共享editor为例，此时只需在(每个)进程1和进程2的段表中，为文本编辑程序设置一个段表项，让段表项中的基址(80)指向editor程序在内存的起始地址。\osfigref{osfigFourTwentyTwo}是分段系统中共享editor的示意图。
+
+可重入代码(Reentrant Code)又称为“纯代码”(Pure Code)，是一种允许多个进程同时访问的代码。为使各个进程所执行的代码完全相同，绝对不允许可重入代码在执行中有任何改变。因此，可重入代码是一种不允许任何进程对它进行修改的代码。但事实上，大多
+\end{osnumbereditem}
+\endgroup

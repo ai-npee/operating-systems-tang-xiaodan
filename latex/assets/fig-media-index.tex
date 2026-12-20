@@ -1,0 +1,48 @@
+\begin{tikzpicture}[x=1cm,y=.59cm, font=\scriptsize]
+\foreach \x/\lbl in {0/帧索引,5.4/块索引}{
+ \draw (\x,0) rectangle ++(.78,3.25);
+ \foreach \i in {1,...,7}{\draw (\x,.4*\i)--++(.78,0);}
+ \node[anchor=south west] at (\x,3.27){\lbl};
+ \node at (\x+.39,.23){\(\vdots\)};
+}
+\node[align=left] at (2.89,3.35){磁盘块大小\\小于帧的大小};
+\draw[->] (2.33,3.03)--(2.33,2.49);
+\draw (2.27,2.45) rectangle ++(.12,-.26);
+\foreach \n/\length in {1/.83,2/.75,3/.62,4/.5,5/.89,6/.16}{
+ \pgfmathsetmacro{\yy}{2.08-.45*(\n-1)}
+ \draw[->] (.77,3.47-.4*\n)--(2.29,\yy+.12);
+ \draw (2.3,\yy) rectangle ++(\length,.31);
+ \ifnum\n<6
+  \draw[fill=black!32] (2.55,\yy) rectangle ++(.15,.31);
+  \draw[fill=black!65] (2.7,\yy) rectangle ++(.13,.31);
+  \ifnum\n=1 \draw[fill=black!40] (2.93,\yy) rectangle ++(.12,.31);\fi
+  \ifnum\n=5 \draw[fill=black!70] (2.91,\yy) rectangle ++(.13,.31);\fi
+ \fi
+}
+\node[anchor=west] at (3.04,1.42){音频};
+\node[anchor=west] at (3.67,.97){文本};
+\draw[->] (3.37,1.19)--(2.81,.52);
+\draw[->] (3.66,.77)--(3.05,.4);
+\OSPanelText{a}{2.38}{-.73}{小磁盘块}
+\node[align=left] at (8.33,2.98){磁盘块大小\\大于帧的大小};
+\draw[->] (7.45,2.69)--(7.45,2.28);
+\draw (7.33,1.88) rectangle ++(3.37,.31);
+\foreach \i in {1,2,3}{
+ \pgfmathsetmacro{\yy}{1.91-.46*\i}
+ \draw[->] (6.18,3.47-.41*\i)--(7.33,\yy+.15);
+ \draw (7.33,\yy) rectangle ++(3.37,.30);
+ \foreach \x in {7.57,8.09,8.58,9.05,9.58,10.06}{
+  \draw ( \x,\yy )--++(0,.30);
+ }
+ \foreach \x in {7.88,8.27,8.74,9.23,9.76,10.11}{
+  \draw[fill=black!40] (\x,\yy) rectangle ++(.09,.30);
+  \draw[fill=black!72] (\x+.09,\yy) rectangle ++(.07,.30);
+ }
+}
+\draw[pattern=north east lines] (9.84,1.45) rectangle (10.70,1.75);
+\draw[pattern=north east lines] (10.30,.99) rectangle (10.70,1.29);
+\draw[pattern=north east lines] (10.40,.53) rectangle (10.70,.83);
+\node at (7.77,.09){I帧}; \node at (8.61,.09){P帧};
+\node at (10.52,-.25){未用}; \draw[->] (10.52,-.06)--(10.52,.53);
+\OSPanelText{b}{9.18}{-.73}{大磁盘块}
+\end{tikzpicture}

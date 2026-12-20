@@ -1,0 +1,53 @@
+\OSLeaf{386}
+\[
+D_{Kd}(E_{Ke}(P))=P
+\]
+\begin{OSItems}[2]
+\item 要保证从 Ke 推出 Kd 是极为困难的，或者说，从 Ke 推出 Kd 实际上是不可能的。
+\item 在计算机上很容易产生成对的 Ke 和 Kd。
+\item 加密和解密运算可以对调，即利用 \(D_{Kd}\) 对明文进行加密形成密文，然后用 \(E_{Ke}\) 对密文进行解密，即
+\end{OSItems}
+\[
+E_{Ke}(D_{Kd}(P))=P
+\]
+对称加密算法和非对称加密算法各有优缺点，非对称加密算法要比对称加密算法处理速度慢，但密钥管理简单，因而在当前新推出的许多新的安全协议中，都同时应用了这两种加密技术。一种常用的方法是利用公开密钥技术传递对称密码，而用对称密钥技术来对实际传输的数据进行加密和解密。
+
+\subsection{数字签名和数字证明书}\label{os_signature_certificate}
+\begin{OSTopics}
+\OSTopic{数字签名}
+在金融和商业等系统中，许多业务都要求在单据上签名或加盖印章，以证实其真实性，备日后查验。在利用计算机网络传送报文时，可将公开密钥法用于电子(数字)签名，来代替传统的签名。而为使数字签名能代替传统的签名，必须满足下述三个条件：
+\begin{OSItems}
+\item 接收者能够核实发送者对报文的签名。
+\item 发送者事后不能抵赖其对报文的签名。
+\item 接收者无法伪造对报文的签名。
+\end{OSItems}
+现已有许多实现数字签名的方法，下面介绍两种。
+\begin{OSSubtopics}
+\OSSubtopic{简单数字签名}
+在这种数字签名方式中，发送者 A 可使用私用密钥 Kda 对明文 P 进行加密，形成 \(D_{Kda}(P)\) 后传送给接收者 B。B 可利用 A 的公开密钥 Kea 对 \(D_{Kda}(P)\) 进行解密，得到 \(E_{Kea}(D_{Kda}(P))=P\)，如 \OSLaterRef{os_signature_fig}{图12-4(a)} 所示。
+\end{OSSubtopics}
+\end{OSTopics}
+\begin{OSDiagram}{os_signature_fig}{数字签名示意图}
+\centering
+\begin{tikzpicture}[x=1cm,y=.7cm,font=\scriptsize, every node/.style={inner sep=1.7pt}, op/.style={draw,minimum width=.64cm,minimum height=.43cm,font=\small}]
+ \node at (-.65,1.61){(a)};\node at (-.65,-.43){(b)};
+ \node[op] (a1) at (.95,1.61){D};\node[op] (a2) at (3.54,1.61){D};
+ \draw[->] (-.04,1.61)--node[above]{P}(a1);
+ \draw[->] (a1)--node[above]{\(D_{Kda}(P)=Y\)}(a2);
+ \draw[->] (a2)--node[above]{\(E_{Kea}(D_{Kda}(P))=P\)}(5.71,1.61);
+ \foreach \i/\lab in {1/Kda,2/Kea}{\draw[->] ($(a\i.south)+(0,-.57)$) node[below]{\lab}--(a\i.south);}
+ \node[op] (b1) at (.95,-.43){D};\node[op] (b2) at (3.07,-.43){E};
+ \node[op] (b3) at (5.57,-.43){D};\node[op] (b4) at (7.72,-.43){E};
+ \draw[->] (-.04,-.43)--node[above]{P}(b1);
+ \draw[->] (b1)--node[above]{\(D_{Kda}(P)\)}(b2);
+ \draw[->] (b2)--node[above]{\(E_{Keb}(D_{Kda}(P))\)}(b3);
+ \draw[->] (b3)--node[above]{\((D_{Kda}(P)\)}(b4);
+ \draw[->] (b4)--node[above]{P}(8.74,-.43);
+ \foreach \i/\lab in {1/Kda,2/Keb,3/Kdb,4/Kea}{\draw[->] ($(b\i.south)+(0,-.57)$) node[below]{\lab}--(b\i.south);}
+\end{tikzpicture}
+\end{OSDiagram}
+我们按照对数字签名的三点基本要求来进行分析后可得知：
+\begin{OSItems}
+\item 接收者能利用 A 的公开密钥 Kea 对 \(D_{Kda}(P)\) 进行解密，这便证实了发送者对报文的签名。
+\item 由于只有发送者 A 才能发送出 \(D_{Kda}(P)\) 密文，故不容 A 进行抵赖。
+\end{OSItems}

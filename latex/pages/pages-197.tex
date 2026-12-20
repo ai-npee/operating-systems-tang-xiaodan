@@ -1,0 +1,78 @@
+% Source physical 206; printed 197.
+\bookpaged{197}
+\begingroup\fontsize{10.35bp}{14.25bp}\selectfont
+\usetikzlibrary{shapes.geometric}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.92cm,y=.56cm,font=\scriptsize, every node/.style={inner sep=2pt,align=center}]
+ \draw (0,0) rectangle (1.65,3.26);\node[above] at (.825,3.26){CPU};
+ \draw (2.48,0) rectangle (4.14,3.26);\node[above] at (3.31,3.26){内存};
+ \draw (5.03,0) rectangle (10.18,3.26);
+ \node[above] at (6.02,3.26){主机—控制器接口};
+ \node[above] at (8.89,3.26){控制器与块设备接口};
+ \node[below] at (9.18,0){DMA控制器};
+ \draw (3.51,1.49) rectangle (3.95,2.68);
+ \draw[<->] (3.22,1.49)--(3.22,2.68);
+ \node[anchor=east] at (3.16,2.08){count};
+ \foreach \y/\reg in {2.62/DR,1.95/MAR,1.28/DC,.61/CR}{
+  \node[draw,minimum width=1.0cm,minimum height=.35cm] (r\reg) at (5.97,\y){\reg};}
+ \draw[->] (rMAR.west)--(3.95,2.68);
+ \draw[->] (rDC.west)--(3.36,2.06);
+ \draw (7.19,.43) rectangle (8.25,2.81);
+ \node at (7.72,1.62){I/O\\控\\制\\逻\\辑};
+ \draw (8.66,2.01) rectangle ++(1.10,.80) (8.66,.43) rectangle ++(1.10,.80);
+ \node at (9.21,1.63){\(\vdots\)};
+ \draw (.825,0)--(.825,-.64)--(7.63,-.64)--(7.63,0);
+ \draw (3.31,0)--(3.31,-.64);
+ \node at (4.51,-.31){系统总线};
+ \draw[->] (1.56,-.40)--(2.40,-.40) node[above,midway]{命令};
+\end{tikzpicture}
+\caption{DMA 控制器的组成}\label{osfigSixFourteen}
+\end{sourcefigure}
+\begin{bookbody}
+为了实现在主机与控制器之间成块数据的直接交换，必须在 DMA 控制器中，设置如下四类寄存器：
+\begin{sourcelist}[(\arabic*)]
+\item 命令/状态寄存器 CR，用于接收从 CPU 发来的 I/O 命令，或有关控制信息，或设备的状态。
+\item 内存地址寄存器 MAR，在输入时，它存放把数据从设备传送到内存的起始目标地址，在输出时，它存放由内存到设备的内存源地址。
+\item 数据寄存器 DR，用于暂存从设备到内存，或从内存到设备的数据。
+\item 数据计数器 DC，存放本次 CPU 要读或写的字(节)数。
+\end{sourcelist}
+\end{bookbody}
+\begin{sourcelist}[\arabic*),start=3]
+\item DMA 工作过程
+\end{sourcelist}
+\begin{bookbody}
+当 CPU 要从磁盘读入一数据块时，便向磁盘控制器发送一条读命令。该命令被送入命令寄存器 CR 中。同时，需要将本次要读入数据在内存的起始目标地址送入内存地址寄存器 MAR 中。将要读数据的字(节)数送入数据
+\end{bookbody}
+\noindent\begin{minipage}[t]{.50\linewidth}
+\setlength\parindent{2em}
+\noindent 计数器 DC 中。还须将磁盘中的源地址直接送至 DMA 控制器的 I/O 控制逻辑上。然后，启动 DMA 控制器进行数据传送。以后，CPU 便可去处理其它任务，整个数据传送过程由 DMA 控制器进行控制。当 DMA 控制器已从磁盘中读入一个字(节)的数据，并送入数据寄存器 DR 后，再挪用一个存储器周期，将该字(节)传送到 MAR 所指示的内存单元中。然后便对 MAR 内容加 1，将 DC 内容减 1，若减 1 后 DC 内容不为 0，表示传送未完，便继续传送下一个字(节)；否则，由 DMA 控制器发出中断请求。\osfigref{osfigSixFifteen}是 DMA 方式的工作流程。
+\end{minipage}\hfill
+\begin{minipage}[t]{.47\linewidth}
+\vspace{0pt}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.48cm,y=.53cm,font=\scriptsize,every node/.style={align=center,inner sep=1.5pt},
+ b/.style={draw,minimum width=1.95cm,minimum height=.35cm},
+ q/.style={draw,diamond,aspect=2.9,inner sep=1pt,minimum width=1.95cm}]
+ \node[b] (init) at (0,6.15){设置MAR和DC初值};
+ \node[b] (start) at (0,5.22){启动DMA传送命令};
+ \node[b] (step) at (0,4.02){挪用存储器周期\\传送数据字};
+ \node[b] (update) at (0,2.77){存储器地址增1\\数据计数寄存器减1};
+ \node[q] (done) at (0,1.37){DC=0？};
+ \node[b] (intr) at (0,.15){请求中断};
+ \node[b] (prepare) at (5.52,3.38){在继续执行用户程序\\的同时，准备又一次传送};
+ \draw[->] (0,6.78)--(init.north) (init.south)--(start.north) (start.south)--(step.north) (step.south)--(update.north) (update.south)--(done.north);
+ \draw[->] (done.south)--node[right]{是}(intr.north);
+ \draw[->] (done.east)--node[above]{否}(5.52,1.37)--(prepare.south);
+ \draw[->] (prepare.north)--(5.52,4.76)--(0,4.76);
+\end{tikzpicture}
+\caption{DMA 方式的工作流程图}\label{osfigSixFifteen}
+\end{sourcefigure}
+\end{minipage}\par
+\begin{ositem}{4. I/O 通道控制方式}
+\begin{sourcelist}[\arabic*)]
+\item I/O 通道控制方式的引入
+
+虽然 DMA 方式比起中断方式来已经显著地减少了 CPU 的干预，即已由以字(节)为单位的干预减少到以数据块为单位的干预，但 CPU 每发出一条 I/O 指令，也只能去读(或写)一个连续的数据块。而当我们需要一次去读多个数据块且将它们分别传送到不同的内存区
+\end{sourcelist}
+\end{ositem}
+\par\endgroup

@@ -1,0 +1,46 @@
+\OSLeaf{330}
+\begin{OSItems}
+\item 瓶颈问题。在整个系统中只设置一个就绪队列，供多个处理器共享，这些处理器必须互斥地访问该队列，这很容易形成系统瓶颈。这在系统中处理器数目不多时，问题并不严重；但若系统中处理器数目在数十个乃至数百个时，如果仍用单就绪队列，就会产生严重的瓶颈问题。
+\item 低效性。当线程阻塞后再重新就绪时，它将只能进入这唯一的就绪队列，但却很少可能仍在阻塞前的处理器上运行。如果在每台处理器上都配有高速缓存(Cache)，则这时在其中保留的该线程的数据已经失效，而在该线程新获得的处理器上，又须重新建立这些数据的拷贝。由于一个线程在其整个生命期中可能要多次更换处理器，因而使高速缓存的使用效率很低。
+\item 线程切换频繁。通常，一个应用中的多个线程都属于相互合作型的，但在采用自调度方式时，这些线程很难同时获得处理器而同时运行，这将会使某些线程因其合作线程未获得处理器运行而阻塞，进而被切换下来。
+\end{OSItems}
+
+\begin{OSTopics}[2]
+\OSTopic{成组调度(Gang Scheduling)方式}
+为了解决在自调度方式中线程被频繁切换的问题，Leutenegger 提出了成组调度方式。该方式将一个进程中的一组线程分配到一组处理器上去执行。在成组调度时，如何为应用程序分配处理器时间，可考虑采用以下两种方式：
+
+\begin{OSSubtopics}
+\OSSubtopic{面向所有应用程序平均分配处理器时间}
+假定系统中有 \(N\) 个处理机和 \(M\) 个应用程序，每个应用程序中至多含有 \(N\) 个线程，则每个应用程序至多可有 \(1/M\) 的时间去占有 \(N\) 个处理机。例如，有 4 台处理器及两个应用程序，其中，应用程序 A 中有 4 个线程，应用程序 B 中有一个线程。这样，每个应用程序可占用 4 台处理机一半(1/2)的时间。\OSSubFigRef{os_gang_allocation}{a}示出了此时处理器的分配情况。由图可看出，使用这种分配方式，在应用程序 A 运行时，4 台处理器都在忙碌；而应用程序 B 运行时，则只有 1 台处理器忙碌，其它 3 台空闲。因此，将有 3/8 的处理器时间(即 37.5\%)被浪费了。
+
+\begin{OSDiagram}{os_gang_allocation}{两种分配处理机时间的方法}
+\begin{OSColumns}{.47}{.47}
+\centering
+\footnotesize\setlength\tabcolsep{5pt}%
+\begin{tabular}{|c|c|c|}\multicolumn{1}{c}{}&\multicolumn{1}{c}{应用程序A}&\multicolumn{1}{c}{应用程序B}\\\hline
+处理器1&线程1&线程1\\\hline
+处理器2&线程2&空闲\\\hline
+处理器3&线程3&空闲\\\hline
+处理器4&线程4&空闲\\\hline
+\multicolumn{1}{c}{}&\multicolumn{1}{c}{1/2}&\multicolumn{1}{c}{1/2}
+\end{tabular}\par\smallskip
+\OSPanelGlyph{a}\,浪费37.5\%\par
+\OSColumnBreak{.47}
+\centering
+\footnotesize\setlength\tabcolsep{5pt}%
+\begin{tabular}{|c|c|c|}\multicolumn{1}{c}{}&\multicolumn{1}{c}{应用程序A}&\multicolumn{1}{c}{应用程序B}\\\hline
+处理器1&线程1&线程1\\\hline
+处理器2&线程2&空闲\\\hline
+处理器3&线程3&空闲\\\hline
+处理器4&线程4&空闲\\\hline
+\multicolumn{1}{c}{}&\multicolumn{1}{c}{4/5}&\multicolumn{1}{c}{1/5}
+\end{tabular}\par\smallskip
+\OSPanelGlyph{b}\,浪费15\%\par
+\end{OSColumns}
+\end{OSDiagram}
+
+\OSSubtopic{面向所有线程平均分配处理机时间}
+由于应用程序 A 中有 4 个线程，应用程序 B 中只有 1 个线程，因此，应为应用程序 A 分配 4/5 的时间，只为应用程序 B 分配 1/5 的时间，如\OSSubFigRef{os_gang_allocation}{b}所示。此时，将只有 15\% 的处理机时间被浪费。可见，按线程平均分配处理机时间的方法更有效。
+\end{OSSubtopics}
+成组调度方式的主要优点是：如果一组相互合作的进程或线程能并行执行，则可有效地减少线(进)程阻塞情况的发生，从而可以减少线程的切换，使系统性能得到改善；此外，
+\end{OSTopics}

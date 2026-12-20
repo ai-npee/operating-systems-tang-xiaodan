@@ -1,0 +1,36 @@
+\bookpaged{169}
+\begingroup\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}
+\begin{bookcontinuation}
+和访问实际物理地址所需的时间($t$)：
+\[\mathrm{EAT}=\lambda+t\]
+\end{bookcontinuation}
+\begin{sourcelist}[(\arabic*),start=2]
+\item 被访问页在内存中，且其对应的页表项不在快表中。
+
+显然，此时也不存在缺页中断情况，但需要两次访问内存，一次读取页表，一次读取数据，另外还需要更新快表。所以，这种情况内存的有效访问时间可分为查找快表的时间、查找页表的时间、修改快表的时间和访问实际物理地址的时间：
+\[\mathrm{EAT}=\lambda+t+\lambda+t=2\times(\lambda+t)\]
+\item 被访问页不在内存中。
+
+因为被访问页不在内存中，需要进行缺页中断处理，所以这种情况的内存的有效访问时间可分为查找快表的时间、查找页表的时间、处理缺页中断的时间、更新快表的时间和访问实际物理地址的时间：
+
+假设缺页中断处理时间为$\varepsilon$，则
+\[\mathrm{EAT}=\lambda+t+\varepsilon+\lambda+t=\varepsilon+2(\lambda+t)\]
+\end{sourcelist}
+\begin{bookbody}
+上面的几种讨论没有考虑快表的命中率和缺页率等因素，因此，加入这两个因素后，内存的有效访问时间的计算公式应为
+\[\mathrm{EAT}=\lambda+a\times t+(1-a)\times[t+f\times(\varepsilon+\lambda+t)+(1-f)\times(\lambda+t)]\]
+\noindent 式中，$a$表示命中率，$f$表示缺页率。
+
+如果不考虑命中率，仅考虑缺页率，即上式中的$\lambda=0$和$a=0$，设缺页中断处理时间为$\phi$，由此可得
+\[\mathrm{EAT}=t+f\times(\phi+t)+(1-f)\times t\]
+\end{bookbody}
+\booksection{“抖动”与工作集}{ossecFiveFour}
+\begin{bookbody}
+由于请求分页式虚拟存储器系统的性能优越，在正常运行情况下，它能有效地减少内存碎片，提高处理机的利用率和吞吐量，故是目前最常用的一种系统。但如果在系统中运行的进程太多，进程在运行中会频繁地发生缺页情况，这又会对系统的性能产生很大的影响，故还须对请求分页系统的性能做简单的分析。
+\end{bookbody}
+\booksubsection{多道程序度与“抖动”}{ossubFiveFourOne}
+\osresetitems
+\begin{osnumbereditem}{多道程序度与处理机的利用率}
+由于虚拟存储器系统能从逻辑上扩大内存，这时，只需装入一个进程的部分程序和数据便可开始运行，故人们希望在系统中能运行更多的进程，即增加多道程序度，以提高处理机的利用率。但处理机的实际利用率却如\osfigref{osfigFiveNine}中的实线所示。其中横轴表示多道程序的数量，纵轴表示相应的处理机的利用率。在横轴的开始部分，随着进程数目的增加，处理机的利用率急剧增加；但到达$N_1$时，其增速就明显地减慢了，当到达$N_{\max}$时，处理机的利用率达到最大，以后先开始缓慢下降，当到达$N_2$点时，若再继续增加进程数，利用率将加速下降而趋于0，见\osfigref{osfigFiveNine}中的$N_3$点。之所以会发生在后面阶段利用率趋于0的情况，是因为在系统中已发生了“抖动”。
+\end{osnumbereditem}
+\endgroup

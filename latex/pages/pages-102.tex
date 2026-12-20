@@ -1,0 +1,50 @@
+% Source physical 111; printed 102.
+\bookpaged{102}
+\begingroup\fontsize{10.35bp}{14.6bp}\selectfont
+\begin{bookcontinuation}
+为25 ms，故调度程序应先调度\(A_1\)执行。在\(t_2=10\) ms时，\(A_2\)的松弛度可按下式算出：
+\end{bookcontinuation}
+\begin{align*}
+ A_2\text{的松弛度}
+ &= \text{必须完成时间}-\text{其本身的运行时间}-\text{当前时间}\\
+ &= 40\,\mathrm{ms}-10\,\mathrm{ms}-10\,\mathrm{ms}=20\,\mathrm{ms}
+\end{align*}
+\begin{bookbody}
+类似地，可算出\(B_1\)的松弛度为15 ms，故调度程序应选择\(B_1\)运行。在\(t_3=30\) ms时，\(A_2\)的松弛度已减为0(即\(40-10-30\))，而\(B_1\)的松弛度为15 ms(即\(50-5-30\))，于是调度程序应抢占\(B_1\)的处理机而调度\(A_2\)运行。在\(t_4=40\) ms时，\(A_3\)的松弛度为10 ms(即\(60-10-40\))，而\(B_1\)的松弛度仅为5 ms(即\(50-5-40\))，故又应重新调度\(B_1\)执行。在\(t_5=45\) ms时，\(B_1\)执行完成，而此时\(A_3\)的松弛度已减为5 ms(即\(60-10-45\))，而\(B_2\)的松弛度为30 ms(即\(100-25-45\))，于是又应调度\(A_3\)执行。在\(t_6=55\) ms时，任务A尚未进入第4周期，而任务B已进入第2周期，故再调度\(B_2\)执行。在\(t_7=70\) ms时，\(A_4\)的松弛度已减至0 ms(即\(80-10-70\))，而\(B_2\)的松弛度为20 ms(即\(100-10-70\))，故此时调度程序又应抢占\(B_2\)的处理机而调度\(A_4\)执行。\osfigref{osfigThreeNine}示出了具有两个周期性实时任务的调度情况。
+\begin{sourcefigure}
+\begin{tikzpicture}[x=1.00cm,y=.65cm,font=\small,>=latex]
+\draw[->] (0,0)--(8.7,0) node[right]{\(t\)};
+\foreach \a/\b/\nm in {0/1/{A_1},3/4/{A_2},4.5/5.5/{A_3},7/8/{A_4}}{
+ \draw (\a,0)--(\a,1)--(\b,1)--(\b,0);
+ \node[above] at ({(\a+\b)/2},1){\(\nm(10)\)};
+}
+\foreach \a/\b/\nm/\tim in {1/3/{B_1}/20,4/4.5/{B_1}/5,5.5/7/{B_2}/15,8/8.69/{B_2}/10}{
+ \draw (\a,0)--(\a,-1)--(\b,-1);
+ \ifdim\b cm<8.6cm \draw (\b,-1)--(\b,0);\fi
+ \node[below] at ({(\a+\b)/2},-1){\(\nm(\tim)\)};
+}
+\foreach \x in {0,1,...,8}{
+ \fill (\x,0) circle (1.3pt);
+ \node[below right] at (\x,0){\number\numexpr10*\x\relax};
+}
+\foreach \x/\n in {0/1,1/2,3/3,4/4,4.5/5,5.5/6,7/7,8/8}{
+ \node[above right] at (\x,.13){\(t_\n\)};
+}
+\end{tikzpicture}
+\caption{利用 ELLF 算法进行调度的情况}\label{osfigThreeNine}
+\end{sourcefigure}
+\end{bookbody}
+\booksubsection{优先级倒置(priority inversion problem)}{ossecThreeFourFive}
+\osresetitems
+\begin{osnumbereditem}{优先级倒置的形成}
+当前OS广泛采用优先级调度算法和抢占方式，然而在系统中存在着影响进程运行的资源而可能产生“优先级倒置”的现象，即高优先级进程(或线程)被低优先级进程(或线程)延迟或阻塞。我们通过一个例子来说明该问题。假如有三个完全独立的进程\(P_1\)、\(P_2\)和\(P_3\)，\(P_1\)的优先级最高，\(P_2\)次之，\(P_3\)最低。\(P_1\)和\(P_3\)通过共享的一个临界资源进行交互。下面是一段代码：
+\begin{programstatements}
+\(P_1\)：\quad …P(mutex);\quad CS-1; V(mutex);…\\
+\(P_2\)：\quad … program2…;\\
+\(P_3\)：\quad …P(mutex); CS-3; V(mutex);…
+\end{programstatements}
+假如\(P_3\)最先执行，在执行了P(mutex)操作后，进入到临界区CS-3。在时刻\(a\)，\(P_2\)就绪，因为它比\(P_3\)的优先级高，\(P_2\)抢占了\(P_3\)的处理机而运行，如\osfigref{osfigThreeTen}所示。在时刻\(b\)，\(P_1\)就绪，因为它又比\(P_2\)的优先级高，\(P_1\)抢占了\(P_2\)的处理机而运行。在时刻\(c\)，\(P_1\)执行P(mutex)操作，试图进入临界区CS-1，但因为相应的临界资源已被\(P_3\)占用，故\(P_1\)将被阻塞。由\(P_2\)继续运行，直到时刻\(d\)运行结束。然后由\(P_3\)接着运行，到时刻\(e\)时\(P_3\)退出临界区，并唤醒\(P_1\)。因为它比\(P_3\)的优先级高，故它抢占了\(P_3\)的处理机而运行。
+
+根据优先级原则，高优先级进程应当能优先执行，但在此例中，\(P_1\)和\(P_3\)共享着“临界资源”，而出现了不合常理的现象，高优先级进程\(P_1\)因\(P_3\)进程被阻塞了，又因为\(P_2\)进程的
+\end{osnumbereditem}
+\endgroup

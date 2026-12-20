@@ -1,0 +1,56 @@
+% Source page: pages-033
+\bookpaged{33}
+\begin{bookcontinuation}
+\[
+\begin{aligned}
+P&=\{P_1,P_2,P_3,P_4,P_5,P_6,P_7,P_8,P_9\}\\
+ &=\{(P_1,P_2),(P_1,P_3),(P_1,P_4),(P_2,P_5),(P_3,P_5),(P_4,P_6),(P_4,P_7),\\
+ &\qquad (P_5,P_8),(P_6,P_8),(P_7,P_9),(P_8,P_9)\}
+\end{aligned}
+\]
+应当注意，前趋图中是不允许有循环的，否则必然会产生不可能实现的前趋关系。如\osfigref{osfigTwoOne}(b)所示的前趋关系中就存在着循环。它一方面要求在S3开始执行之前，S2必须完成，另一方面又要求在S2开始执行之前，S3必须完成。显然，这种关系是不可能实现的。
+\[
+S_2\to S_3,\quad S_3\to S_2
+\]
+\end{bookcontinuation}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.69cm,y=.55cm,>=latex,semithick,font=\scriptsize,
+point/.style={draw,circle,inner sep=1.9pt}]
+\foreach \i/\x/\y in {1/0/2.3,2/1.65/3.85,3/1.65/2.3,4/1.65/.75,5/3.02/3.08,6/3.02/1.55,7/3.02/0,8/4.35/2.3,9/6.03/2.3}
+\node[point] (P\i) at(\x,\y){$P_\i$};
+\foreach \a/\b in {1/2,1/3,1/4,2/5,3/5,4/6,4/7,5/8,6/8,7/9,8/9}
+\draw[->](P\a)--(P\b);
+\foreach \i/\y in {1/3,2/1.7,3/.45}
+\node[point](S\i)at(9.15,\y){$S_\i$};
+\draw[->](S1)--(S2);\draw[->](S2)--(S3);\draw[->](S3.west) to[bend left=53](S2.west);
+\node at(2.7,-.62){(a) 具有九个结点的前趋图};
+\node at(9.15,-.62){(b) 具有循环的前趋图};
+\end{tikzpicture}
+\caption{前趋图}\label{osfigTwoOne}
+\end{sourcefigure}
+\booksubsection{程序顺序执行}{ossecTwoOneTwo}
+\osresetitems
+\begin{osnumbereditem}{程序的顺序执行}
+通常，一个应用程序由若干个程序段组成，每一个程序段完成特定的功能，它们在执行时，都需要按照某种先后次序顺序执行，仅当前一程序段执行完后，才运行后一程序段。例如，在进行计算时，应先运行输入程序，用于输入用户的程序和数据；然后运行计算程序，对所输入的数据进行计算；最后才是运行打印程序，打印计算结果。我们用结点(Node)代表各程序段的操作(在\osfigref{osfigTwoOne}中用圆圈表示)，其中I代表输入操作，C代表计算操作，P为打印操作，用箭头指示操作的先后次序。这样，上述的三个程序段间就存在着这样的前趋关系：$I_i\to C_i\to P_i$，其执行的顺序可用前趋\osfigref{osfigTwoTwo}(a)描述。
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.72cm,y=.48cm,>=latex,font=\scriptsize,
+point/.style={draw,circle,inner sep=2pt}]
+\foreach \i/\s in {0/I_1,1/C_1,2/P_1,3/I_2,4/C_2,5/P_2,7/S_1,8/S_2,9/S_3}
+\node[point](O\i)at(\i,0){$\s$};
+\foreach \a/\b in {0/1,1/2,2/3,3/4,4/5,7/8,8/9}\draw[->](O\a)--(O\b);
+\node at(2.5,-1.23){(a) 程序的顺序执行};
+\node at(8,-1.23){(b) 三条语句的顺序执行};
+\end{tikzpicture}
+\caption{程序顺序执行的前趋图}\label{osfigTwoTwo}
+\end{sourcefigure}
+
+即使是一个程序段，也可能存在着执行顺序问题，下面示出了一个包含了三条语句的程序段：
+\begin{programstatements}
+$S_1$: a :=x+y;\\
+$S_2$: b :=a-5;\\
+$S_3$: c :=b+1;
+\end{programstatements}
+\noindent 其中，语句$S_2$必须在语句$S_1$后(即a被赋值)才能执行，语句$S_3$也只能在b被赋值后才能执行，因此，三条语句存在着这样的前趋关系：$S_1\to S_2\to S_3$，应按前趋\osfigref{osfigTwoTwo}(b)所示的顺序执行。
+\end{osnumbereditem}
+\begin{osnumbereditem}{程序顺序执行时的特征}
+由上述可以得知，在程序顺序执行时，具有这样三个特征：① 顺序性：指处理机严格地按照程序所规定的顺序执行，即每一操作必须在下一个操作开始之前结束；② 封闭性：

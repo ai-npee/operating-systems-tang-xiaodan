@@ -1,0 +1,36 @@
+% Source page: pages-061
+\bookpaged{61}
+\begin{bookcode}
+void consumer() {
+    do {
+        wait(full);
+        wait(mutex);
+        nextc= buffer[out];
+        out =(out+1) % n;
+        signal(mutex);
+        signal(empty);
+        consumer the item in nextc;
+        ...
+    }while(TRUE);
+}
+void main()   {
+    cobegin
+        proceducer();   consumer();
+    coend
+}
+\end{bookcode}
+在生产者-消费者问题中应注意：首先，在每个程序中用于实现互斥的wait(mutex)和signal(mutex)必须成对地出现；其次，对资源信号量empty和full的wait和signal操作，同样需要成对地出现，但它们分别处于不同的程序中。例如，wait(empty)在计算进程中，而signal(empty)则在打印进程中，计算进程若因执行wait(empty)而阻塞，则以后将由打印进程将它唤醒；最后，在每个程序中的多个wait操作顺序不能颠倒。应先执行对资源信号量的wait操作，然后再执行对互斥信号量的wait操作，否则可能引起进程死锁。
+\end{osnumbereditem}
+\begin{osnumbereditem}{利用 AND 信号量解决生产者-消费者问题}
+对于生产者-消费者问题，也可利用AND信号量来解决，即用Swait(empty，mutex)来代替wait(empty)和wait(mutex)；用Ssignal(mutex, full)来代替signal(mutex)和signal(full)；用Swait(full，mutex)代替wait(full)和wait(mutex)，以及用Ssignal(mutex，empty)代替Signal(mutex)和Signal(empty)。利用AND信号量来解决生产者-消费者问题的算法中的生产者和消费者可描述如下：
+\begin{bookcode}
+int in=0, out=0;
+item buffer[n];
+semaphore mutex=1, empty=n, full=0;
+void proceducer() {
+    do {
+        producer an item nextp;
+        ...
+        Swait(empty, mutex);
+        buffer[in] =nextp;
+\end{bookcode}

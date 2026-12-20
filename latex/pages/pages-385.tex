@@ -1,0 +1,28 @@
+\OSLeaf{385}
+\begin{OSSubtopics}[2]
+\OSSubtopic{置换法}
+置换法是按照一定的规则，用一个字符去置换(替代)另一个字符来形成密文。最早由朱叶斯·凯撒(Julius caeser)提出的算法非常简单，它是将字母 a、b、c、\(\cdots\)、x、y、z 循环右移三位后，即利用 d 置换 a，用 e 置换 b 等。凯撒算法的推广是移动 K 位。〔此处略去破译相关说明。〕
+
+在对英文进行加密时，可将 26 个英文字母通过密钥 QWERTYUIOPASDFGHJKLZXCVBNM，映像到另外 26 个特定字符中。例如，利用置换法和上面的密钥可将 attack 加密，变为 QZZQEA，见 \OSLaterRef{os_substitution_fig}{图12-3} 所示。这种密码系统被称为单字母置换。在该例中解密密钥是什么呢？从 \OSLaterRef{os_substitution_fig}{图12-3} 可以看出，A 的明文是 K，B 的明文是 X，C 的明文是 V，其余字母可以依此类推。由此即可得到该例中的解密密钥是：KXVMCNOPHQRSZYIJADLEGWBUFT。
+\end{OSSubtopics}
+\begin{OSDiagram}{os_substitution_fig}{26 个字母的映像}
+\centering
+\begin{tikzpicture}[x=.416cm,y=.74cm,font=\scriptsize]
+ \foreach[count=\i from 0] \a/\b in {a/Q,b/W,c/E,d/R,e/T,f/Y,g/U,h/I,i/O,j/P,k/A,l/S,m/D,n/F,o/G,p/H,q/J,r/K,s/L,t/Z,u/X,v/C,w/V,x/B,y/N,z/M}{
+ \node at (\i,.9){\a}; \node at (\i,0){\b}; \draw[->] (\i,.72)--(\i,.22);}
+\end{tikzpicture}
+\end{OSDiagram}
+〔原书此处关于分析和破译该密码的段落未转写。〕
+
+\subsection{对称加密算法与非对称加密算法}\label{os_sym_asym_enc}
+\begin{OSTopics}
+\OSTopic{对称加密算法}
+在对称加密算法中，在加密算法和解密算法之间存在着一定的相依关系，即加密和解密算法往往使用相同的密钥；或者在知道了加密密钥 Ke 后，就很容易推导出解密密钥 Kd。最有代表性的对称加密算法是数据加密标准 DES(Data Encryption Standard)。ISO 现在已将 DES 作为数据加密标准。随着 VLSI 的发展，现在可利用 VLSI 芯片来实现 DES 算法，并用它做成数据加密处理器 DEP。
+
+在 DES 中所使用的密钥长度为 64 位，它由两部分组成，一部分是实际密钥，占 56 位；另一部分是 8 位奇偶校验码。DES 属于分组加密算法，它将明文按 64 位一组分成若干个明文组，每次利用 56 位密钥对 64 位的二进制明文数据进行加密，产生 64 位密文数据。
+\OSTopic{非对称加密算法}
+非对称加密算法的加密密钥 Ke 和解密密钥 Kd 不同，而且难以从 Ke 推导出 Kd 来，故而可将其中的一个密钥公开而成为公开密钥，该算法也可称为公开密钥算法。每个用户保存一对密钥，每个人的公开密钥都对外公开。假如某用户要与另一用户通信，他可用公开密钥对数据进行加密，而收信者则用自己的私用密钥进行解密。这样就可以保证信息不会外泄。公开密钥算法的特点如下：
+\begin{OSItems}
+\item 设加密算法为 E、加密密钥为 Ke，可利用它们对明文 P 进行加密，得到 \(E_{Ke}(P)\) 密文。设解密算法为 D、解密密钥为 Kd，可利用它们将密文恢复为明文，即
+\end{OSItems}
+\end{OSTopics}

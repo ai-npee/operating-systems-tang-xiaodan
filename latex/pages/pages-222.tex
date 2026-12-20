@@ -1,0 +1,44 @@
+\OSLeaf{222}
+\noindent 哪些数据项，取决于需要描述对象的哪个方面。由于对象所处的环境不同可把他作为不同的对象。例如，一个学生，当把他作为班上的一名学生时，对他的描述应使用学号、姓名、年龄及所在系班，也可能还包括他所学过的课程的名称、成绩等数据项。但若把学生作为一个医疗对象时，对他描述的数据项则应使用诸如病历号、姓名、性别、出生年月、身高、体重、血压及病史等项。
+
+在诸多记录中，为了能唯一地标识一个记录，必须在一个记录的各个数据项中确定出一个或几个数据项，把它们的集合称为关键字(key)。或者说，关键字是唯一能标识一个记录的数据项。通常，只需用一个数据项作为关键字。例如，前面的病历号或学号便可用来从诸多记录中标识出唯一的一个记录。然而有时找不到这样的数据项，只好把几个数据项定为能在诸多记录中唯一地标识出某个记录的关键字。
+
+\begin{OSTopics}[3]
+\OSTopic{文件}
+文件是指由创建者所定义的、具有文件名的一组相关元素的集合，可分为有结构文件和无结构文件两种。在有结构的文件中，文件由若干个相关记录组成，而无结构文件则被看成是一个字符流。文件在文件系统中是一个最大的数据单位，它描述了一个对象集。例如，可以将一个班的学生记录作为一个文件。
+
+文件属性可以包括：
+\begin{OSItems}
+\item 文件类型。可以从不同的角度来规定文件的类型，如源文件、目标文件及可执行文件等。
+\item 文件长度。文件长度指文件的当前长度，长度的单位可以是字节、字或块，也可能是最大允许的长度。
+\item 文件的物理位置。该项属性通常用于指示文件所在的设备及所在设备中地址的指针。
+\item 文件的建立时间。这是指最后一次的修改时间等。
+\end{OSItems}
+\OSFigRef{os_file_levels}示出了文件、记录和数据项之间的层次关系。
+\end{OSTopics}
+
+\begin{OSDiagram}{os_file_levels}{文件、记录和数据项之间的层次关系}
+\begin{tikzpicture}[x=.85cm,y=.75cm,font=\scriptsize,levelbox/.style={draw,minimum width=1.38cm,minimum height=.42cm}]
+\node[levelbox] (file) at (0,0){文件};
+\node[levelbox] (record1) at (-2.2,-1.44){记录1};
+\node[levelbox] (record2) at (-.39,-1.44){记录2};
+\node at (1.30,-1.44){\(\cdots\)};
+\node[levelbox] (recordn) at (3.0,-1.44){记录n};
+\node[levelbox] (data1) at (-2.34,-2.74){数据项1};
+\node[levelbox] (data2) at (-.39,-2.74){数据项2};
+\node at (1.30,-2.74){\(\cdots\)};
+\node[levelbox] (datan) at (3.20,-2.74){数据项n};
+\draw (file.south)--(0,-.73) (record1.north)|-(0,-.73)-|(recordn.north);
+\draw (record2.north)--(-.39,-.73) (record2.south)--(-.39,-2.02);
+\draw (data1.north)|-(-.39,-2.02)-|(datan.north) (data2.north)--(-.39,-2.02);
+\foreach \x/\y in {0/-.73,-.39/-.73,-.39/-2.02}{\fill (\x,\y) circle[radius=.80pt];}
+\end{tikzpicture}
+\end{OSDiagram}
+
+\subsection{文件名和类型}\label{os_file_naming}
+\begin{OSTopics}
+\OSTopic{文件名和扩展名}
+\begin{OSItems}
+\item 文件名。在不同的系统之间，对文件名的规定是不同的，在一些老的系统中，名字的长度受到限制。例如，MS-DOS 最多只允许 8 个字符，老版的 UNIX 系统支持 14 个字符。另外，一些特殊字符也规定不能用于文件名，如空格，因其常被用作分隔命令、参数和其它数据项的分隔符。近年推出的不少 OS 已放宽了这种限制，如 Windows NT 及以
+\end{OSItems}
+\end{OSTopics}

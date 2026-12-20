@@ -1,0 +1,44 @@
+\OSLeaf{281}
+\begingroup\fontsize{10.2bp}{14.30bp}\selectfont
+\noindent 的注册命令：
+\begin{OSCode}
+\OSCodeLine{0}{\makebox[7.3em][l]{Login:}/提示用户键入自己的注册名}
+\end{OSCode}
+\noindent 当用户键入正确的注册名并按下回车键后，屏幕上又会出现：
+\begin{OSCode}
+\OSCodeLine{0}{\makebox[8.2em][l]{Password:}/提示用户键入自己的口令}
+\end{OSCode}
+用户在键入口令时，系统将关闭掉回送显示，以使口令不在屏幕上显示出来。如果键入的口令正确而使注册成功时，屏幕上会立即出现系统提示符(所用符号随系统而异)，表示用户可以开始键入命令。如果用户多次(通常不超过三次)键入的注册名或口令都有错，系统将解除与用户的联接。
+
+\begin{OSTopics}[2]
+\OSTopic{文件操作命令}
+每个操作系统都提供了一组文件操作命令。在微机 OS 中的文件操作命令有：
+\begin{OSItems}
+\item 显示文件命令 type，用于将指定文件内容显示在屏幕上。
+\item 拷贝文件命令 copy，用于实现文件的拷贝。
+\item 文件比较命令 comp，该命令用于对两个指定文件进行比较，两文件可以在同一个或不同的驱动器上。
+\item 重新命名命令 Rename，该命令用于将以第一参数命名的文件改成用第二参数给定的名字。
+\item 删除文件命令 erase，该命令用于删除一个或一组文件，例如，当参数路径名为 *.BAK 时，表示删除指定目录下的所有其扩展名为 .Bak 的文件。
+\end{OSItems}
+
+\OSTopic{目录操作命令}
+对目录进行操作的命令有：
+\begin{OSItems}
+\item 建立子目录命令 mkdir，用于建立指定名字的新目录。
+\item 显示目录命令 dir，显示指定磁盘中的目录项。
+\item 删除子目录命令 rmdir，用于删除指定的子目录文件，但不能删除普通文件，而且一次只能删除一个空目录(其中仅含“.”和“..”两个文件)，不能删除根及当前目录。
+\item 显示目录结构命令 tree，显示指定盘上的所有目录路径及其层次关系。
+\item 改变当前目录命令 chdir，将当前目录改变为由路径名参数给定的目录。用“..”作参数时，表示应返回到上一级目录下。
+\end{OSItems}
+
+\OSTopic{其它命令}
+\begin{OSItems}
+\item 输入输出重定向命令。在有的 OS 中定义了两个标准 I/O 设备。通常，命令的输入取自标准输入设备，即键盘；而命令的输出通常是送往标准输出设备，即显示终端。如果在命令中设置输出重定向“\textgreater”符，其后接文件名或设备名，表示将命令的输出改向，送到指定文件或设备上。类似地，若在命令中设置输入重定向“\textless”符，则不再是从键盘而是从重定向符左边参数所指定的文件或设备上取得输入信息。
+\item 管道连接。这是指把第一条命令的输出信息作为第二条命令的输入信息；类似地，又可把第二条命令的输出信息作为第三条命令的输入信息。这样，由两个(含两条)以上的命令可形成一条管道。在 MS-DOS 和 UNIX 中，都用“\textbar”作为管道符号。其一般格式为：
+\begin{OSCode}
+\OSCodeLine{0}{Command1 \textbar Command2\textbar\ \(\cdots\)\ \textbar Commandn;}
+\end{OSCode}
+\item 过滤命令。在 UNIX 及 MS-DOS 中，都有过滤命令，用于读取指定文件或标准输
+\end{OSItems}
+\end{OSTopics}
+\par\endgroup

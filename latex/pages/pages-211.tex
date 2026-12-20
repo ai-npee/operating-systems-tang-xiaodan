@@ -1,0 +1,64 @@
+\OSLeaf{211}
+为了加快输入和输出速度，提高设备利用率，人们又引入了双缓冲区机制，也称为缓冲对换(Buffer Swapping)。在设备输入时，先将数据送入第一缓冲区，装满后便转向第二缓冲区。此时操作系统可以从第一缓冲区中移出数据，并送入用户进程(见\OSFigRef{os_double_buffer})。接着由 CPU 对数据进行计算。在双缓冲时，系统处理一块数据的时间可以粗略地认为是 Max(\(C\), \(T\))，如果 \(C<T\)，可使块设备连续输入；如果 \(C>T\)，则可使 CPU 不必等待设备输入。对于字符设备，若采用行输入方式，则采用双缓冲通常能消除用户的等待时间，即用户在输入完第一行后，在 CPU 执行第一行中的命令时，用户可继续向第二缓冲区输入下一行数据。
+
+\begin{OSDiagram}{os_double_buffer}{双缓冲工作示意图}
+\begin{tikzpicture}[x=.92cm,y=.68cm,font=\scriptsize]
+\node at (-.82,0){\OSPanelGlyph{a}};
+\draw (0,-.58) rectangle (1.83,.56);
+\node at (.91,.82){用户进程};
+\node[draw,minimum width=1.11cm] at (.91,0){工作区};
+\node[draw,minimum width=1.17cm] (b1) at (4.38,.54){缓冲区1};
+\node[draw,minimum width=1.17cm] (b2) at (4.38,-.54){缓冲区2};
+\draw (1.48,0)--(2.56,0)--(2.89,-.28)--(3.16,-.54)--(b2.west);
+\draw (b1.west)--(3.16,.54)--(2.89,.28);
+\draw (b1.east)--(5.62,.54)--(5.88,.30)--(6.21,0)--(7.08,0);
+\draw (b2.east)--(5.62,-.54)--(5.88,-.30);
+\foreach \px/\py in {2.56/0,2.89/.28,2.89/-.28,5.88/.30,5.88/-.30,6.21/0}{\draw[fill=white] (\px,\py) circle[radius=1.54pt];}
+\draw[->] (2.45,-.23)--(1.99,-.23);
+\draw[->] (3.65,-.72)--(3.20,-.72);
+\draw[->] (5.69,.73)--(5.23,.73);
+\draw[->] (7.04,.12)--(6.56,.12);
+\node[right] at (7.1,0){I/O 设备};
+\node at (-.82,-2.62){\OSPanelGlyph{b}};
+\draw (.36,-2.16)--(8.15,-2.16);
+\foreach \i in {1,...,4}{
+ \pgfmathsetmacro\oscx{1.53+(\i-1)*1.78}
+ \draw[dashed] (\oscx,-2.16)--++(0,-.62);
+ \draw (\oscx,-2.78)--node[above]{\(M_{\i}\)}++(.68,0);
+ \draw[dashed] (\oscx+.68,-2.78)--++(0,-.62);
+ \draw (\oscx+.68,-3.40)--node[above]{\(C_{\i}\)}++(.68,0);
+ \node[above] at (\oscx-.36,-2.10){\(T_{\i}\)};
+ \node at (\oscx+.09,-1.27){缓冲\i};
+ \draw[->] (\oscx+.07,-1.48)--(\oscx-.19,-1.79);
+}
+\end{tikzpicture}
+\end{OSDiagram}
+
+如果在实现两台机器之间的通信时仅为它们配置了单缓冲，如\OSSubFigRef{os_buffers_between}{a}所示，那么，它们之间在任一时刻都只能实现单方向的数据传输。例如，只允许把数据从 A 传送到 B，或者从 B 传送到 A，而绝不允许双方同时向对方发送数据。为了实现双向数据传输，必须在两台机器中都设置两个缓冲区，一个用作发送缓冲区，另一个用作接收缓冲区，如\OSSubFigRef{os_buffers_between}{b}所示。
+
+\begin{OSDiagram}{os_buffers_between}{双机通信时缓冲区的设置}
+\begin{tikzpicture}[x=.96cm,y=.68cm,font=\scriptsize]
+\foreach \x/\pc in {0/A,2.10/B,5.03/A,7.58/B}{
+ \draw (\x,0) rectangle ++(1.62,-2.66);\node[above] at (\x+.81,0){\pc 机};
+}
+\draw (.90,-1.04) rectangle ++(.32,-.62) (2.36,-1.04) rectangle ++(.32,-.62);
+\draw (1.22,-1.35)--(2.36,-1.35);
+\node at (.81,-1.97){缓冲区};\node at (2.91,-1.97){缓冲区};
+\foreach \y in {-.40,-1.75}{\draw (6.18,\y) rectangle ++(.33,-.64) (7.82,\y) rectangle ++(.33,-.64);}
+\draw[->] (6.51,-.72)--(7.82,-.72);\draw[<-] (6.51,-2.07)--(7.82,-2.07);
+\node[align=center] at (5.56,-.72){发送\\缓冲区};\node[align=center] at (5.56,-2.07){接收\\缓冲区};
+\node[align=center] at (8.72,-.60){接收\\缓冲区};\node[align=center] at (8.72,-2.07){发送\\缓冲区};
+\OSPanelText{a}{1.86}{-3.07}{单缓冲}
+\OSPanelText{b}{7.11}{-3.07}{双缓冲}
+\end{tikzpicture}
+\end{OSDiagram}
+
+\subsection{环形缓冲区}\label{os_ring_buffer}
+当输入与输出的速度基本匹配时，采用双缓冲能获得较好的效果，可使生产者和消费者基本上能并行操作。但若两者的速度相差甚远，双缓冲的效果则不够理想，不过可以随着缓冲区数量的增加，使情况有所改善。因此，又引入了多缓冲机制，可将多个缓冲区组织成环形缓冲区形式。
+
+\begin{OSTopics}
+\OSTopic{环形缓冲区的组成}
+\begin{OSItems}
+\item 多个缓冲区。在环形缓冲中包括多个缓冲区，其每个缓冲区的大小相同。作为输
+\end{OSItems}
+\end{OSTopics}

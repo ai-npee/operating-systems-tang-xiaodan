@@ -1,0 +1,31 @@
+\OSLeaf{218}
+\noindent 磁盘 I/O 的进程数目较少的场合。
+\begin{OSTopics}[2]
+\OSTopic{最短寻道时间优先(SSTF)}
+该算法选择这样的进程，其要求访问的磁道与当前磁头所在的磁道距离最近，以使每次的寻道时间最短，但这种算法不能保证平均寻道时间最短。\OSFigRef{os_sstf_trace}示出按 SSTF 算法进行调度时，各进程被调度的次序、每次磁头移动的距离，以及 9 次磁头平均移动的距离。比较\OSFigRef{os_fcfs_trace}和\OSFigRef{os_sstf_trace}可以看出，SSTF 算法平均每次磁头移动的距离明显低于 FCFS 算法的距离，因而 SSTF 较之 FCFS 有更好的寻道性能，故过去曾一度被广泛采用。
+\end{OSTopics}
+
+\begin{OSTwinDiagrams}
+\begin{OSDiagram}{os_fcfs_trace}{FCFS 调度算法}
+\begin{OSDiskTrace}{(从100号磁道开始)}{55.3}
+55&45\\ \hline 58&3\\ \hline 39&19\\ \hline 18&21\\ \hline 90&72\\ \hline 160&70\\ \hline 150&10\\ \hline 38&112\\ \hline 184&146\\ \hline
+\end{OSDiskTrace}
+\end{OSDiagram}
+\OSTwinBreak
+\begin{OSDiagram}{os_sstf_trace}{SSTF 调度算法}
+\begin{OSDiskTrace}{(从100号磁道开始)}{27.5}
+90&10\\ \hline 58&32\\ \hline 55&3\\ \hline 39&16\\ \hline 38&1\\ \hline 18&20\\ \hline 150&132\\ \hline 160&10\\ \hline 184&24\\ \hline
+\end{OSDiskTrace}
+\end{OSDiagram}
+\end{OSTwinDiagrams}
+
+\subsection{基于扫描的磁盘调度算法}\label{os_disk_schedule_scan}
+\begin{OSTopics}
+\OSTopic{扫描(SCAN)算法}
+SSTF 算法的实质是基于优先级的调度算法，因此就可能导致优先级低的进程发生“饥饿”(Starvation)现象。因为只要不断有新进程的请求到达，且其所要访问的磁道与磁头当前所在磁道的距离较近，这种新进程的 I/O 请求必然优先满足。在对 SSTF 算法略加修改后，则可防止低优先级进程出现“饥饿”现象。
+
+扫描(SCAN)算法不仅考虑到欲访问的磁道与当前磁道间的距离，更优先考虑的是磁头当前的移动方向。例如，当磁头正在自里向外移动时，SCAN 算法所考虑的下一个访问对象应是其欲访问的磁道既在当前磁道之外，又是距离最近的。这样自里向外地访问，直至再无更外的磁道需要访问时，才将磁臂换向为自外向里移动。这时，同样也是每次选择这样的进程来调度：即要访问的磁道在当前位置内为距离最近者，这样，磁头又逐步地从外向里移动，直至再无更里面的磁道要访问，从而避免了出现“饥饿”现象。由于在这种算法中磁头移动的规律颇似电梯的运行，因而又常称之为电梯调度算法。\OSFigRef{os_scan_trace}示出了按 SCAN 算法对 9 个进程进行调度及磁头移动的情况。
+
+\OSTopic{循环扫描(CSCAN)算法}
+SCAN 算法既能获得较好的寻道性能，又能防止“饥饿”现象，故被广泛用于大、中、
+\end{OSTopics}

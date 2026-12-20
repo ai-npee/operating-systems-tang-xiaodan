@@ -1,0 +1,56 @@
+% Source physical 81; printed 72.
+\bookpaged{72}
+\begingroup\fontsize{10.35bp}{14.35bp}\selectfont
+\begin{osnumbereditem}{信箱通信}
+信箱通信属于间接通信方式，即进程之间的通信，需要通过某种中间实体(如共享数据结构等)来完成。该实体建立在随机存储器的公用缓冲区上，用来暂存发送进程发送给目标进程的消息；接收进程可以从该实体中取出发送进程发送给自己的消息，通常把这种中间实体称为邮箱(或信箱)，每个邮箱都有一个唯一的标识符。消息在邮箱中可以安全地保存，只允许核准的目标用户随时读取。因此，利用邮箱通信方式既可实现实时通信，又可实现非实时通信。
+
+1) 信箱的结构
+
+信箱定义为一种数据结构。在逻辑上，可以将其分为两个部分：
+\begin{sourcelist}[(\arabic*)]
+\item 信箱头，用以存放有关信箱的描述信息，如信箱标识符、信箱的拥有者、信箱口令、信箱的空格数等；
+\item 信箱体，由若干个可以存放消息(或消息头)的信箱格组成，信箱格的数目以及每格的大小是在创建信箱时确定的。
+\end{sourcelist}
+在消息传递方式上，最简单的情况是单向传递。消息的传递也可以是双向的。\osfigref{osfigTwoSixteen}示出了双向通信链路的通信方式。
+\begin{sourcefigure}
+\begin{tikzpicture}[x=1cm,y=.86cm,font=\small,>=latex]
+\draw (-1.6,0) rectangle (1.6,3.2);
+\draw (-1.6,2.38)--(1.6,2.38);
+\node at (0,2.8){信箱头};
+\foreach \x in {-.8,0,.8}{\draw (\x,0)--(\x,2.38);}
+\foreach \x/\n in {-1.2/1,-.4/2,.4/3,1.2/…}{
+\node[align=center] at (\x,1.63){格\\子};
+\node at (\x,.56){\n};}
+\draw (-4.45,1.78) ellipse (.74 and .59);
+\draw (4.45,1.78) ellipse (.74 and .59);
+\node at (-4.45,1.78){进程A};
+\node at (4.45,1.78){进程B};
+\draw[->] (-1.6,2.05)--(-3.8,2.05) node[midway,above]{接收};
+\draw[->] (-3.8,1.52)--(-1.6,1.52) node[midway,below]{发送};
+\draw[->] (3.8,2.05)--(1.6,2.05) node[midway,above]{发送};
+\draw[->] (1.6,1.52)--(3.8,1.52) node[midway,below]{接收};
+\end{tikzpicture}
+\caption{双向信箱示意图}\label{osfigTwoSixteen}
+\end{sourcefigure}
+
+2) 信箱通信原语
+
+系统为邮箱通信提供了若干条原语，分别用于：
+\begin{sourcelist}[(\arabic*)]
+\item 邮箱的创建和撤消。进程可利用邮箱创建原语来建立一个新邮箱，创建者进程应给出邮箱名字、邮箱属性(公用、私用或共享)；对于共享邮箱，还应给出共享者的名字。当进程不再需要读邮箱时，可用邮箱撤消原语将之撤消。
+\item 消息的发送和接收。当进程之间要利用邮箱进行通信时，必须使用共享邮箱，并利用系统提供的下述通信原语进行通信。
+\end{sourcelist}
+\begin{programstatements}
+Send(mailbox, message); \quad 将一个消息发送到指定邮箱\\
+Receive(mailbox, message); \quad 从指定邮箱中接收一个消息
+\end{programstatements}
+
+3) 信箱的类型
+
+邮箱可由操作系统创建，也可由用户进程创建，创建者是邮箱的拥有者。据此，可把邮箱分为以下三类：
+\begin{sourcelist}[(\arabic*)]
+\item 私用邮箱。用户进程可为自己建立一个新邮箱，并作为该进程的一部分。邮箱的拥有者有权从邮箱中读取消息，其他用户则只能将自己构成的消息发送到该邮箱中。这种私用邮箱可采用单向通信链路的邮箱来实现。当拥有该邮箱的进程结束时，邮箱也随之消失。
+\item 公用邮箱。由操作系统创建，并提供给系统中的所有核准进程使用。核准进程既
+\end{sourcelist}
+\end{osnumbereditem}
+\endgroup

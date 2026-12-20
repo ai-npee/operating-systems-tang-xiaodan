@@ -1,0 +1,41 @@
+% Source physical 125; printed 116.
+\bookpaged{116}
+\begingroup\fontsize{10.35bp}{14.55bp}\selectfont
+\begin{osnumbereditem}{死锁定理}
+我们可以利用把资源分配图加以简化的方法(\osfigref{osfigThreeNineteen})，来检测当系统处于\(S\)状态时，是否为死锁状态。简化方法如下：
+\begin{sourcelist}[(\arabic*)]
+\item 在资源分配图中，找出一个既不阻塞又非独立的进程结点\(P_i\)。在顺利的情况下，\(P_i\)可获得所需资源而继续运行，直至运行完毕，再释放其所占有的全部资源，这相当于消去\(P_i\)的请求边和分配边，使之成为孤立的结点。在\hyperref[osfigThreeTwenty]{图\ref*{osfigThreeTwenty}(a)}中，将\(P_1\)的两个分配边和一个请求边消去，便形成图(b)所示的情况。
+\end{sourcelist}
+\begin{sourcefigure}
+\begin{tikzpicture}[scale=.86,font=\small,>=latex]
+\foreach \x/\edge/\letter in {0/2/a,4.54/1/b,9.08/0/c}{
+ \begin{scope}[shift={(\x,0)}]
+ \osResourceGraph{\edge}
+ \node at (0,-2.51){(\letter)};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{资源分配图的简化}\label{osfigThreeTwenty}
+\end{sourcefigure}
+\begin{sourcelist}[(\arabic*),start=2]
+\item \(P_1\)释放资源后，便可使\(P_2\)获得资源而继续运行，直至\(P_2\)完成后又释放出它所占有的全部资源，形成图(c)所示的情况，即将\(P_2\)的两条请求边和一条分配边消去。
+\item 在进行一系列的简化后，若能消去图中所有的边，使所有的进程结点都成为孤立结点，则称该图是可完全简化的；若不能通过任何过程使该图完全简化，则称该图是不可完全简化的。
+\end{sourcelist}
+对于较复杂的资源分配图，可能有多个既未阻塞又非孤立的进程结点。不同的简化顺序，是否会得到不同的简化图？有关文献已经证明，所有的简化顺序都将得到相同的不可简化图。同样可以证明：\(S\)为死锁状态的充分条件是：当且仅当\(S\)状态的资源分配图是不可完全简化的。该充分条件被称为死锁定理。
+\end{osnumbereditem}
+\begin{osnumbereditem}{死锁检测中的数据结构}
+死锁检测中的数据结构类似于银行家算法中的数据结构：
+\begin{sourcelist}[(\arabic*)]
+\item 可利用资源向量Available，它表示了\(m\)类资源中每一类资源的可用数目。
+\item 把不占用资源的进程(向量Allocation=0)记入\(L\)表中，即\(L_i\cup L\)。
+\item 从进程集合中找到一个\(\mathrm{Request}_i\le\mathrm{Work}\)的进程，做如下处理：① 将其资源分配图简化，释放出资源，增加工作向量Work = Work + \(\mathrm{Allocation}_i\)。② 将它记入\(L\)表中。
+\item 若不能把所有进程都记入\(L\)表中，便表明系统状态\(S\)的资源分配图是不可完全简化的。因此，该系统状态将发生死锁。
+\end{sourcelist}
+\begin{programstatements}
+Work=Available;\\
+L=\quad \(\{L_i\mid\mathrm{Allocation}_i=0\cap\mathrm{Request}_i=0\}\)\\[.8em]
+for (all \(L_i\notin L\))\\[.8em]
+\{
+\end{programstatements}
+\end{osnumbereditem}
+\endgroup

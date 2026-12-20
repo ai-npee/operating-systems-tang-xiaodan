@@ -1,0 +1,51 @@
+% Source physical 197; printed 188.
+\bookpaged{188}
+\begingroup\fontsize{10.35bp}{14.25bp}\selectfont
+\begin{bookcontinuation}
+该通道，直至该设备传送完毕释放该通道。可见，这种通道的利用率很低。
+\end{bookcontinuation}
+\begin{sourcelist}[\arabic*),start=3]
+\item 数组多路通道(Block Multiplexor Channel)
+
+数组选择通道虽有很高的传输速率，但它却每次只允许一个设备传输数据。数组多路通道是将数组选择通道传输速率高和字节多路通道能使各子通道(设备)分时并行操作的优点相结合而形成的一种新通道。它含有多个非分配型子通道，因而这种通道既具有很高的数据传输速率，又能获得令人满意的通道利用率。也正因此，才使该通道能被广泛地用于连接多台高、中速的外围设备，其数据传送是按数组方式进行的。
+\end{sourcelist}
+\begin{ositem}{3. “瓶颈”问题}
+由于通道价格昂贵，致使机器中所设置的通道数量势必较少，这往往又使它成了 I/O 的瓶颈，进而造成整个系统吞吐量的下降。例如，在\osfigref{osfigSixSeven}中，假设设备 1 至设备 4 是四个磁盘，为了启动磁盘 4，必须用通道 1 和控制器 2；但若这两者已被其它设备占用，必然无法启动磁盘 4。类似地，若要启动盘 1 和盘 2，由于它们都要用到通道 1，因而也不可能启动。这些就是由于通道不足所造成的“瓶颈”现象。
+\end{ositem}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.87cm,y=.62cm,font=\scriptsize, b/.style={draw,inner sep=2pt,minimum width=1.22cm,minimum height=.45cm}]
+ \node[b] (M) at (0,2.78){存储器};
+ \node[b] (C1) at (2.56,4.39){通道1};\node[b] (C2) at (2.56,.94){通道2};
+ \foreach \c/\y in {1/4.82,2/3.85,3/1.68,4/.10}{\node[b] (D\c) at (5.15,\y){控制器\c};}
+ \foreach \d in {1,...,7}{\node[b] (A\d) at (7.92,{5.99-.85*\d}){设备\d};}
+ \draw (M.east)-|(1.35,4.39)--(C1.west) (M.east)-|(1.35,.94)--(C2.west);
+ \foreach \a/\b in {1/1,1/2,2/3,2/4}{\draw (C\a.east)--++(.5,0)|-(D\b.west);}
+ \foreach \a/\b in {1/1,1/2,2/3,2/4,3/5,3/6,4/7}{\draw (D\a.east)--++(.65,0)|-(A\b.west);}
+\end{tikzpicture}
+\caption{单通路 I/O 系统}\label{osfigSixSeven}
+\end{sourcefigure}
+\begin{bookbody}
+解决“瓶颈”问题的最有效的方法，便是增加设备到主机间的通路而不增加通道，如\osfigref{osfigSixEight}所示。换言之，就是把一个设备连接到多个控制器上，而一个控制器又连接到多个通道上。图中的设备 1、2、3 和 4，都有 4 条通往存储器的通路。例如，通过控制器 1 和通道 1 到存储器；也可通过控制器 2 和通道 1 到存储器。多通路方式不仅解决了“瓶颈”问题，而且提高了系统的可靠性，因为个别通道或控制器的故障不会使设备和存储器之间没有通路。
+\end{bookbody}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.87cm,y=.63cm,font=\scriptsize,b/.style={draw,inner sep=2pt,minimum width=1.26cm,minimum height=.43cm}]
+ \node[b] (M) at (0,1.20){存储器};
+ \node[b] (C1) at (2.58,2.20){通道1};\node[b] (C2) at (2.58,.20){通道2};
+ \node[b] (D1) at (5.09,2.20){控制器1};\node[b] (D2) at (5.09,.20){控制器2};
+ \foreach \d in {1,...,4}{\node[b] (A\d) at (8.04,3.11-.77*\d){设备\d};}
+ \draw (M.east)-|(1.35,2.20)--(C1.west) (M.east)-|(1.35,.20)--(C2.west);
+ \draw (C1.east)--(D1.west) (C2.east)--(D2.west);
+ \draw (3.77,2.20)--(3.77,.37)--(D2.west);
+ \draw (4.15,.20)--(4.15,1.98)--(D1.west);
+ \fill (3.77,2.20) circle[radius=1.25pt];\fill (4.15,.20) circle[radius=1.25pt];
+ \draw (D1.east)--(6.55,2.20)--(6.55,-.47) (D2.east)--(6.98,.20)--(6.98,2.52);
+ \foreach \n in {1,...,4}{
+  \draw (A\n.west)--++(-.27,0)|-(6.55,3.0-.77*\n);
+  \draw (A\n.west)--++(-.08,0)|-(6.98,3.17-.77*\n);
+  \fill (6.55,3.0-.77*\n) circle[radius=1.25pt];
+  \fill (6.98,3.17-.77*\n) circle[radius=1.25pt];
+ }
+\end{tikzpicture}
+\caption{多通路 I/O 系统}\label{osfigSixEight}
+\end{sourcefigure}
+\par\endgroup

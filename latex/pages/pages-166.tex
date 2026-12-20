@@ -1,0 +1,40 @@
+\bookpaged{166}
+\begin{osnumbereditem}{最少使用(Least Frequently Used，LFU)置换算法}
+在采用LFU算法时，应为在内存中的每个页面设置一个移位寄存器，用来记录该页面被访问的频率。该置换算法选择在最近时期使用最少的页面作为淘汰页。由于存储器具有较高的访问速度，例如100 ns，在1 ms时间内可能对某页面连续访问成千上万次，因此，直接利用计数器来记录某页被访问的次数是不现实的，只能采用较大的时间间隔来记录对存储器某页的访问。在最少使用置换算法中采用了移位寄存器方式。每次访问某页时，便将该移位寄存器的最高位置1，再每隔一定时间(例如100 ms)右移一次。这样，在最近一段时间使用最少的页面将是$\sum R_i$最小的页。LFU置换算法的页面访问图，与LRU置换算法的访问图完全相同；或者说，利用这样一套硬件既可实现LRU算法，又可实现LFU算法。应该指出，这种算法并不能真正反映出页面的使用情况，因为在每一时间间隔内，只是用寄存器的一位来记录页的使用情况，因此，在该时间间隔内，对某页访问一次和访问1000次是完全等效的。
+\end{osnumbereditem}
+\booksubsection{Clock置换算法}{ossubFiveThreeThree}
+\begin{bookbody}
+虽然LRU是一种较好的算法，但由于它要求有较多的硬件支持，使得其实现所需的成本较高，故在实际应用中，大多采用LRU的近似算法。Clock算法就是用得较多的一种LRU近似算法。
+\end{bookbody}
+\osresetitems
+\begin{osnumbereditem}{简单的Clock置换算法}
+当利用简单Clock算法时，只需为每页设置一位访问位，再将内存中的所有页面都通过链接指针链接成一个循环队列。当某页被访问时，其访问位被置1。置换算法在选择一页淘汰时，只需检查页的访问位。如果是0，就选择该页换出；若为1，则重新将它置0，暂不换出，给予该页第二次驻留内存的机会，再按照FIFO算法检查下一个页面。当检查到队列中的最后一个页面时，若其访问位仍为1，则再返回到队首去检查第一个页面。\osfigref{osfigFiveEight}示出了该算法的流程和示例。由于该算法是循环地检查各页面的使用情况，故称为Clock算法。但因该算法只有一位访问位，只能用它表示该页是否已经使用过，而置换时是将未使用过的页面换出去，故又把该算法称为最近未用算法或NRU(Not Recently Used)算法。
+\end{osnumbereditem}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.78cm,y=.52cm,font=\small,
+act/.style={draw,inner sep=3pt,align=center},term/.style={act,rounded corners=5pt,minimum width=1.3cm},>=stealth]
+\node[term] (in) at (2,0) {入口};
+\node[act,minimum width=2.5cm] (next) at (2,-1.48) {查寻指针前进一步，\\指向下一个表目};
+\draw (2,-2.66) -- (3.98,-3.67) -- (2,-4.68) -- (.02,-3.67) -- cycle;
+\node[font=\footnotesize] at (2,-3.67){页面访问位=0?};
+\node[act] (zero) at (5.75,-3.67){置页面\\访问位=“0”};
+\node[act,minimum width=2.5cm] (out) at (2,-5.76){选择该页面换出};
+\node[term] (return) at (2,-7.656){返回};
+\draw[->] (in)--(next);
+\draw[->] (next.south)--(2,-2.66);
+\draw[->] (3.98,-3.67)--node[above,pos=.47]{否}(zero.west);
+\draw[->] (2,-4.68)--node[left]{是}(out.north);
+\draw[->] (out)--(return);
+\draw[->] (zero.north)|-(next.east);
+\draw (7.65,-.21) rectangle (12.65,-7.60);
+\foreach \i in {1,2,3}{\draw (7.65+\i*1.25,-.21)--(7.65+\i*1.25,-7.6);}
+\foreach \i in {1,...,8}{\draw (7.65,-.21-\i*.82)--(12.65,-.21-\i*.82);}
+\foreach \v [count=\i from 0] in {块号,页号,访问位,指针}{\node at (8.275+\i*1.25,-.62){\v};}
+\foreach \i in {0,...,7}{\node at (8.275,-1.44-\i*.82){\i};}
+\foreach \rr/\pg/\val in {2/4/0,4/2/1,6/5/0,7/1/1}{\node at (9.525,-1.44-\rr*.82){\pg};\node at (10.775,-1.44-\rr*.82){\val};}
+\draw[->] (13.28,-2.86)--(12.21,-2.86);
+\node[align=left] at (13.76,-2.86){替换\\指针};
+\foreach \a/\b in {3.12/4.72,4.96/6.51,6.76/7.300}{\draw[->] (12.44,-\a)--(12.91,-\a)--(12.91,-\b)--(12.22,-\b);}
+\end{tikzpicture}
+\caption{简单Clock置换算法的流程和示例}\label{osfigFiveEight}
+\end{sourcefigure}

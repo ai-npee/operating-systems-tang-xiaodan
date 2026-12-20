@@ -1,0 +1,54 @@
+\OSLeaf{310}
+\noindent 示，这些高速缓存可以通过在 CPU 内部、处理机板、CPU 附近等多种方式设置。这样，可以把每个 CPU 常用的或者即将用到的数据存放在其本地的高速缓存中，可以很大程度地减少该 CPU 对总线的访问频率，极大地减少总线上的数据流量，以支持更多的 CPU。应该注意的是，在这里，高速缓存的交换和存储是以 32 字节或 64 字节块为单位，而不是单个字节。系统中高速缓存可以为所有 CPU 所共享，也可以为每一个 CPU 所独立拥有。
+
+\begin{OSDiagram}{os_smp_bus}{基于总线的 SMP 结构}
+\begin{tikzpicture}[x=.82cm,y=.76cm,font=\scriptsize]
+\foreach \shift/\case/\labeltext in {0/a/没有高速缓存,5.0/b/有高速缓存,10.0/c/有高速缓存和私有存储器}{
+ \begin{scope}[shift={(\shift,0)}]
+  \draw (-.51,0)--(3.97,0) (-.51,-.14)--(3.97,-.14);
+  \foreach \x in {0,1.42}{
+   \draw (\x,0)--++(0,.48);
+   \if a\case
+    \node[draw,minimum size=.74cm,minimum height=.39cm,anchor=south] at (\x,.48){CPU};
+   \else
+    \draw ({\x-.51},.48) rectangle ++(1.02,.91);
+    \node at (\x,1.15){CPU};
+    \fill[black!80] ({\x-.31},.55) rectangle ++(.62,.19);
+    \if c\case
+      \draw (\x,1.39)--++(0,.54);
+      \draw ({\x-.47},1.93) rectangle ++(.94,.64);
+    \fi
+   \fi
+  }
+  \node[draw,minimum size=.74cm,minimum height=.39cm,anchor=south] (shared) at (2.97,.48){M};
+  \draw (2.97,0)--(shared.south);
+  \draw[<-] (shared.north)--++(0,.38) node[above]{共享存储器};
+  \if c\case
+   \node at (.71,2.98){私有存储器};
+   \draw[->] (.47,2.8)--(0,2.57) (.95,2.8)--(1.42,2.57);
+  \else
+   \node at (.18,-.47){总线};
+  \fi
+  \if b\case
+   \node[align=center] (cache) at (2.15,-.55){高速缓存};
+   \draw[->] (cache.north west)--(.20,.57) (cache.north)--(1.71,.6);
+  \fi
+  \OSPanelText{\case}{1.63}{-1.17}{\labeltext}
+ \end{scope}
+}
+\end{tikzpicture}
+\end{OSDiagram}
+
+\begin{OSTopics}[2]
+\OSTopic{使用多层总线的 SMP 结构}
+对于单总线结构中存在的总线瓶颈问题的另一个解决方法，就是使用多层总线结构。在这种结构中，系统中所有的 CPU 不仅共享一个高速缓存，还有一个本地私有的存储器，如\OSSubFigRef{os_smp_bus}{c}所示。各 CPU 与本地的私有存储器、I/O 设备通过本地总线连接，系统再使用系统总线将不同 CPU 的本地总线进行连接，并且将系统中的共享存储器连接在系统总线上。系统总线一般在通信主板中实现，各 CPU 使用本地总线访问其本地私有存储器，而通过系统总线访问其共享存储器。
+
+为了减少各 CPU 通过系统总线对共享存储器的访问，对于每个 CPU 而言，应尽可能地把所运行程序的正文、字符串、常量和其它只读数据存放在其私有存储器中，仅将共享变量存放在共享存储器中。这种结构可以很大程度地减少各 CPU 对系统总线的占用，因而可以在相当程度上减少系统总线上的流量，使系统可以支持更多的 CPU(16～32 个)。
+
+但是，这种方式提高了对程序编译器的要求，而为了尽可能减少使用总线的频率，就需要对程序中的数据进行仔细的安排，显然这也增加了编程的难度。
+
+\OSTopic{使用单级交叉开关的系统结构}
+在这种结构中，利用电话交换系统中使用交叉开关(crossbar switch)的方法，如 \OSFigRef{os_crossbar_uma} 所示，将系统中所有的 CPU 与存储器结点，通过交叉开关阵列相互连接。每个交叉开关均为其中两个结点(CPU 与存储器模块)之间提供一条专用连接通路，从而避免了在多个 CPU 之间因为要访问存储器模块所形成的对链路的争夺。而且，在任意两个结点(CPU 与 CPU)之间也都能找到一个交叉开关，在它们之间建立专用连接通路，方便 CPU 之间的通信。
+
+交叉开关的状态可根据程序的要求，动态地设置为“开”和“关”。例如 \OSSubFigRef{os_crossbar_uma}{a}中的三个小黑点，表示有三个交叉开关闭合，即允许(CPU，存储器)对(010, 110)、(101, 101)、(110, 010)同时连接。
+\end{OSTopics}

@@ -1,0 +1,42 @@
+\OSLeaf{293}
+\noindent 从缓冲区中读取用户输入的命令。
+\begin{OSItems}[2]
+\item 对命令进行分析。Shell 的一条命令行中可能含有多个不同的命令，Shell 顺序查看命令行中的命令，对命令和分隔符进行分析，建立相应的二叉树结构命令行树。并以命令名作为文件名，将其它参数改造为系统调用 execve 内部处理所要求的形式。
+\item 建立相应的子进程。终端进程调用 fork，为二叉树结构命令行中的每一条命令建立相应的子进程。
+\item 等待子进程完成。对于“;”型结点，需在其左子树执行完成后，才可继续处理下一条命令。故终端进程本身需要调用系统调用 Wait4()来等待子进程完成。当子进程运行时调用 execve()，子进程根据文件名(即命令名)到目录中查找有关文件，将它调入内存，执行这个程序；当子进程完成处理后终止，向父进程(终端进程)报告，此时终端进程醒来，在做必要的判别等工作后，继续处理下一条命令重复上述处理过程。
+\item 对于“\&”型结点，在启动其左子结点执行后，因它是后台命令，不需要等待，因此终端进程不用系统调用 Wait4()，而是再执行其右子树。
+\end{OSItems}
+Shell 基本执行过程及父子进程之间的关系如 \OSFigRef{os_shell_process_flow} 所示。
+
+\begin{OSDiagram}{os_shell_process_flow}{Shell 基本执行过程及父子进程之间的关系}
+\begin{tikzpicture}[x=.95cm,y=.84cm,font=\scriptsize,box/.style={draw,align=center,minimum width=2.7cm,minimum height=.42cm},ask/.style={diamond,aspect=4.25,draw,inner sep=1pt,minimum width=2.7cm},callout/.style={ellipse,draw,align=center,minimum width=1.95cm}]
+ \node at (0,7.78){终端进程};
+ \node at (5.97,7.58){子进程};
+ \node[box] (read) at (0,6.88){读入命令行};
+ \node[box] (args) at (0,5.68){分离命令名，\\按execve()的\\要求放置参数};
+ \node[box] (fork) at (0,4.17){id-fork()\\创建子进程};
+ \node[ask] (zero) at (0,2.92){id=0?};
+ \node[ask] (bg) at (0,1.82){有 “\&”？};
+ \node[box] (wait) at (0,.62){Wait()等待\\子进程终止};
+ \node[box] (prompt) at (0,-.73){发提示符 “\$”};
+ \node[box] (exec) at (5.97,6.55){execve()更换\\进程映像};
+ \node[box] (run) at (5.97,5.25){运行命令对应的\\可执行文件};
+ \node[box] (exit) at (5.97,3.96){Exit()终止\\放弃CPU};
+ \node[callout] at (2.49,6.42){调度到\\子进程};
+ \node[callout,minimum width=3.3cm] (report) at (6.25,1.66){子进程终止\\向父进程报告};
+ \draw[->] (read)--(args) (args)--(fork) (fork)--(zero);
+ \draw[->] (zero)--node[left,align=center]{\(\ne 0\)\\父进程}(bg);
+ \draw[->] (zero.east)--(2.27,2.92)--node[right,pos=.09]{子进程}(3.48,7.05)--(4.18,7.44);
+ \draw[white,line width=.76pt,densely dashed] (zero.east)--(2.27,2.92)--(3.48,7.05)--(4.15,7.43);
+ \node at (1.82,2.57){\(=0\)};
+ \draw[->] (bg)--node[right]{有}(wait) (wait)--(prompt);
+ \draw[->] (bg.east)--node[above]{无}(3.0,1.82)--(3.0,-.10)--(0,-.10);
+ \draw[->] (prompt)--(0,-1.49)--(-3.11,-1.49)--(-3.11,7.56)--(0,7.56)--(read);
+ \draw[->] (5.97,7.35)--(exec) (exec)--(run) (run)--(exit);
+ \draw[->] (exit.south west)--(wait.north east);
+ \draw[->] (report.north west)--(3.68,2.61);
+\end{tikzpicture}
+\end{OSDiagram}
+
+\section{系统调用的概念和类型}\label{ossecNineFour}
+程序接口，是 OS 专门为用户程序设置的，提供给程序员在编程时使用，也是用户程序取得 OS 服务的唯一途径。它是由一组系统调用(system call)组成，因而，也可以说，系

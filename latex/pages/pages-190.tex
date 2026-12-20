@@ -1,0 +1,52 @@
+% Source physical 199; printed 190.
+\bookpaged{190}
+\begingroup\fontsize{10.35bp}{14.4bp}\selectfont
+\begin{sourcelist}[\arabic*)]
+\item 屏蔽(禁止)中断
+
+当处理机正在处理一个中断时，将屏蔽掉所有的中断，即处理机对任何新到的中断请求，都暂时不予理睬，而让它们等待。直到处理机已完成本次中断的处理后，处理机再去检查是否有中断发生。若有，再去处理新到的中断，若无，则返回被中断的程序。在该方法中，所有中断都将按顺序依次处理。其优点是简单，但不能用于对实时性要求较高的中断请求。\hyperref[osfigSixNine]{图6-9(a)}示出了禁止中断时多中断顺序处理时的情况。
+\item 嵌套中断
+
+在设置了中断优先级的系统中，通常按这样的规则来进行优先级控制：
+\begin{sourcelist}[(\arabic*)]
+\item 当同时有多个不同优先级的中断请求时，CPU 优先响应最高优先级的中断请求；
+\item 高优先级的中断请求可以抢占正在运行的低优先级中断的处理机，该方式类似于基于优先级的抢占式进程调度。例如，处理机正在处理打印机中断，当有磁盘中断到来时，可暂停对打印机中断的处理，转去处理磁盘中断。如果新到的是键盘中断，由于它的优先级低于打印机的优先级，故处理机继续处理打印机中断。\hyperref[osfigSixNine]{图6-9(b)}示出了可多重中断时的情况。
+\end{sourcelist}
+\end{sourcelist}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.92cm,y=.61cm,font=\scriptsize]
+ \foreach \shift in {0,5.55}{
+ \begin{scope}[xshift=\shift cm]
+ \foreach \x/\yt/\yb/\label in {.45/4.77/.65/用户程序,2.15/4.77/2.75/中断处理器X,3.74/2.64/.65/中断处理器Y}{
+  \draw (\x-.31,\yb) rectangle (\x+.31,\yt);
+  \node[above] at (\x,\yt){\label};
+  \pgfmathtruncatemacro{\ny}{(\yt-\yb)/.105-2}
+  \foreach \i in {1,...,\ny}{\draw[black!50] (\x-.155,\yt-.105*\i)--++(.31,0);}
+ }
+ \end{scope}
+ }
+ \draw[->] (.48,3.62)--(2.00,4.60);
+ \draw[->] (2.0,2.9)--(.48,3.59);
+ \draw[->] (.50,3.57)--(3.61,2.55);
+ \draw[->] (3.62,.9)--(.46,3.51);
+ \begin{scope}[xshift=5.55cm]
+ \draw[->] (.48,3.62)--(2.00,4.60);
+ \draw[->] (2.02,2.91)--(.46,3.59);
+ \draw[->] (2.16,4.07)--(3.61,2.55);
+ \draw[->] (3.62,.9)--(2.16,4.01);
+ \end{scope}
+ \node at (2.12,.10){(a) 顺序中断处理};
+ \node[xshift=5.55cm] at (2.12,.10){(b) 嵌套中断处理};
+\end{tikzpicture}
+\caption{对多中断的处理方式}\label{osfigSixNine}
+\end{sourcefigure}
+\booksubsection{中断处理程序}{ossecSixThreeTwo}
+\begin{bookbody}
+当一个进程请求 I/O 操作时，该进程将被挂起，直到 I/O 设备完成 I/O 操作后，设备控制器便向 CPU 发送一个中断请求。CPU 响应后便转向中断处理程序，中断处理程序执行相应的处理，处理完后解除相应进程的阻塞状态。
+
+中断处理程序的处理过程可分成以下几个步骤：
+\begin{sourcelist}[(\arabic*)]
+\item 测定是否有未响应的中断信号。每当设备完成一个字符(字或数据块)的读入(或输出)，设备控制器便向处理机发送一个中断请求信号。请求处理机将设备已读入的数据传送到内存的缓冲区中(读入)，或者请求处理机将要输出的数据(输出)传送给设备控制器。程序每当执行完当前指令后，处理机都要测试是否有未响应的中断信号。若没有，继续执行下一条指令。若有，则停止原有进程的执行，准备转去执行中断处理程序，为把处理机的控制权转交给中断处理程序做准备。
+\end{sourcelist}
+\end{bookbody}
+\par\endgroup

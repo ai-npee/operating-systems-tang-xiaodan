@@ -1,0 +1,12 @@
+\begin{tikzpicture}[x=.079cm,y=.53cm,font=\scriptsize]
+ \tikzset{A/.style={fill=white},B/.style={fill=black!36},C/.style={pattern=north east lines}}
+ \newcommand{\OSRTSlot}[5]{\draw[#4] (#1,{#3-.34}) rectangle (#2,{#3+.34});\node[inner sep=.2pt,fill=white,fill opacity=.31,text opacity=1] at ({(#1+#2)/2},#3){#5};}
+ \foreach \x in {0,10,...,140}{\draw (\x,-.32) node[below]{\x}--(\x,5.84);}
+ \foreach \row/\h in {A/4.47,B/3.50,C/2.53,RMS/1.56,EDF/.59}{\node[left] at (-1.45,\h){\row};}
+ \foreach \x/\i in {0/1,30/2,60/3,90/4,120/5}{\OSRTSlot{\x}{\x+10}{4.47}{A}{A\i}}
+ \foreach \x/\i in {0/1,40/2,80/3,120/4}{\OSRTSlot{\x}{\x+14}{3.50}{B}{B\i}}
+ \foreach \x/\i in {0/1,50/2,100/3}{\OSRTSlot{\x}{\x+6.2}{2.53}{C}{C\i}}
+ \OSScheduleRows
+ \draw[->] (74,-1.51)--(87,-1.51);
+ \node[left] at (73,-1.51){\OSScheduleTime};
+\end{tikzpicture}

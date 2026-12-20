@@ -1,0 +1,9 @@
+\begin{tikzpicture}[x=.78cm,y=.69cm,font=\scriptsize]
+ \node[draw,circle,inner sep=0pt,minimum size=.57cm] (a) at (0,0){\OSShellRoot};
+ \node[draw,circle,inner sep=0pt,minimum size=.57cm] (b) at (1.04,-1.55){\OSShellChild};
+ \draw (a.south west)--(-.86,-1.24) node[below,inner sep=1pt]{Command1};
+ \draw (a.south east)--(b.north west);
+ \draw (b.south west)--(.07,-2.82) node[below,inner sep=1pt]{Command2};
+ \draw (b.south east)--(2.13,-2.82) node[below,inner sep=1pt]{Command3};
+ \node at (-.95,-.55){\OSShellLeft};\node at (1.11,-.55){\OSShellRight};
+\end{tikzpicture}

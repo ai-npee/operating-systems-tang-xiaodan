@@ -1,0 +1,45 @@
+\OSLeaf{239}
+\noindent 入内存。目前，对目录进行查询的方式主要有两种：线性检索法和 Hash 方法。
+\begin{OSTopics}
+\OSTopic{线性检索法}
+线性检索法又称为顺序检索法。在单级目录中，利用用户提供的文件名，用顺序查找法直接从文件目录中找到指名文件的目录项。在树形目录中，用户提供的文件名是由多个文件分量名组成的路径名，此时需对多级目录进行查找。假定用户给定的文件路径名是 /usr/ast/mbox，则查找 /usr/ast/mbox 文件的过程如\OSFigRef{os_dir_search_demo}所示。
+
+\begin{OSDiagram}{os_dir_search_demo}{查找/usr/ast/mbox 的步骤}
+\begin{tikzpicture}[x=.85cm,y=.75cm,font=\scriptsize]
+\def\DirContent#1#2#3{%
+ \node[align=center] at (#1+.98,.57){#2};
+ \foreach[count=\slot from 0] \nn/\fname in {#3}{%
+  \pgfmathsetmacro\yy{-.55*\slot}
+  \draw (#1,\yy) rectangle ++(1.96,-.55);
+  \draw (#1+.58,\yy)--++(0,-.55);
+  \node at (#1+.29,\yy-.275){\nn};
+  \node at (#1+1.27,\yy-.275){\fname};
+ }}
+\def\DirNode#1#2#3{%
+ \node[align=center] at (#1+.98,.57){#2};
+ \draw (#1,0) rectangle ++(1.96,-2.75);
+ \draw (#1,-1.65)--++(1.96,0) (#1,-2.20)--++(1.96,0);
+ \node at (#1+.98,-1.925){#3};
+}
+\DirContent{0}{根目录}{1/.,1/..,4/bin,7/dev,14/lib,9/etc,6/usr,8/tmp}
+\node[align=center] at (.98,-4.86){在结点6中查找\\usr字段};
+\DirNode{2.31}{结点是\\/usr的目录}{132}
+\DirContent{4.62}{132号盘块是\\/usr的目录}{6/.,1/..,19/dick,30/erik,51/jim,26/ast,45/bal}
+\DirNode{6.93}{结点26是\\/usr/ast的目录}{496}
+\DirContent{9.24}{496号盘块是\\/usr/ast的目录}{26/.,6/..,64/grants,92/books,60/mbox,81/minik,17/src}
+\end{tikzpicture}
+\end{OSDiagram}
+
+其查找过程说明如下：
+
+首先，系统应先读入第一个文件分量名 usr，用它与根目录文件(或当前目录文件)中各目录项中的文件名顺序地进行比较，从中找出匹配者，并得到匹配项的索引结点号 6，再从 6 号索引结点中得知 usr 目录文件放在 132 号盘块中，将该盘块内容读入内存。
+
+其次，系统再将路径名中的第二个分量名 ast 读入，用它与放在 132 号盘块中的第二级目录文件中各目录项的文件名顺序进行比较，又找到匹配项，从中得到 ast 的目录文件放在 26 号索引结点中，再从 26 号索引结点中得知 /usr/ast 存放在 496 号盘块中，再读入 496 号盘块。
+
+然后，系统又将该文件的第三分量名 mbox 读入，用它与第三级目录文件 /usr/ast 中各目录项中的文件名进行比较，最后得到 /usr/ast/mbox 的索引结点号为 60，即在 60 号索引结点中存放了指定文件的物理地址。目录查询操作到此结束。如果在顺序查找过程中，发现有一个文件分量名未能找到，则应停止查找，并返回“文件未找到”信息。
+
+\OSTopic{Hash 方法}
+在\OSSectionRef{os_direct_file}中曾介绍了 Hash 文件。如果我们建立了一张 Hash 索引文件目录，便可利用 Hash 方法进行查询，即系统利用用户提供的文件名，并将它变换为文件目录的索引值，再利用该索引值到目录中去查找，这样将显著地提高检索速度。
+
+顺便指出，在现代操作系统中，通常都提供了模式匹配功能，即在文件名中使用了通配符“*”、“?”等。对于使用了通配符的文件名，此时系统便无法利用 Hash 法检索目
+\end{OSTopics}

@@ -1,0 +1,62 @@
+% Source physical 204; printed 195.
+\bookpaged{195}
+\usetikzlibrary{shapes.geometric}
+\begingroup\fontsize{10.35bp}{14.2bp}\selectfont
+\begin{bookbody}
+在多道程序系统中，驱动程序一旦发出 I/O 命令，启动了一个 I/O 操作后，驱动程序便把控制返回给 I/O 系统，把自己阻塞起来，直到中断到来时再被唤醒。具体的 I/O 操作是在设备控制器的控制下进行的，因此，在设备忙于传送数据时，处理机又可以去干其它的事情，实现了处理机与 I/O 设备的并行操作。
+\end{bookbody}
+\booksubsection{对 I/O 设备的控制方式}{ossecSixFourThree}
+\begin{bookbody}
+对设备的控制，早期是使用轮询的可编程 I/O 方式，后来发展为使用中断的可编程 I/O 方式。随着 DMA 控制器的出现，从以字节为单位，改为以数据块为单位进行传输，大大地改善了块设备的 I/O 性能。I/O 通道的出现，又使对 I/O 操作的组织和数据的传送都能独立进行，而无需 CPU 的干预。应当指出，在 I/O 控制方式的整个发展过程中，始终贯穿着这样一条宗旨，即尽量减少主机对 I/O 控制的干预，把主机从繁杂的 I/O 控制事务中解脱出来，以便更多地去完成数据处理任务。
+\end{bookbody}
+\begin{ositem}{1. 使用轮询的可编程 I/O 方式}
+处理机对 I/O 设备的控制采取轮询的可编程 I/O 方式，即在处理机向控制器发出一条 I/O 指令，启动输入设备输入数据时，要同时把状态寄存器中的忙/闲标志 busy 置为 1，然后便不断地循环测试 busy(称为轮询)。当 busy=1 时，表示输入机尚未输完一个字(符)，处理机应继续对该标志进行测试，直至 busy=0，表明输入机已将输入数据送入控制器的数据寄存器中。于是处理机将数据寄存器中的数据取出，送入内存指定单元中，这样便完成了一个字(符)的 I/O。接着再去启动读下一个数据，并置 busy=1。\hyperref[osfigSixThirteen]{图6-13(a)}示出了程序 I/O 方式的流程。
+\end{ositem}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.86cm,y=.70cm,font=\scriptsize,
+ every node/.style={align=center,inner sep=1.7pt},
+ b/.style={draw,minimum width=1.46cm,minimum height=.52cm},
+ q/.style={draw,minimum width=1.50cm,inner sep=1.6pt,shape=diamond,aspect=2.1}]
+  \foreach \shift/\letter/\tail in {0/a/{程序I/O方式},4.38/b/{中断驱动I/O方式}}{
+ \begin{scope}[xshift=\shift cm]
+ \node[b] (read) at (0,8.42){向I/O控制器\\发读命令};
+ \node[b] (readst) at (0,7.14){读I/O控制器\\的状态};
+ \node[q] (status) at (0,5.85){检查\\状态？};
+ \node[b] (data) at (0,4.58){从I/O控制器\\中读入字};
+ \node[b] (mem) at (0,3.23){向存储器\\中写字};
+ \node[q] (done) at (0,1.95){传送\\完成？};
+ \node (next) at (0,.78){下一条指令};
+ \draw[->] (0,9.52)--(read.north);
+ \draw[->] (read.south)--(readst.north) (readst.south)--(status.north);
+ \draw[->] (status.south)--node[right,xshift=8pt]{就绪}(data.north);
+ \draw[->] (status.east)--++(.45,0) node[right]{出错};
+ \draw[->] (data.south)--(mem.north) (mem.south)--(done.north);
+ \draw[->] (done.south)--node[right,xshift=8pt]{完成}(next.north);
+ \draw[->] (done.west)--node[above]{未完成}(-1.45,1.95)--(-1.45,9.25)--(0,9.25);
+ \if\letter a
+ \draw[->] (status.west)--(-1.14,5.85)--node[left]{未\\就\\绪}(-1.14,7.15)--(readst.west);
+ \node[anchor=west] at (.93,8.5){CPU\(\to\)I/O}; \node[anchor=west] at (.93,7.2){I/O\(\to\)CPU};
+ \else
+ \draw[->] ([yshift=-3pt]read.east)--++(.47,0) node[right]{CPU做其它事};
+ \draw[<-,dashed] ([yshift=1.7pt]readst.east)--++(.47,0) node[right]{中断};
+ \node[anchor=west] at (.94,8.74){CPU\(\to\)I/O}; \node[anchor=west] at (.94,6.56){I/O\(\to\)CPU};
+ \fi
+ \node[anchor=west] at (.93,4.56){I/O\(\to\)CPU}; \node[anchor=west] at (.93,3.23){CPU\(\to\)内存};
+ \node at (0,.21){(\letter) \tail};
+ \end{scope}
+ }
+ \begin{scope}[xshift=8.33cm]
+ \node[b] (r3) at (0,4.18){向I/O控制器\\发布读块命令};
+ \node[b] (s3) at (0,2.52){读DMA控制\\器的状态};
+ \node (n3) at (0,.78){下一条指令};
+ \draw[->] (0,5.35)--(r3.north);
+ \draw[->] ([yshift=-3pt]r3.east)--++(.48,0) node[right]{CPU做其它事};
+ \draw[<-,dashed] ([yshift=1.7pt]s3.east)--++(.48,0) node[right]{中断};
+ \draw[->] (s3.south)--(n3.north);
+ \node[anchor=west] at (.95,4.57){CPU\(\to\)DMA}; \node[anchor=west] at (.95,2.17){DMA\(\to\)CPU};
+ \node at (0,.21){(c) DMA方式};
+ \end{scope}
+\end{tikzpicture}
+\caption{程序 I/O 和中断驱动方式的流程}\label{osfigSixThirteen}
+\end{sourcefigure}
+\par\endgroup

@@ -1,0 +1,73 @@
+% Source physical 159; printed 150.
+\bookpaged{150}
+\begingroup\fontsize{10.35bp}{14.6bp}\selectfont
+\begin{bookcontinuation}
+数代码在执行时都可能有些改变，例如，用于控制程序执行次数的变量以及指针、信号量及数组等。为此，在每个进程中，都必须配以局部数据区，把在执行中可能改变的部分拷贝到该数据区，这样，程序在执行时，只需对该数据区(属于该进程私有)中的内容进行修改，并不去改变共享的代码，这时的可共享代码即成为可重入代码。
+\end{bookcontinuation}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.96cm,y=.70cm,font=\small,>=latex]
+\foreach \y/\n/\v in {3.78/1/240,1.84/2/380}{
+ \draw (0,\y) rectangle (2.08,\y+1.23);
+ \draw (0,\y+.62)--(2.08,\y+.62);
+ \node[above] at (1.04,\y+1.30){进程\n};
+ \node at (1.04,\y+.91){editor};
+ \node at (1.04,\y+.30){data \n};
+ \draw (3.54,\y) rectangle (5.86,\y+1.23);
+ \draw (4.70,\y)--(4.70,\y+1.23) (3.54,\y+.62)--(5.86,\y+.62);
+ \node at (4.11,\y+.91){160};
+ \node at (5.27,\y+.91){80};
+ \node at (4.11,\y+.30){40};
+ \node at (5.27,\y+.30){\v};
+}
+\node at (4.70,5.93){段表};
+\node at (4.11,5.34){段长};
+\node at (5.27,5.34){基址};
+\draw (7.92,1.51) rectangle (10.56,5.96);
+\foreach \y/\lab in {5.31/80,4.69/240,4.06/280,3.11/380,2.46/420}{
+ \draw (7.92,\y)--(10.56,\y) node[right]{\lab};
+}
+\node at (9.25,5.00){editor};
+\node at (9.25,4.38){data 1};
+\node at (9.25,3.59){\(\vdots\)};
+\node at (9.25,2.79){data 2};
+\node at (9.25,2.02){\(\vdots\)};
+\draw[->] (5.86,4.71)--(7.92,4.69) (5.86,2.77)--(7.92,5.31) (5.86,2.14)--(7.92,3.11);
+\end{tikzpicture}
+\caption{分段系统中共享 editor 的示意图}\label{osfigFourTwentyTwo}
+\end{sourcefigure}
+\booksubsection{段页式存储管理方式}{ossecFourSixFour}
+\begin{bookbody}
+分页系统以页面作为内存分配的基本单位，能有效地提高内存利用率，而分段系统以段作为内存分配的基本单位，它能够更好地满足用户多方面的需要。如果能对两种存储管理方式“各取所长”，则可形成一种新的存储器管理方式——段页式存储管理方式。这种新的系统既具有分段系统的便于实现、分段可共享、易于保护、可动态链接等一系列优点，又能像分页系统那样，很好地解决内存的外部碎片问题。
+\end{bookbody}
+\osresetitems
+\begin{osnumbereditem}{基本原理}
+段页式系统的基本原理是分段和分页原理的结合，即先将用户程序分成若干个段，再把每个段分成若干个页，并为每一个段赋予一个段名。\hyperref[osfigFourTwentyThree]{图\ref*{osfigFourTwentyThree}(a)}示出了一个作业地址空间的结构。该作业有三个段：主程序段、子程序段和数据段；页面大小为4 KB。在段页式系统中，其地址结构由段号、段内页号及页内地址三部分所组成，如\hyperref[osfigFourTwentyThree]{图\ref*{osfigFourTwentyThree}(b)}所示。
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.92cm,y=.63cm,font=\small]
+\draw (0,0) rectangle (2.31,3.36);
+\draw (3.57,1.75) rectangle (5.40,3.36);
+\draw (6.71,.86)--(6.71,3.36)--(8.55,3.36)--(8.55,.86);
+\draw[dashed] (6.71,.86)--(8.55,.86);
+\foreach \y/\len in {3.36/0,2.57/4K,1.75/8K,.93/12K,.29/15K,-.18/16K}{\node[left] at (0,\y){\len};}
+\foreach \y in {2.57,1.75,.93}{\draw (0,\y)--(2.31,\y);}
+\draw[dashed] (0,.18)--(2.31,.18);
+\foreach \y/\len in {3.36/0,2.57/4K,1.75/8K}{\node[left] at (3.57,\y){\len};}
+\draw (3.57,2.57)--(5.40,2.57);
+\foreach \y/\len in {3.36/0,2.57/4K,1.75/8K,1.38/10K,.71/12K}{\node[left] at (6.71,\y){\len};}
+\foreach \y in {2.57,1.75,1.38}{\draw (6.71,\y)--(8.55,\y);}
+\node[above] at (1.15,3.55){主程序段};
+\node[above] at (4.48,3.55){子程序段};
+\node[above] at (7.64,3.55){数据段};
+\node at (4.27,-.63){(a)};
+\draw (.98,-2.04) rectangle (8.23,-1.38);
+\draw (3.40,-2.04)--(3.40,-1.38) (5.82,-2.04)--(5.82,-1.38);
+\node at (2.20,-1.71){段号(S)};
+\node at (4.61,-1.71){段内页号(P)};
+\node at (7.03,-1.71){页内地址(W)};
+\node at (4.59,-2.54){(b)};
+\end{tikzpicture}
+\caption{作业地址空间和地址结构}\label{osfigFourTwentyThree}
+\end{sourcefigure}
+在段页式系统中，为了实现从逻辑地址到物理地址的变换，系统中需要同时配置段表和页表。段表的内容与分段系统略有不同，它不再是内存始址和段长，而是页表始址和页表长度。\osfigref{osfigFourTwentyFour}示出了利用段表和页表进行从用户地址空间到物理(内存)空间的映射。
+\end{osnumbereditem}
+\endgroup

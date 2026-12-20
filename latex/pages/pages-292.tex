@@ -1,0 +1,46 @@
+\OSLeaf{292}
+\noindent 的输入。换言之，这些分隔符确定了这些命令的执行顺序和方式。
+
+\begin{OSTopics}[2]
+\OSTopic{二叉树结构的命令行树}
+正是由于 Shell 命令的这些特点，使它不能采用简单的译码方式，而是根据命令行中分隔符类型的不同，并按照一定的规律构成二叉树结构的命令行树。采用它的好处是，它能够很好地表示出命令行中所有命令的执行顺序和方式。下面通过简单的例子来说明如何建立二叉树结构的命令行树。
+
+\begin{OSSubtopics}
+\OSSubtopic{命令表型结点}
+Shell 命令解释程序按命令行语句的结构顺序进行检查，每当遇到“;”及“\&”分隔符时便为之建立一个命令表型结点，将分隔符左面部分构成该结点的左子树，右面部分构成右子树。例如下面的命令行所构成的命令树如 \OSFigRef{os_shell_list_tree} 所示：
+
+\begin{OSColumns}{.61}{.37}
+\begin{OSCode}
+\OSCodeLine{-2}{Command 1; Command 2; \& Command 3}
+\end{OSCode}
+由于每一条命令对应了一个处理进程，故在执行命令树时，对应于每一条命令都需要为之创建一个进程，由此为命令树生成一个对应的进程树。在具体执行时，对于“;”型结点，先递归地执行其左子树，待其左子数执行完后，再执行其右子树。对于“\&”型结点，可在启动了左子结点执行后，无须等待它执行完毕，便可转去执行其右子结点。
+\OSColumnBreak{.37}
+\begin{OSDiagram}{os_shell_list_tree}{命令表型结点及其左、右子树}
+\def\OSShellRoot{;}\def\OSShellChild{\&}\def\OSShellLeft{左子树}\def\OSShellRight{右子树}
+\input{assets/fig-shell-trees.tex}
+\end{OSDiagram}
+\end{OSColumns}
+
+\OSSubtopic{管道文件型结点}
+\begin{OSColumns}{.61}{.37}
+当 Shell 命令解释程序遇到管道算符“\textbar”时，先为之建立一个管道文件型结点，再将分隔符左面部分构成该结点的左子树，右面部分构成右子树。例如下面的命令行所构成的命令树如 \OSFigRef{os_shell_pipe_tree} 所示：
+\begin{OSCode}
+\OSCodeLine{-2}{Command 1 \textbar\ Command 2 \textbar\ Command 3}
+\end{OSCode}
+\OSSubtopic{简单命令型结点}
+对于简单命令，在命令行中仅有一条命令，它是属于可以立即执行的命令，系统无需为它建立二叉树结构的命令行树。当命令解释程序读入键盘缓冲区中的命令后，若判定它是简单命令，再进一步确定是否是内部命令。Shell 解释程序本身提供了内部命令的可
+\OSColumnBreak{.37}
+\begin{OSDiagram}{os_shell_pipe_tree}{管道文件型结点及其左、右子树}
+\def\OSShellRoot{\textbar}\def\OSShellChild{\textbar}\def\OSShellLeft{左}\def\OSShellRight{右}
+\input{assets/fig-shell-trees.tex}
+\end{OSDiagram}
+\end{OSColumns}
+\noindent 执行程序，因此若是内部命令，Shell 便立即执行，此时 Shell 也不需要为该命令创建新进程。如果不是内部命令也非特殊命令，Shell 将认为该命令是一个可执行文件，于是将为它创建一个新进程，并作为 Shell 的子进程执行，直到子进程运行完毕，又恢复 Shell 运行。
+\end{OSSubtopics}
+
+\OSTopic{Linux 命令解释程序的工作流程}
+在 Linux 系统中，系统初启后，内核为每个终端用户建立一个进程，去执行 Shell 解释程序。它的执行过程基本上按如下步骤进行：
+\begin{OSItems}
+\item 读取用户由键盘输入的命令行。用户键入的信息送入键盘缓冲区中保存。一旦用户键入回车符，表示本次命令已结束，于是系统立即把控制权交给命令解释程序。它首先
+\end{OSItems}
+\end{OSTopics}

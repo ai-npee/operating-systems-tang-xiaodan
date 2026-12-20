@@ -1,0 +1,31 @@
+\bookpaged{171}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.92cm,y=.57cm,font=\small,>=stealth]
+\draw[->] (0,0)--(7.74,0) node[below left]{n}; \draw[->] (0,0)--(0,5.90);
+\node[left] at (0,0){O};\node[above right] at (0,5.20){缺页率};
+\draw[dashed,gray] (0,2.53)--(6.51,2.53) node[right,black]{上限};
+\draw[dashed,gray] (0,1.36)--(6.51,1.36) node[right,black]{下限};
+\draw[thick] (.27,5.11)..controls (.65,2.47) and (2.97,.13)..(6.77,.12);
+\node[below] at (6.46,0){物理块数};
+\end{tikzpicture}
+\caption{缺页率与物理块数之间的关系}\label{osfigFiveTen}
+\end{sourcefigure}
+\begin{osnumbereditem}{工作集的定义}
+所谓工作集，是指在某段时间间隔$\Delta$里，进程实际所要访问页面的集合。Denning指出，虽然程序只需要少量的几页在内存便可运行，但为了较少地产生缺页，应将程序的全部工作集装入内存中。然而我们无法事先预知程序在不同时刻将访问哪些页面，故仍只有像置换算法那样，用程序的过去某段时间内的行为作为程序在将来某段时间内行为的近似。具体地说，是把某进程在时间$t$的工作集记为$w(t,\Delta)$，其中的变量$\Delta$称为工作集的“窗口尺寸”(Windows size)。\osfigref{osfigFiveEleven}示出了某进程访问页面的序列和窗口大小分别为3、4、5时的工作集。由此可将工作集定义为，进程在时间间隔$(t-\Delta,t)$中引用页面的集合。
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.90cm,y=.30cm,font=\scriptsize]
+\node at (5.80,1.65){窗口大小};
+\node at (1.10,.65){引用页序列};
+\foreach \i/\xx in {3/3.82,4/5.80,5/7.77}{\node at (\xx,.65){\i};}
+\draw (0,0) rectangle (2.2,-16) (2.82,0) rectangle (8.75,-16);
+\foreach \xx in {4.80,6.78}{\draw (\xx,0)--(\xx,-16);}
+\foreach \i in {1,...,15}{\draw (0,-\i)--(2.2,-\i) (2.82,-\i)--(8.75,-\i);}
+\foreach \a/\b/\c/\d [count=\i from 0] in {24/24/24/24,15/{15 24}/{15 24}/{15 24},18/{18 15 24}/{18 15 24}/{18 15 24},23/{23 18 15}/{23 18 15 24}/{23 18 15 24},24/{24 23 18}/—/—,17/{17 24 23}/{17 24 23 18}/{17 24 23 18 15},18/{18 17 24}/—/—,24/—/—/—,18/—/—/—,17/—/—/—,17/—/—/—,15/{15 17 18}/{15 17 18 24}/—,24/{24 15 17}/—/—,17/—/—/—,24/—/—/—,18/{18 24 17}/—/—}{
+\node at (1.10,-\i-.5){\a};\node at (3.82,-\i-.5){\b};\node at (5.80,-\i-.5){\c};\node at (7.77,-\i-.5){\d};
+}
+\end{tikzpicture}
+\caption{窗口为3、4、5时进程的工作集}\label{osfigFiveEleven}
+\end{sourcefigure}
+工作集$w(t,\Delta)$是二元函数，即在不同时间$t$的工作集大小不同，所含的页面数也不同；工作集与窗口尺寸$\Delta$有关，是窗口尺寸$\Delta$的非降函数(nondecreasing function)，从\osfigref{osfigFiveEleven}也可看出这点，即
+\[w(t,\Delta)\subseteq w(t,\Delta+1)\]
+\end{osnumbereditem}

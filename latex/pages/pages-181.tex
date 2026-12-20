@@ -1,0 +1,66 @@
+% Source physical 190; printed 181.
+\bookpaged{181}
+\begingroup\fontsize{10.35bp}{14.25bp}\selectfont
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.94cm,y=.49cm,font=\scriptsize, line width=.37pt, every node/.style={inner sep=2pt,align=center},
+ layer/.style={draw,minimum size=0pt,minimum height=.72cm,minimum width=1.72cm},
+ gap/.style={draw,minimum height=.10cm,inner sep=0pt}]
+ \node[draw,minimum width=9.81cm,minimum height=.38cm] (app) at (4.57,11.32){应\quad 用\quad 程\quad 序};
+ \node[anchor=west] at (9.92,11.32){用户层软件};
+ \node[draw,minimum width=1.4cm,minimum height=.62cm] (fs) at (.71,9.92){文件系统};
+ \node[draw,minimum width=1.4cm,minimum height=.62cm] (vm) at (2.37,9.92){虚拟内存\\管理};
+ \draw[->] (.71,10.92)--(fs.north);
+ \draw[->] (2.37,10.92)--(vm.north);
+ \draw[->] (fs.south)--(.71,8.72);
+ \draw[->] (vm.south)--(2.37,8.72);
+ \foreach \x in {3.38,5.63,8.54}{\draw[->] (\x,10.92)--(\x,8.73);}
+ \foreach \x/\w/\name/\op in {1.55/3.36/块设备接口/{打开/关闭\\读/写},5.49/3.12/流设备接口/{打开/关闭\\取/放\\io\_control},8.76/1.99/网络接口/{打开/关闭\\读/写\\发送/接收}}{
+  \node[gap,minimum width=\w cm] at (\x,8.63){};
+  \node[anchor=north west] at (\x-1.36,8.43){\name};
+  \node[anchor=north west] at (\x-.28,8.43){\op};
+ }
+ \node[anchor=west] at (9.92,8.63){I/O 系统接口};
+ \node[draw,minimum width=3.34cm,minimum height=.45cm] (m1) at (1.58,7.04){块设备管理};
+ \node[draw,minimum width=3.34cm,minimum height=.45cm] (m2) at (5.48,7.04){流设备管理};
+ \node[draw,minimum width=1.79cm,minimum height=.45cm] (m3) at (8.76,7.04){网络通信软件};
+ \foreach \x in {1.65,5.60,8.78}{\draw[->] (\x,8.56)--(\x,7.53);}
+ \node[anchor=west] at (9.89,7.37){设备独立性\\软件};
+ \node[anchor=west] at (9.89,5.86){设备驱动程序};
+ \node[anchor=west] at (9.89,4.56){中断处理程序};
+ \node[anchor=west] at (9.89,3.64){RW/HW 接口};
+ \node[anchor=west] at (9.89,2.77){设备控制器};
+ \node[gap,minimum width=9.8cm] at (4.57,3.64){};
+ \foreach \x/\dev/\hw in {.70/CD-ROM/光盘驱动器,2.47/硬盘/硬盘驱动器,4.72/键盘/键盘,6.53/打印机/打印机,8.74/网络/网络}{
+  \node[layer] (driver) at (\x,5.91){\dev\\驱动程序};
+  \node[layer] (intr) at (\x,4.54){\dev\\中断处理程序};
+  \node[layer] (ctl) at (\x,2.76){\dev\\控制器};
+  \node[draw,circle,minimum size=.76cm,text width=1em,inner sep=.15em] (physical) at (\x,1.25){};
+  \node[font=\fontsize{6.6pt}{7.5pt}\selectfont,text width=2.7em] at (\x,1.25){\hw};
+  \draw[->] (\x,6.53)--(driver.north);
+  \draw[->] (driver.south)--(intr.north);
+  \draw[->] (intr.south)--(ctl.north);
+  \draw[->] (ctl.south)--(physical.north);
+ }
+ \foreach \x in {3.48,7.57,9.76}{\foreach \y in {5.89,4.55,2.76}{\node at (\x,\y){…};}}
+\end{tikzpicture}
+\caption{I/O 系统中各种模块之间的层次视图}\label{osfigSixTwo}
+\end{sourcefigure}
+\begin{sourcelist}[\arabic*),start=2]
+\item I/O 系统的分层
+\end{sourcelist}
+\begin{bookbody}
+与前面所述的 I/O 软件组织的层次结构相对应，I/O 系统本身也可分为如下三个层次：
+\begin{sourcelist}[(\arabic*)]
+\item 中断处理程序。它处于 I/O 系统的底层，直接与硬件进行交互。当有 I/O 设备发来中断请求信号时，在中断硬件做了初步处理后，便转向中断处理程序。它首先保存被中断进程的 CPU 环境，然后转入相应设备的中断处理程序进行处理，在处理完成后，又恢复被中断进程的 CPU 环境，返回断点继续运行。
+\item 设备驱动程序。它处于 I/O 系统的次底层，是进程和设备控制器之间的通信程序，其主要功能是，将上层发来的抽象 I/O 请求转换为对 I/O 设备的具体命令和参数，并把它装入到设备控制器中的命令和参数寄存器中，或者相反。由于设备之间的差异很大，每类设备的驱动程序都不相同，故必须由设备制造厂商提供，而不是由 OS 设计者来设计。因此，每当在系统中增加一个新设备时，都需要由安装厂商提供新的驱动程序。
+\item 设备独立性软件。现代 OS 中的 I/O 系统基本上都实现了与设备无关性，也称为与设备无关的软件。其基本含义是：I/O 软件独立于具体使用的物理设备。由此带来的最大好处是，提高了 I/O 系统的可适应性和可扩展性。使它们能应用于许多类型的设备，而且在每次增加新设备或替换老设备时，都不需要对 I/O 软件进行修改，这样就方便了系统的更新和扩展。设备独立性软件的内容包括设备命名、设备分配、数据缓冲和数据高速缓冲一类软件等。
+\end{sourcelist}
+\end{bookbody}
+\booksubsection{I/O 系统接口}{ossecSixOneThree}
+\begin{bookbody}
+在 I/O 系统与高层之间的接口中，根据设备类型的不同，又进一步分为若干个接口。在\osfigref{osfigSixTwo}中示出了块设备接口、流设备接口和网络接口。
+\end{bookbody}
+\begin{ositem}{1. 块设备接口}
+块设备接口是块设备管理程序与高层之间的接口。该接口反映了大部分磁盘存储器和
+\end{ositem}
+\par\endgroup

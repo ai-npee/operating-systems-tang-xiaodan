@@ -1,0 +1,31 @@
+\begin{tikzpicture}[x=.352cm,y=.52cm,font=\scriptsize]
+\newcommand\OSStream[4]{%
+ \node[anchor=east] at (#1-.42,#2+.72){用户#3};
+ \draw (#1,#2) rectangle ++(26,1.35);
+ \foreach \x in {1,...,25}{\draw (#1+\x,#2)--++(0,1.35);}
+ \node at (#1+.5,#2+.23){0};
+ \foreach[count=\i] \str in {1800,3600,5400,7200}{
+  \pgfmathsetmacro{\xx}{#1+6*\i+.5}
+  \ifnum#4=1 \ifnum\i>2 \pgfmathsetmacro{\xx}{\xx-1} \fi\fi
+  \node[inner sep=0pt,align=center] at (\xx,#2+.675){\strut\OSStreamDigits{\str}};
+ }}
+\newcommand\OSStreamDigits[1]{\expandafter\OSStreamSplit#1.}
+\def\OSStreamSplit#1#2#3#4.{\shortstack{#1\\#2\\#3\\#4}}
+\OSStream{0}{0}{1}{0}
+\OSStream{1}{-1.51}{2}{0}
+\foreach \x/\lbl in {1/10秒钟,6/1分钟,12/2分钟,18/3分钟,24/4分钟}{
+ \node[anchor=south] at (\x,1.72){\lbl};
+ \draw[->] (\x,1.78)--(\x,1.36);
+}
+\node[anchor=east] at (2.71,-3.46){开始晚于10秒};
+\draw[->] (-.67,-3.17)--(1,-2.9);
+\node[anchor=east] at (10.17,-3.46){时间}; \draw[->] (10.31,-3.46)--(14.75,-3.46);
+\OSPanelText{a}{13}{-4.27}{两个用户观看失步10秒钟的同一部电影}
+\OSStream{0}{-7.69}{1}{0}
+\OSStream{1}{-9.20}{2}{1}
+\draw[decorate,decoration={brace,amplitude=3pt}] (0,-6.09)--(18.25,-6.09) node[midway,above=4pt]{较慢播放};
+\draw[decorate,decoration={brace,amplitude=3pt}] (18.25,-6.09)--(26,-6.09) node[midway,above=4pt]{正常速度};
+\draw[decorate,decoration={brace,mirror,amplitude=3pt}] (1,-9.40)--(18.25,-9.40) node[midway,below=4pt]{较快播放};
+\draw[decorate,decoration={brace,mirror,amplitude=3pt}] (18.25,-9.40)--(27,-9.40) node[midway,below=4pt]{正常速度};
+\OSPanelText{b}{13}{-10.91}{将两个视频流合并为一个}
+\end{tikzpicture}

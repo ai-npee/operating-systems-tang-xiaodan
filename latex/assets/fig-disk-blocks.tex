@@ -1,0 +1,21 @@
+\draw (0,.68) .. controls (1.62,-.12) and (3.78,-.12) .. (5.43,.68)
+ -- (5.43,-4.58) .. controls (3.75,-5.39) and (1.66,-5.39) .. (0,-4.58) -- cycle;
+\foreach \row in {0,...,7}{
+ \foreach \col in {0,...,3}{
+  \pgfmathtruncatemacro\idx{4*\row+\col}
+  \pgfmathsetmacro\xx{.53+1.21*\col}
+  \pgfmathsetmacro\yy{-.01-.59*\row-.16*(\col==1||\col==2)}
+  \pgfmathsetmacro\tilt{(\col-1.5)*.045}
+  \draw (\xx,\yy)--({\xx+.65},{\yy+\tilt})--({\xx+.65},{\yy-.24+\tilt})--(\xx,{\yy-.24})--cycle;
+  \node[left,inner sep=1.5pt] at (\xx,\yy-.109){\idx};
+  \coordinate (sector\idx) at (\xx+.325,\yy-.12);
+ }
+}
+\ifdefined\OSDiskSkipNames\else
+\node[above] at (sector0) {count};
+\node[above left,inner sep=1pt] at (sector6) {f};
+\node[above left,inner sep=1pt] at (sector14) {tr};
+\node[above,inner sep=2pt] at (sector19) {mail};
+\node[above,inner sep=2pt] at (sector28) {list};
+
+\fi

@@ -1,0 +1,32 @@
+\begin{tikzpicture}[x=.91cm,y=.71cm,font=\scriptsize]
+\def\DagDir#1#2#3#4{
+ \node[left] at (#2,{#3-.22}){D#1};
+ \foreach[count=\slot from 1] \name in {#4}{
+  \pgfmathsetmacro\xx{#2+.57*(\slot-1)}
+  \draw (\xx,#3) rectangle ++(.57,-.44);
+  \node at (\xx+.285,{#3-.22}){\name};
+  \coordinate(d#1-\slot) at (\xx+.285,{#3-.44});
+ }
+}
+\DagDir{1}{5.14}{0}{a,z,b}
+\node[above] at (6.00,.01){根};
+\DagDir{2}{2.78}{-1.17}{l,r,t}
+\DagDir{3}{8.15}{-1.17}{c,n,a,p}
+\DagDir{4}{.39}{-2.39}{n,m,k}
+\DagDir{5}{2.92}{-2.39}{h,k,p}
+\DagDir{6}{5.15}{-2.39}{e,f}
+\DagDir{7}{.76}{-3.70}{b,c}
+\foreach \n/\x/\y in {1/8.44/-3.32,2/9.01/-3.32,3/9.58/-3.32,4/-.17/-3.62,5/2.41/-3.64,6/3.20/-3.76,7/3.78/-3.76,8/5.43/-3.76,9/6.00/-3.50,10/.94/-4.72,11/1.55/-4.72}{
+ \node[draw,circle,minimum size=2mm,inner sep=0pt] (f\n) at (\x,\y){};
+ \node[below,inner sep=1pt] at (f\n.south){F\n};
+}
+\foreach \a/\b in {1-1/2-2,1-3/3-2,2-1/4-2,2-3/6-1,4-2/7-1}{
+ \draw[->] (d\a)--([yshift=8.9pt]d\b);
+}
+\foreach \a/\f in {3-1/1,3-2/2,3-3/3,4-1/4,4-3/5,5-1/6,5-2/7,6-1/8,6-2/9,7-1/10,7-2/11}{
+ \draw[->] (d\a)--(f\f);
+}
+\foreach \a/\b in {1-2/6-2,2-2/5-2}{\draw[->,\OSDagOptional] (d\a)--([yshift=8.9pt]d\b);}
+\draw[->,\OSDagOptional] (d5-3)--(f8);
+\draw[->,\OSDagOptional] (d3-4) .. controls (10.2,-4.55) and (7.90,-4.68) .. (f8);
+\end{tikzpicture}

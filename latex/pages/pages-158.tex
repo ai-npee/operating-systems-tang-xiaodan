@@ -1,0 +1,89 @@
+% Source physical 167; printed 158.
+\bookpaged{158}
+\begingroup\fontsize{10.35bp}{14.4bp}\selectfont
+\begin{bookcontinuation}
+将所缺之页调入内存。缺页中断作为中断，它们同样需要经历诸如保护CPU环境、分析中断原因、转入缺页中断处理程序进行处理，以及在中断处理完成后再恢复CPU环境等几个步骤。但缺页中断又是一种特殊的中断，它与一般的中断相比有着明显的区别，主要表现在下面两个方面：
+\end{bookcontinuation}
+\noindent\begin{minipage}[t]{.63\linewidth}\vspace{0pt}
+\begin{sourcelist}[(\arabic*)]
+\item 在指令执行期间产生和处理中断信号。通常，CPU都是在一条指令执行完后，才检查是否有中断请求到达。若有，便去响应，否则，继续执行下一条指令。然而，缺页中断是在指令执行期间，若发现所要访问的指令或数据不在内存时，便立即产生和处理缺页中断信号，以便能及时将所缺之页面调入内存。
+\item 一条指令在执行期间可能产生多次缺页中断。在\osfigref{osfigFiveOne}中示出了一个例子。如在执行一条指令copy A to B时，可能要产生6次缺页中断，其中指令本身跨了两个页面，A和B又分别各是一个数据块，也都跨了两个页面。基于这些特征，系统中的硬件机构应能保存多次中断时的状态，并保证最后能返回到中断前产生缺页中断的指令处继续执行。
+\end{sourcelist}
+\end{minipage}\hfill
+\begin{minipage}[t]{.365\linewidth}\vspace{0pt}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.83cm,y=.68cm,font=\small]
+\draw (0,0) rectangle (3.71,4.48);
+\node[above] at (.0,4.54){页面};
+\foreach \n in {1,...,6}{
+ \draw (0,{.746*(\n-1)})--(3.71,{.746*(\n-1)});
+ \node[left] at (-.13,{.746*(\n-.50)}){\n};
+}
+\draw (.84,3.36) rectangle (2.85,4.10);
+\node[anchor=west] at (.10,4.27){B:};
+\draw (.84,1.87) rectangle (2.85,2.61);
+\node[anchor=west] at (.10,2.78){A:};
+\draw (.84,.37) rectangle (2.85,1.12);
+\node at (1.86,1.28){指令};
+\node at (1.85,.92){copy A};
+\node at (1.85,.54){to B};
+\end{tikzpicture}
+\caption{涉及6次缺页中断的指令}\label{osfigFiveOne}
+\end{sourcefigure}
+\end{minipage}\par
+\begin{osnumbereditem}{地址变换机构}
+请求分页系统中的地址变换机构是在分页系统地址变换机构的基础上，为实现虚拟存储器，再增加了某些功能所形成的，如产生和处理缺页中断，以及从内存中换出一页的功能等等。\osfigref{osfigFiveTwo}示出了请求分页系统中的地址变换过程。
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.79cm,y=.54cm,font=\footnotesize,>=latex,
+ blk/.style={draw,minimum width=3.32cm,minimum height=.35cm,inner sep=1.2pt},
+ term/.style={draw,rounded corners=4pt,inner xsep=4pt,inner ysep=2.5pt}]
+\node[term] (start) at (1.62,10.55){开始};
+\draw[->] (.59,10.55)--(start) node[pos=0,left]{程序请求访问一页};
+\node[term] (err) at (7.55,9.45){越界中断};
+\node[blk] (tlb) at (3.0,8.35){CPU检索快表};
+\node[blk] (page) at (3.0,6.19){访问页表};
+\node[blk] (edit) at (3.0,4.10){修改快表};
+\node[blk] (bits) at (3.0,2.81){修改访问位和修改位};
+\node[blk] (phys) at (3.0,1.90){形成物理地址};
+\node[term] (end) at (3.0,.91){地址变换结束};
+\foreach \y/\tx in {9.45/{页号>页表长度?},7.22/页表项在快表中?,5.17/页在内存?}{
+ \draw (.6,\y)--(3.0,\y+.42)--(5.4,\y)--(3.0,\y-.42)--cycle;
+ \node at (3.0,\y){\tx};
+}
+\node[blk] (cpu) at (-4.57,9.53){保留CPU现场};
+\node[blk] (find) at (-4.57,8.63){从外存中找到缺页};
+\node[blk] (sel) at (-4.57,6.69){选择一页换出};
+\node[blk] (write) at (-4.57,4.54){将该页写回外存};
+\node[blk] (read) at (-4.57,3.39){OS命令CPU从外存读缺页};
+\node[blk] (io) at (-4.57,2.52){启动I/O硬件};
+\node[blk] (enter) at (-4.57,1.65){将一页从外存换入内存};
+\node[blk] (mod) at (-4.57,.76){修改页表};
+\foreach \y/\tx in {7.68/内存满否?,5.66/该页被修改否?}{
+ \draw (-6.59,\y)--(-4.57,\y+.40)--(-2.55,\y)--(-4.57,\y-.40)--cycle;
+ \node at (-4.57,\y){\tx};
+}
+\draw[->] (start.east)--(3,10.55)--(3,9.87);
+\draw[->] (5.4,9.45)--(err) node[midway,above]{是};
+\draw[->] (3,9.03)--(tlb) node[midway,left]{否};
+\draw[->] (tlb)--(3,7.64);
+\draw[->] (3,6.8)--(page) node[midway,left]{否};
+\draw[->] (page)--(3,5.59);
+\draw[->] (3,4.75)--(edit) node[midway,left]{是};
+\draw[->] (edit)--(bits);
+\draw[->] (5.4,7.22)--(5.89,7.22) node[above]{是}--(5.89,3.37)--(3,3.37);
+\draw[->] (bits)--(phys) (phys)--(end);
+\draw[->] (.6,5.17)--(-1.58,5.17) node[midway,above]{否}--(-1.58,10.05)--(-4.57,10.05)--(cpu);
+\draw[->] (cpu)--(find) (find)--(-4.57,8.08);
+\draw[->] (-4.57,7.28)--(sel) node[midway,left]{是};
+\draw[->] (sel)--(-4.57,6.06);
+\draw[->] (-4.57,5.26)--(write) node[midway,right]{是};
+\draw[->] (write)--(read);
+\draw[->] (-2.55,7.68)--(-2.06,7.68) node[midway,above]{否}--(-2.06,3.98)--(-4.57,3.98);
+\draw[->] (-6.59,5.66)--(-7.12,5.66) node[midway,above]{否}--(-7.12,3.98)--(-4.57,3.98);
+\draw[->] (read)--(io) (io)--(enter) (enter)--(mod);
+\draw[->] (mod.south)--(-4.57,.25)--(6.66,.25)--(6.66,4.68)--(3.08,4.68);
+\end{tikzpicture}
+\caption{请求分页中的地址变换过程}\label{osfigFiveTwo}
+\end{sourcefigure}
+\end{osnumbereditem}
+\endgroup

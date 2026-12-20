@@ -1,0 +1,43 @@
+\OSLeaf{335}
+\begin{OSSubtopics}[2]
+\OSSubtopic{用户数据报协议 UDP}
+如果所传输的数据并不那么重要，可考虑利用 UDP 协议来传输数据。该协议是一种无连接的、不可靠的协议。它无需在数据传送之前先建立端—端之间的连接，也就不要拆除连接。在数据传送过程中，无需对传送的数据进行差错检测。换而言之，它是以一种比较简单的方式来传送数据，因而有效地提高了传输速率。
+\end{OSSubtopics}
+
+\begin{OSTopics}[5]
+\OSTopic{网络体系结构}
+为了简化对复杂的计算机网络的研究、设计和分析工作，一般把计算机网络的功能分成若干层。层次结构就是指把一个复杂的系统设计问题分解成多个层次分明的局部问题，并规定每一层次所必须完成功能。
+
+计算机网络的体系结构就是这个计算机网络及其部件所应完成功能的精确定义，是针对计算机网络所执行的各种功能而设计的一种层次结构模型。同时也为不同的计算机系统之间的互连、互通和互操作提供相应的规范和标准(即协议)。网络体系结构是抽象的，而实现网络协议的技术是具体的。
+
+在开放系统互连参考模型 OSI/RM(Open System Interconnection/Reference Model)的网络体系结构中，从最低物理层，到最高应用层共分为七层，如 \OSFigRef{os_osi_seven_layers} 所示，各层的功能如下：
+\begin{OSItems}
+\item 物理层(Physical Layer)：是 OSI 的最低层，建立在通信介质的基础上，实现系统和通信介质的接口功能，为数据链路实体之间透明地传输比特流提供服务。
+\item 数据链路层(Data Link Layer)：是在相邻两系统的网络实体之间，建立、维持和释放数据链路连接，在两个相邻系统的网络实体之间实现透明的、可靠的信息传输服务。数据传输的基本单位是帧。
+\item 网络层(Network Layer)：网络层主要涉及通信子网及与主机的接口，提供建立、维持和释放网络连接的手段，以实现两个端系统中传输实体间的通信。传输的基本单位是分组(packet)。
+\item 传输层(Transport Layer)：为不同系统内的会话实体间建立端—端(end-to-end)的透明、可靠的数据传输，执行端—端差错控制及顺序和流量控制，管理多路复用等。数据传输的基本单位是报文(message)。
+\end{OSItems}
+
+\begin{OSDiagram}{os_osi_seven_layers}{OSI 七层模型}
+\begin{tikzpicture}[x=1.30cm,y=.58cm,font=\small]
+ \foreach \x/\z in {0/7,2.29/3,4.58/3,6.87/7}{
+  \draw (\x,0) rectangle ++(1.53,\z);
+  \pgfmathtruncatemacro{\yy}{\z-1}
+  \foreach \y in {1,...,\yy}{\draw (\x,\y)--++(1.53,0);}
+ }
+ \foreach \y/\L in {.5/物理层,1.5/数据链路层,2.5/网络层,3.5/传输层,4.5/会话层,5.5/表示层,6.5/应用层}{
+  \node at (.765,\y){\L};
+  \ifdim\y pt<3pt
+   \node at (3.055,\y){\L};
+   \draw[dashed] (1.53,\y)--(2.29,\y) (3.82,\y)--(4.58,\y) (6.11,\y)--(6.87,\y);
+  \else
+   \draw[dashed] (1.53,\y)--(6.87,\y);
+  \fi
+ }
+ \foreach \y/\L in {3.5/传输层协议,4.5/会话层协议,5.5/表示层协议,6.5/应用层协议}{\node[above,inner sep=1pt] at (4.15,\y){\L};}
+ \node at (.765,7.46){主机系统};\node at (7.635,7.46){主机系统};
+ \draw (-.54,0) rectangle (8.92,-1);
+ \node at (4.19,-.50){物理介质};
+\end{tikzpicture}
+\end{OSDiagram}
+\end{OSTopics}

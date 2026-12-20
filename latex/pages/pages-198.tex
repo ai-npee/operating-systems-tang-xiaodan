@@ -1,0 +1,40 @@
+% Source physical 207; printed 198.
+\bookpaged{198}
+\begingroup\fontsize{10.35bp}{14.45bp}\selectfont
+\begin{bookcontinuation}
+域，或者相反时，则须由 CPU 分别发出多条 I/O 指令及进行多次中断处理才能完成。
+\end{bookcontinuation}
+\begin{bookbody}
+I/O 通道方式是 DMA 方式的发展，它可进一步减少 CPU 的干预，即把对一个数据块的读(或写)为单位的干预，减少为对一组数据块的读(或写)及有关的控制和管理为单位的干预。同时，又可实现 CPU、通道和 I/O 设备三者的并行操作，从而更有效地提高整个系统的资源利用率。例如，当 CPU 要完成一组相关的读(或写)操作及有关控制时，只需向 I/O 通道发送一条 I/O 指令，以给出其所要执行的通道程序的首址和要访问的 I/O 设备，通道接到该指令后，通过执行通道程序便可完成 CPU 指定的 I/O 任务。
+\end{bookbody}
+\begin{sourcelist}[\arabic*),start=2]
+\item 通道程序
+
+通道是通过执行通道程序并与设备控制器共同实现对 I/O 设备的控制的。通道程序是由一系列通道指令(或称为通道命令)所构成的。通道指令与一般的机器指令不同，在它的每条指令中都包含下列诸信息：
+\begin{sourcelist}[(\arabic*)]
+\item 操作码，它规定了指令所执行的操作，如读、写、控制等操作。
+\item 内存地址，标明字符送入内存(读操作)和从内存取出(写操作)时的内存首址。
+\item 计数，表示本条指令所要读(或写)数据的字节数。
+\item 通道程序结束位 P，用于表示通道程序是否结束。P=1 表示本条指令是通道程序的最后一条指令。
+\item 记录结束标志 R，R=0 表示本通道指令与下一条指令所处理的数据是同属于一个记录；R=1 表示这是处理某记录的最后一条指令。
+\end{sourcelist}
+下面示出了一个由六条通道指令所构成的简单的通道程序。该程序的功能是将内存中不同地址的数据写成多个记录。其中，前三条指令是分别将 \(813\sim892\) 单元中的 80 个字符和 \(1034\sim1173\) 单元中的 140 个字符及 \(5830\sim5889\) 单元中的 60 个字符写成一个记录；第 4 条指令是单独写一个具有 300 个字符的记录；第 5、6 条指令共写含 300 个字符的记录。
+\end{sourcelist}
+\begin{center}
+\setlength\tabcolsep{10pt}
+\renewcommand\arraystretch{1.17}
+\begin{tabular}{|c|c|c|c|c|}\hline
+操作 & P & R & 计数 & 内存地址\\\hline
+WRITE & 0 & 0 & 80 & 813\\\hline
+WRITE & 0 & 0 & 140 & 1034\\\hline
+WRITE & 0 & 1 & 60 & 5830\\\hline
+WRITE & 0 & 1 & 300 & 2000\\\hline
+WRITE & 0 & 0 & 50 & 1650\\\hline
+WRITE & 1 & 1 & 250 & 2720\\\hline
+\end{tabular}
+\end{center}
+\booksection{与设备无关的 I/O 软件}{ossecSixFive}
+\begin{bookbody}
+为了方便用户和提高 OS 的可适应性与可扩展性，在现代 OS 的 I/O 系统中，都无一例外地增加了与设备无关的 I/O 软件，以实现设备独立性，也称为设备无关性。其基本含义是：应用程序中所用的设备，不局限于使用某个具体的物理设备。为每个设备所配置的设备驱动程序是与硬件紧密相关的软件。为了实现设备独立性，必须再在设备驱动程序之上
+\end{bookbody}
+\par\endgroup

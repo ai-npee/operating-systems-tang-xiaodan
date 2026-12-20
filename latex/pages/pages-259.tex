@@ -1,0 +1,42 @@
+\OSLeaf{259}
+\noindent 文件不大于 40 KB 时，便可直接从索引结点中读出该文件的全部盘块号。
+\begin{OSItems}[2]
+\item 一次间接地址。对于大、中型文件，只采用直接地址是不现实的。为此，可再利用索引结点中的地址项 i.addr(10)来提供一次间接地址(single indirect)。这种方式的实质就是一级索引分配方式。图中的一次间址块也就是索引块，系统将分配给文件的多个盘块号记入其中。在一次间址块中可存放 1 K 个盘块号，因而允许文件长达 4 MB。
+\item 多次间接地址。当文件长度大于 4 MB + 40 KB 时，使用一次间址与 10 个直接地址项时地址空间仍不足，系统还需采用二次间址分配方式。这时，用地址项 i.addr(11)提供二次间接地址(double indirect)。该方式的实质是两级索引分配方式。系统此时是在二次间址块中记入所有一次间址块的盘号。在采用二次间址方式时，文件最大长度可达 4 GB。同理，地址项 i.addr(12)作为三次间接地址(triple indirect)，其所允许的文件最大长度可达 4 TB。
+\end{OSItems}
+
+\begin{OSDiagram}{os_disk_mixed}{混合索引方式}
+\begin{tikzpicture}[x=.87cm,y=.70cm,font=\scriptsize]
+\draw (0,0) rectangle (2.58,-6.10);
+\foreach \y in {-.51,-1.02,-1.53,-2.04,-2.55,-4.50,-5.02,-5.54}{\draw (0,\y)--(2.58,\y);}
+\foreach \y/\t in {-.255/mode,-.765/owners (2),-1.275/time stamps (3),-1.785/size,-2.295/block count,-2.81/i.addr (0),-3.20/i.addr (1),-3.59/direct blocks,-3.98/\(\vdots\),-4.76/single indirect,-5.28/double indirect,-5.80/triple indirect}{\node at (1.29,\y){\t};}
+\foreach \x/\y/\lab in {5.12/-1.45/A,5.12/-2.07/B,5.12/-2.69/C,5.12/-3.73/D,5.12/-4.36/E,5.12/-4.98/F,9.55/-4.36/G,9.55/-4.90/H,9.55/-5.63/I,9.55/-6.17/J}{
+ \node[anchor=west,draw,minimum width=1.27cm,inner sep=2pt] (data\lab) at (\x,\y){data};
+}
+\draw[->] (2.28,-2.81)--(3.41,-2.81)--(3.41,-1.45)--(dataA.west);
+\draw[->] (2.28,-3.20)--(3.62,-3.20)--(3.62,-2.07)--(dataB.west);
+\draw[->] (2.28,-3.61)--(4.00,-3.61)--(4.00,-2.69)--(dataC.west);
+\draw[->] (2.28,-4.29)--(3.42,-4.29)--(3.42,-3.73)--(dataD.west);
+\foreach \x/\y/\lab in {4.04/-4.72/A,7.47/-5.28/B,8.58/-4.66/C,8.58/-5.90/D}{
+ \node[draw,minimum width=.40cm,minimum height=.90cm,inner sep=1pt] (idx\lab) at (\x,\y){\(\vdots\)};
+}
+\draw[->] (2.28,-4.76)--(idxA.west);\draw[->] (2.28,-5.28)--(idxB.west);
+\draw[->] (idxA.east |- dataE)--(dataE.west);\draw[->] (idxA.east |- dataF)--(dataF.west);
+\draw[->] (7.70,-4.97)--(8.35,-4.97);
+\draw[->] (7.70,-5.59)--(8.35,-5.59);
+\draw[->] (idxC.east |- dataG)--(dataG.west);\draw[->] (idxC.east |- dataH)--(dataH.west);
+\draw[->] (idxD.east |- dataI)--(dataI.west);\draw[->] (idxD.east |- dataJ)--(dataJ.west);
+\end{tikzpicture}
+\end{OSDiagram}
+
+\section{文件存储空间的管理}\label{ossecEightTwo}
+为了实现前面任何一种文件组织方式，都需要为文件分配盘块，因此必须知道磁盘上哪些盘块是可用于分配的。故在为文件分配磁盘时，除了需要文件分配表外，系统还应为可分配存储空间设置相应的数据结构，即设置一个磁盘分配表(Disk Allocation Table)，用于记住可供分配的存储空间情况。此外，还应提供对盘块进行分配和回收的手段。不论哪种分配和回收方式，存储空间的基本分配单位都是磁盘块而非字节。下面介绍几种常用的文件存储空间的管理方法。
+
+\subsection{空闲表法和空闲链表法}\label{os_free_list}
+\begin{OSTopics}
+\OSTopic{空闲表法}
+\begin{OSSubtopics}
+\OSSubtopic{空闲表}
+空闲表法属于连续分配方式，它与内存的动态分配方式雷同，它为每个文件分配一块
+\end{OSSubtopics}
+\end{OSTopics}

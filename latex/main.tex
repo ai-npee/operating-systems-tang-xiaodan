@@ -1,0 +1,56 @@
+\documentclass{osfour}
+\usepackage{osback}
+\newcommand{\OSCheckStageEntry}{%
+  \ifnum\value{chapter}=5\else\errmessage{OS4 handoff at 175: expected chapter 5}\fi
+  \ifnum\value{section}=5\else\errmessage{OS4 handoff at 175: expected section 5.5}\fi
+  \ifnum\value{subsection}=1\else\errmessage{OS4 handoff at 175: expected subsection 5.5.1}\fi
+  \ifnum\value{figure}=13\else\errmessage{OS4 handoff at 175: expected last figure 5-13}\fi}
+\newcommand{\OSCheckStageMid}{%
+  \ifnum\value{chapter}=6\else\errmessage{OS4 handoff at 189: expected chapter 6}\fi
+  \ifnum\value{section}=2\else\errmessage{OS4 handoff at 189: expected section 6.2}\fi
+  \ifnum\value{subsection}=4\else\errmessage{OS4 handoff at 189: expected subsection 6.2.4}\fi
+  \ifnum\value{figure}=8\else\errmessage{OS4 handoff at 189: expected last figure 6-8}\fi}
+\newcommand{\OSCheckBackEntry}{%
+  \ifnum\value{chapter}=6\else\errmessage{OS4 handoff at 200: expected chapter 6}\fi
+  \ifnum\value{section}=5\else\errmessage{OS4 handoff at 200: expected section 6.5}\fi
+  \ifnum\value{subsection}=2\else\errmessage{OS4 handoff at 200: expected subsection 6.5.2}\fi
+  \ifnum\value{figure}=15\else\errmessage{OS4 handoff at 200: expected last figure 6-15}\fi}
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{front/cover}
+\input{front/backcover}
+\input{front/title}
+\input{front/introduction}
+\input{front/preface}
+\input{front/toc}
+\clearpage
+\pagenumbering{arabic}
+\hypersetup{pageanchor=true}
+\ifdefined\OSFrontSmoke
+  % Incomplete smoke only; final build never resets the physical/counter seams.
+  \ifdefined\OSBridgeSmoke\bookinput{1}{152}\else\bookinput{1}{131}\fi
+  \clearpage
+  \ifdefined\OSBridgeSmoke
+    \setcounter{page}{175}
+    \setcounter{chapter}{5}
+    \setcounter{section}{5}
+    \setcounter{subsection}{1}
+    \setcounter{figure}{13}
+    \markboth{第五章\quad 虚拟存储器}{}
+    \bookinput{175}{188}\OSCheckStageMid
+    \bookinput{189}{199}\OSCheckBackEntry
+  \else
+    \setcounter{page}{200}
+    \setcounter{chapter}{6}
+    \setcounter{section}{5}
+    \setcounter{subsection}{2}
+    \setcounter{figure}{15}
+    \markboth{第六章\quad 输入输出系统}{}
+  \fi
+\else
+  \bookinput{1}{174}\OSCheckStageEntry
+  \bookinput{175}{188}\OSCheckStageMid
+  \bookinput{189}{199}\OSCheckBackEntry
+\fi
+\bookinput{200}{407}
+\end{document}

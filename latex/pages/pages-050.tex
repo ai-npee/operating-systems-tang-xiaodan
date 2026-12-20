@@ -1,0 +1,32 @@
+% Source page: pages-050
+\bookpaged{50}
+虽然上面的生产者程序和消费者程序在分别看时都是正确的，而且两者在顺序执行时其结果也会是正确的，但若并发执行时就会出现差错，问题就在于这两个进程共享变量counter。生产者对它做加1操作，消费者对它做减1操作，这两个操作在用机器语言实现时，常可用下面的形式描述：
+\begin{bookcode}
+register1=counter;           register2=counter;
+register1=register1+1;       register2=register2-1;
+counter=register1;           counter=register2;
+\end{bookcode}
+假设：counter的当前值是5。如果生产者进程先执行左列的三条机器语言语句，然后消费者进程再执行右列的三条语句，则最后共享变量counter的值仍为5；反之，如果让消费者进程先执行右列的三条语句，然后再让生产者进程执行左列的三条语句，counter值也还是5，但是，如果按下述顺序执行：
+\begin{bookcode}
+register1=counter;           (register1=5)
+register1=register1+1;       (register1=6)
+register2=counter;           (register2=5,
+register2=register2-1;       (register2=4)
+counter=register1;           (counter=6)
+counter=register2;           (counter=4)
+\end{bookcode}
+\noindent 正确的counter值应当是5，但现在是4。读者可以自己试试，倘若再将两段程序中各语句交叉执行的顺序改变，将可看到又可能得到counter=6的答案，这表明程序的执行已经失去了再现性。为了预防产生这种错误，解决此问题的关键是应把变量counter作为临界资源处理，亦即，令生产者进程和消费者进程互斥地访问变量counter。
+\end{osnumbereditem}
+\endgroup
+\begin{osnumbereditem}{临界区(critical section)}
+由前所述可知，不论是硬件临界资源还是软件临界资源，多个进程必须互斥地对它进行访问。人们把在每个进程中访问临界资源的那段代码称为临界区(critical section)。显然，若能保证诸进程互斥地进入自己的临界区，便可实现诸进程对临界资源的互斥访问。为此，每个进程在进入临界区之前，应先对欲访问的临界资源进行检查，看它是否正被访问。如果此刻临界资源未被访问，进程便可进入临界区对该资源进行访问，并设置它正被访问的标志；如果此刻该临界资源正被某进程访问，则本进程不能进入临界区。因此，必须在临界区前面增加一段用于进行上述检查的代码，把这段代码称为进入区(entry section)。相应地，在临界区后面也要加上一段称为退出区(exit section)的代码，用于将临界区正被访问的标志恢复为未被访问的标志。进程中除上述进入区、临界区及退出区之外的其它部分的代码在这里都称为剩余区。这样，可把一个访问临界资源的循环进程描述如下：
+\begin{bookcode}
+while(TURE)
+{
+    进入区
+    临界区
+    退出区
+    剩余区
+}
+\end{bookcode}
+\end{osnumbereditem}

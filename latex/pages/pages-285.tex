@@ -1,0 +1,43 @@
+\OSLeaf{285}
+\begingroup\fontsize{10.2bp}{14.30bp}\selectfont
+\begin{OSItems}[5]
+\item 确定文件类型的命令 file。该命令带有一个参数表，用于给出想了解其(文件)类型的文件名清单。命令执行的结果，将在屏幕上显示出各个文件的类型。
+\end{OSItems}
+
+\begin{OSTopics}[3]
+\OSTopic{目录操作命令}
+\begin{OSItems}
+\item 建立目录的命令 mkdir(简称 md)。用户可以自己的注册名作为根结点，建立一棵子目录树。可用 md 命令来构建一个目录，参数是新创建目录的名字。但该命令的使用必须在其父目录中有写许可。
+\item 撤消目录的命令 rmdir(简称 rd)。用于删除一个或多个指定的下级空目录。若目录下仍有文件，该命令将被认为是错误操作，这样可以防止因不慎而消除了一个想保留的文件。命令的参数表给出了要撤消的目录文件清单。
+\item 改变工作目录的命令 cd。不带参数的 cd 命令将使用户从任何其它目录回到自己的注册目录上；若用全路径名作参数，cd 命令将使用户来到由该路径名确定的结点上；若用当前目录的子目录名作参数，将把用户移到当前目录指定的下一级目录上。
+\end{OSItems}
+
+\OSTopic{系统询问命令}
+\begin{OSItems}
+\item 访问当前日期和时间命令 date。例如，使用命令
+\begin{OSCode}
+\OSCodeLine{0}{\$ date}
+\end{OSCode}
+\noindent 屏幕上将给出当前的日期和时间，如为：
+\begin{OSCode}
+\OSCodeLine{0}{Wed Ang 14 09:27:20 PDT 2006}
+\end{OSCode}
+\noindent 表示当前日期是 2006 年 9 月 14 日、星期三，还有时间信息。若在命令名后给出参数，则 date 程序把参数作为重置系统时钟的时间。
+\item 询问系统当前用户的命令 who。who 命令可列出当前每一个处在系统中的用户的注册名、终端名和注册进入时间，并按终端标志的字母顺序排序。例如，报告有下列三用户：
+\begin{OSCode}
+\OSCodeLine{0}{Veronica bxo66 Aug \quad27\quad13:28}
+\OSCodeLine{0}{Rathomas dz24 Aug \quad28\quad07:42}
+\OSCodeLine{0}{Jlyates tty5 Aug \quad28\quad07:39}
+\end{OSCode}
+用户可用 who 命令了解系统的当前负荷情况。例如，用户可用“who\textbar we-L”命令使系统打印出当前的用户数目而不显示系统用户名等的完整清单，以得知当前用户数目。
+\item 显示当前目录路径名的命令 pwd。当前目录的路径名是从根结点开始。用户的当前目录可能经常在树上移动。如果用户忘记了自己在哪里，便可用 pwd 确定自己的位置。
+\end{OSItems}
+除了上述的命令外，还有许多较常用的命令。输入输出重定向命令、管道连接、通信命令和后台命令等，分别在下面三小节中介绍。
+\end{OSTopics}
+
+\subsection{重定向与管道命令}\label{os_redirect_pipe}
+\begin{OSTopics}
+\OSTopic{重定向命令}
+在 Linux 系统中，由系统定义了三个文件。其中，有两个分别称为标准输入和标准输出的文件，各对应于终端键盘输入和终端屏幕输出。它们是在用户注册时，由 Login 程序打开的。这样，在用户程序执行时，隐含的标准输入是键盘输入，标准输出即屏幕(输出)显示。但用户程序中可能不要求从键盘输入，而是从某个指定文件上读取信息供程序使用；同样，用户可能希望把程序执行时所产生的结果数据写到某个指定文件中而非屏幕上。为此，
+\end{OSTopics}
+\par\endgroup

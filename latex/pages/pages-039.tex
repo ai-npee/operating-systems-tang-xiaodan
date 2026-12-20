@@ -1,0 +1,49 @@
+% Source page: pages-039
+\bookpaged{39}
+\noindent 需资源，主要是主存，相应的系统将进程状态转为静止就绪状态，被安置在外存，不参与调度，此时进程创建工作尚未完成。
+\item 执行$\to$终止：当一个进程已完成任务时，或是出现了无法克服的错误，或是被OS或是被其他进程所终结，此时将进程的状态转换为终止状态。
+\end{sourcelist}
+\end{osnumbereditem}
+\input{figures/suspended.tikz}
+\par\noindent
+\begin{minipage}[b]{.45\linewidth}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.56cm,y=.78cm,>=latex,thin,font=\scriptsize]\ossuspended{0}\end{tikzpicture}
+\caption{具有挂起状态的进程状态图}\label{osfigTwoSeven}
+\end{sourcefigure}
+\end{minipage}\hfill
+\begin{minipage}[b]{.53\linewidth}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.70cm,y=.78cm,>=latex,thin,font=\scriptsize]\ossuspended{1}\end{tikzpicture}
+\caption{具有创建、终止和挂起状态的进程状态图}\label{osfigTwoEight}
+\end{sourcefigure}
+\end{minipage}\par
+\booksubsection{进程管理中的数据结构}{ossecTwoTwoFour}
+\begin{bookbody}
+如\hyperref[ossecOneOne]{第一章1.1节}所述，一方面，为了便于对计算机中的各类资源(包括硬件和信息)的使用和管理，OS将它们抽象为相应的各种数据结构，以及提供一组对资源进行操作的命令，用户可利用这些数据结构及操作命令来执行相关的操作，而无需关心其实现的具体细节。另一方面，操作系统作为计算机资源的管理者，尤其是为了协调诸多用户对系统中共享资源的使用，它还必须记录和查询各种资源的使用及各类进程运行情况的信息。OS对于这些信息的组织和维护也是通过建立和维护各种数据结构的方式来实现的。
+\end{bookbody}
+\osresetitems
+\begin{osnumbereditem}{操作系统中用于管理控制的数据结构}
+在计算机系统中，对于每个资源和每个进程都设置了一个数据结构，用于表征其实体，我们称之为资源信息表或进程信息表，其中包含了资源或进程的标识、描述、状态等信息以及一批指针。通过这些指针，可以将同类资源或进程的信息表，或者同一进程所占用的资源信息表分类链接成不同的队列，便于操作系统进行查找。如\osfigref{osfigTwoNine}所示，OS管理的这些数据结构一般分为以下四类：内存表、设备表、文件表和用于进程管理的进程表，通常
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.75cm,y=.59cm,>=latex,font=\scriptsize,thin]
+\draw(0,2.32)rectangle(1.7,4.44);
+\foreach \y/\s in {4.17/内存,3.64/设备,3.11/文件,2.58/进程}{\node at(.85,\y){\s};}
+\foreach \y in {3.91,3.38,2.85}{\draw(0,\y)--(1.7,\y);}
+\foreach \y/\s in {4.74/内存表,3.64/设备表,2.53/文件表,.99/进程1,.46/进程2,-.07/进程3,-1.43/进程n}
+\node[draw,minimum height=.31cm,minimum width=1.31cm,inner sep=0pt] at(4.63,\y){\s};
+\node at(4.63,-.77){$\vdots$};
+\draw[->](1.70,4.17)--(2.62,4.17)--(2.62,4.74)--(3.75,4.74);
+\draw[->](1.70,3.64)--(3.75,3.64);
+\draw[->](1.70,3.11)--(2.62,3.11)--(2.62,2.53)--(3.75,2.53);
+\draw[->](1.70,2.58)--(2.14,2.58)--(2.14,.99)--(3.75,.99);
+\node[draw,minimum width=1.31cm,minimum height=.54cm] at(8.6,2.55){进程1};
+\node[draw,minimum width=1.31cm,minimum height=.54cm] at(8.6,.05){进程n};
+\node at(8.6,1.47){$\vdots$};
+\node[anchor=west] at(7.70,3.34){进程实体及所用资源列表};
+\node[anchor=west] at(7.70,.84){进程实体及所用资源列表};
+\draw[->](5.51,.99)--(6.75,.99)--(6.75,2.55)--(7.72,2.55);
+\draw[->](5.51,-1.43)--(6.75,-1.43)--(6.75,.05)--(7.72,.05);
+\end{tikzpicture}
+\caption{操作系统控制表的一般结构}\label{osfigTwoNine}
+\end{sourcefigure}

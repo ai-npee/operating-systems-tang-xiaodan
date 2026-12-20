@@ -1,0 +1,55 @@
+% Source page: pages-005
+\bookpaged{5}
+\noindent 随着VLSI的发展，计算机芯片的体积越来越小，价格也越来越便宜，大量智能设备应运而生，这样，嵌入式操作系统的产生和发展也成了一种必然。
+\end{osnumbereditem}
+\booksection{操作系统的发展过程}{ossecOneTwo}
+\begin{bookbody}
+在20世纪50年代中期，出现了第一个简单的批处理OS；60年代中期开发出多道程序批处理系统；不久又推出分时系统，与此同时，用于工业和武器控制的实时OS也相继问世。20世纪70到90年代，是VLSI和计算机体系结构大发展的年代，导致了微型机、多处理机和计算机网络的诞生和发展，与此相应地，也相继开发出了微机OS、多处理机OS和网络OS，并得到极为迅猛的发展。
+\end{bookbody}
+\booksubsection{未配置操作系统的计算机系统}{ossecOneTwoOne}
+\begin{bookbody}
+从1945年诞生的第一台计算机，到50年代中期的计算机，都属于第一代计算机。这时还未出现OS，对计算机的全部操作都是由用户采取人工操作方式进行的。
+\end{bookbody}
+\osresetitems
+\begin{osnumbereditem}{人工操作方式}
+早期的操作方式是由程序员将事先已穿孔的纸带(或卡片)，装入纸带输入机(或卡片输入机)，再启动它们将纸带(或卡片)上的程序和数据输入计算机，然后启动计算机运行。仅当程序运行完毕并取走计算结果后，才允许下一个用户上机。这种人工操作方式有以下两方面的缺点：
+\begin{sourcelist}[(\arabic*)]
+\item 用户独占全机，即一台计算机的全部资源由上机用户所独占。
+\item CPU等待人工操作。当用户进行装带(卡)、卸带(卡)等人工操作时，CPU及内存等资源是空闲的。
+\end{sourcelist}
+可见，人工操作方式严重降低了计算机资源的利用率，此即所谓的人机矛盾。虽然CPU的速度在迅速提高，但I/O设备的速度却提高缓慢，这使CPU与I/O设备之间速度不匹配的矛盾更加突出。为此，曾先后出现了通道技术、缓冲技术，然而都未能很好地解决上述矛盾，直至后来引入了脱机输入/输出技术，才获得了相对较为满意的结果。
+\end{osnumbereditem}
+\begin{osnumbereditem}{脱机输入/输出(Off-Line I/O)方式}
+为了解决人机矛盾及CPU和I/O设备之间速度不匹配的矛盾，20世纪50年代末出现了脱机I/O技术。该技术是事先将装有用户程序和数据的纸带装入纸带输入机，在一台外围机的控制下，把纸带(卡片)上的数据(程序)输入到磁带上。当CPU需要这些程序和数据时，再从磁带上高速地调入内存。
+\par\noindent
+\begin{minipage}[t]{.61\linewidth}
+\vspace{0pt}\setlength\parindent{2em}
+\indent 类似地，当CPU需要输出时，可先由CPU把数据直接从内存高速地输送到磁带上，然后在另一台外围机的控制下，再将磁带上的结果通过相应的输出设备输出。\osfigref{osfigOneThree}示出了脱机输入/输出过程。由于程序和数据的输入和输出都是在外围机的控制下完成的，或者说，它们是在脱离主机的情况下进行的，故称为脱机输入/输出方式。反之，把在主机的直接控制下进行输入/输出的方式
+\end{minipage}\hfill
+\begin{minipage}[t]{.37\linewidth}\vspace{0pt}
+\begin{sourcefigure}
+\begin{tikzpicture}[>=latex,x=.65cm,y=.72cm,font=\scriptsize]
+\foreach \j/\a/\b/\c in {0/输入设备/外围机/磁盘,-1.18//主机/,-2.36//外围机/输出设备}{
+\draw (.52,\j)--(1.70,\j) (2.75,\j)--(3.80,\j);
+\draw (1.70,\j-.24) rectangle (2.75,\j+.24) node[pos=.5]{\b};
+\ifdim\j pt=0pt
+\draw (-.70,\j-.24)--(.52,\j-.24)--(.52,\j+.24)--(-.45,\j+.24)--(-.70,\j+.03)--cycle;
+\node at(-.08,\j){\a};
+\else
+\draw (-.55,\j+.28) arc (180:540:.53 and .10);
+\draw (-.55,\j+.28)--(-.55,\j-.23) arc (180:360:.53 and .11)--(.51,\j+.28);
+\fi
+\ifdim\j pt<-2pt
+\draw (3.80,\j-.24).. controls (4.20,\j-.09) and (4.70,\j-.38)..(5.02,\j-.24)
+--(5.02,\j+.24)--(3.80,\j+.24)--cycle;
+\else
+\draw (3.80,\j+.28)arc (180:540:.61 and .10);
+\draw (3.80,\j+.28)--(3.80,\j-.23)arc (180:360:.61 and .11)--(5.02,\j+.28);
+\fi
+\node at(4.40,\j){\c};
+}
+\end{tikzpicture}
+\caption{脱机 I/O 示意图}\label{osfigOneThree}
+\end{sourcefigure}
+\end{minipage}\par
+\noindent 称为联机输入/输出(On-Line I/O)方式。这种脱机I/O方式的主要优点为：

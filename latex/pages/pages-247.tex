@@ -1,0 +1,40 @@
+\OSLeaf{247}
+\noindent 换言之，进程可以增加或删除在任何其它域中运行的进程对对象 \(j\) 的访问权。例如，在\OSSubFigRef{os_matrix_owner}{a}中，在域 \(D_1\) 中运行的进程(用户)是文件 \(F_1\) 的所有者，它能增加或删除在其它域中的运行进程对文件 \(F_1\) 的访问权；类似地，在域 \(D_2\) 中运行的进程(用户)是文件 \(F_2\) 和文件 \(F_3\) 的拥有者，该进程可以增加或删除在其它域中运行的进程对这两个文件的访问权。在\OSLaterRef{os_matrix_owner}{图\,8-21(b)}中示出了在域 \(D_1\) 中运行的进程删除了在域 \(D_3\) 中运行的进程对文件 \(F_1\) 的执行权；在域 \(D_2\) 中运行的进程增加了在域 \(D_3\) 中运行的进程对文件 \(F_2\) 和 \(F_3\) 的写访问权。
+
+\begin{OSDiagram}{os_matrix_owner}{带所有权的访问矩阵}
+\begin{minipage}[t]{.46\linewidth}\centering
+\begin{OSMatrix}{|c|c|c|c|}
+\OSDiagCell&\(F_1\)&\(F_2\)&\(F_3\)\\ \hline
+\(D_1\)&O, E&&W\\ \hline
+\(D_2\)&&\(\mathrm{R}^{*}\), O&\(\mathrm{R}^{*}\), O, W\\ \hline
+\(D_3\)&E&&\\ \hline
+\end{OSMatrix}\par\smallskip (a)
+\end{minipage}\hfill
+\begin{minipage}[t]{.46\linewidth}\centering
+\begin{OSMatrix}{|c|c|c|c|}
+\OSDiagCell&\(F_1\)&\(F_2\)&\(F_3\)\\ \hline
+\(D_1\)&O, E&&\\ \hline
+\(D_2\)&&O, \(\mathrm{R}^{*}\), \(\mathrm{W}^{*}\)&\(\mathrm{R}^{*}\), O, W\\ \hline
+\(D_3\)&&W&W\\ \hline
+\end{OSMatrix}\par\smallskip (b)
+\end{minipage}
+\end{OSDiagram}
+
+\begin{OSTopics}[3]
+\OSTopic{控制权(Control Right)}
+拷贝权和所有权都是用于改变矩阵内同一列的各项访问权的，或者说，是用于改变在不同域中运行的进程对同一对象的访问权的。控制权则可用于改变矩阵内同一行中(域中)的各项访问权，亦即，用于改变在某个域中运行的进程对不同对象的访问权的。如果在 access(\(i,j\))中包含了控制权，则在域 \(D_i\) 中运行的进程可以删除在域 \(D_j\) 中运行的进程对各对象的任何访问权。例如在\OSFigRef{os_matrix_control}中，在 access(\(D_2,D_3\))中包括了控制权，则一个在域 \(D_2\) 中运行的进程能够改变对域 \(D_3\) 内各项的访问权。比较\OSFigRef{os_matrix_switch}和\OSFigRef{os_matrix_control}可以看出，在 \(D_3\) 中已无对文件 \(F_6\) 和 Plotter2 的写访问权。
+\end{OSTopics}
+
+\begin{OSDiagram}{os_matrix_control}{具有控制权的访问矩阵}
+\begin{OSMatrix}{|c|c|c|c|c|c|c|c|c|c|c|c|}
+\OSDiagCell&\(F_1\)&\(F_2\)&\(F_3\)&\(F_4\)&\(F_5\)&\(F_6\)&Printer 1&Plotter 2&域 \(D_1\)&域 \(D_2\)&域 \(D_3\)\\ \hline
+域\(D_1\)&R&R, W&&&&&&&&&\\ \hline
+域\(D_2\)&&&R&R, W, E&R, W&&W&&&&Control\\ \hline
+域\(D_3\)&&&&&&R, E&W&W&&&\\ \hline
+\end{OSMatrix}
+\end{OSDiagram}
+
+\subsection{访问矩阵的实现}\label{os_matrix_implementation}
+虽然访问矩阵在概念上是简单的，因而极易理解，但在具体实现上却有一定的困难，这是因为，在稍具规模的系统中，域的数量和对象的数量都可能很大，例如，在系统中有 100 个域，\(10^5\) 个对象，此时在访问矩阵中便会有 \(10^8\) 个表项，即使每个表项只占一个字节，此时也需占用 100 MB 的存储空间来保存这个访问矩阵。而要对这个矩阵(表)进行访问，则必然是十分费时的。简言之，访问该矩阵所花费的时空开销是令人难以接受的。
+
+事实上，每个用户(进程)所需访问的对象通常都很有限，例如只有几十个，因而在这个访问矩阵中的绝大多数项都会是空项。或者说，这是一个非常稀疏的矩阵。目前的实现

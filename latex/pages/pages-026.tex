@@ -1,0 +1,46 @@
+% Source page: pages-026
+\bookpaged{26}
+\noindent “隐藏”原则来控制大型软件的复杂度的。所谓对象，是指在现实世界中具有相同属性、服从相同规则的一系列事物(事物可以是一个物理实体、一个概念或一个软件模块等)的抽象，而把其中的具体事物称为对象的实例。如果在OS中的各类实体如进程、线程、消息、存储器和文件等都使用了对象这一概念，相应地，便有了进程对象、线程对象、消息对象、存储器对象和文件对象等。
+\begin{sourcelist}[\arabic*)]
+\item 对象
+
+在面向对象的技术中，是利用被封装的数据结构(变量)和一组对它进行操作的过程(方法)来表示系统中的某个对象的，如\osfigref{osfigOneEight}所示。对象中的变量(数据)也称为属性，它可以是单个标量或一张表。面向对象中的方法是用于执行某种功能的过程，它可以改变对象的状态，更新对象中的某些数据值或作用于对象所要访问的外部资源。如果把一个文件作为一个对象(见\osfigref{osfigOneNine})，该对象的变量便是文件类型、文件大小、文件的创建者等。对象中的方法包含对文件的操作，如创建文件、打开文件、读文件、写文件、关闭文件等。
+
+对象中的变量(数据)对外是隐藏的，因而外界不能对它直接进行访问，必须通过该对象中的一组方法(操作函数)对它进行访问。例如要想对\osfigref{osfigOneNine}所示的文件A执行打开操作，必须用该对象中的打开过程去打开它。同样地，对象中的一组方法的实现细节也是隐藏的，因此对象中的变量可以得到很好的保护，而不会允许未经受权者使用和对它进行不正确的操作。
+\par\noindent
+\begin{minipage}[b]{.29\linewidth}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.85cm,y=.65cm,every node/.style={font=\scriptsize}]
+\draw(0,0)rectangle(1.96,2.0);
+\foreach \y/\x in {.25/过程3,.75/过程2,1.25/过程1,1.75/数据结构}{\node at(.98,\y){\x};}
+\foreach \y in {.5,1,1.5}{\draw(0,\y)--(1.96,\y);}
+\end{tikzpicture}
+\caption{一个对象的示意图}\label{osfigOneEight}
+\end{sourcefigure}
+\end{minipage}\hfill
+\begin{minipage}[b]{.69\linewidth}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.73cm,y=.72cm,every node/.style={font=\scriptsize,align=center}]
+\draw(0,0)rectangle(1.30,1.38);
+\draw[rounded corners=4pt](1.55,0)rectangle(3.8,1.38);
+\draw(4.1,0)rectangle(5.48,3.1);
+\draw[rounded corners=5pt](5.70,0)rectangle(7.65,3.1);
+\node at(.65,1.66){类}; \node at(2.68,1.66){类的实例};
+\node at(.65,.69){类名\\属性\\操作};
+\node at(2.68,.69){(类名)对象名\\属性值\\操作};
+\node at(4.78,1.55){文件\\类型\\大小\\创建者\\打开()\\读()\\写()\\关闭()};
+\node at(6.68,1.55){(文件)文件A\\图表\\20 K\\X用户创建，…\\打开()\\读()\\写()\\关闭()};
+\foreach \y in {.45,.92}{\draw(.20,\y)--(1.1,\y) (1.72,\y)--(3.63,\y);}
+\foreach \y in {1.55,2.62}{\draw(4.22,\y)--(5.35,\y) (5.82,\y)--(7.51,\y);}
+\end{tikzpicture}
+\caption{类和对象的关系}\label{osfigOneNine}
+\end{sourcefigure}
+\end{minipage}\par
+\item 对象类
+
+在实践中，有许多对象可能表示的是同一类事物，每个对象具有自己的变量集合，而它们所具有的方法是相同的。如果为每一个相似的对象都定义一组变量和方法，显然是低效的，由此产生了“对象类”的概念，利用“对象类”来定义一组大体相似的对象。一个类同样定义了一组变量和针对该变量的一组方法，用它们来描述一组对象的共同属性和行为。类是在对象上的抽象，对象则是类的实例。对象类中所定义的变量在实例中均有具体的值。
+
+例如，我们将文件设计成一个类，类的变量同样是文件类型、文件大小和创建者等。类中的方法是文件的创建、打开、读写、关闭等。\osfigref{osfigOneNine}示出了一个文件类，在类的变量中没有具体数值，一旦被赋予了具体数值就成了文件A对象。对象类的概念非常有用，因为它极大地提高了创建多个相似对象的效率。
+\item 继承
+
+在面向对象的技术中，可以根据已有类来定义一个新的类，新类被称为子类(B)，原来的类被称为父类(A)，见\osfigref{osfigOneTen}所示。继承是父类和子类之间共享变量和方法的机制，该

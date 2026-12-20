@@ -1,0 +1,43 @@
+% Source physical 136; printed 127.
+\bookpaged{127}
+\begingroup\fontsize{10.35bp}{14.35bp}\selectfont
+\begin{sourcelist}[(\arabic*)]
+\item 分区大小相等(指所有的内存分区大小相等)。其缺点是缺乏灵活性，即当程序太小时，会造成内存空间的浪费。当程序太大时，一个分区又不足以装入该程序，致使该程序无法运行。尽管如此，对于利用一台计算机同时控制多个相同对象的场合，因为这些对象所需的内存空间大小往往相同，这种划分方式比较方便和实用，所以被广泛采用。例如，炉温群控系统就是利用一台计算机去控制多台相同的冶炼炉。
+\item 分区大小不等。为了增加存储器分配的灵活性，应将存储器分区划分为若干个大小不等的分区。最好能对常在该系统中运行的作业大小进行调查，根据用户的需要来划分。通常，可把内存区划分成含有多个较小的分区、适量的中等分区及少量的大分区，这样，便可根据程序的大小，为之分配适当的分区。
+\end{sourcelist}
+\begin{osnumbereditem}{内存分配}
+为了便于内存分配，通常将分区按其大小进行排队，并为之建立一张分区使用表，其中各表项包括每个分区的起始地址、大小及状态(是否已分配)，如\osfigref{osfigFourFive}所示。当有一用户程序要装入时，由内存分配程序依据用户程序的大小检索该表，从中找出一个能满足要求的、尚未分配的分区，将之分配给该程序，然后将该表项中的状态置为“已分配”。若未找到大小足够的分区，则拒绝为该用户程序分配内存。
+\begin{sourcefigure}
+\begin{minipage}[b]{.52\linewidth}
+\centering\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.36}
+\begin{tabular}{|c|c|c|c|}
+\hline 分区号&大小(KB)&起址(K)&状态\\\hline
+1&12&20&已分配\\\hline
+2&32&32&已分配\\\hline
+3&64&64&未分配\\\hline
+4&128&128&已分配\\\hline
+\end{tabular}
+\par\smallskip (a) 分区说明表
+\end{minipage}\hfill
+\begin{minipage}[b]{.46\linewidth}
+\centering
+\begin{tikzpicture}[x=.88cm,y=.59cm,font=\small]
+\draw (0,0) rectangle (4.28,5.8);
+\draw (1.81,0)--(1.81,5.8);
+\foreach \y in {5.16,4.52,3.88,3.24,1.94,1.28}{\draw (0,\y)--(4.28,\y);}
+\foreach \y/\lab/\val in {5.48/空间/操作系统,4.84/{24 KB}/{作业 A},4.20/{32 KB}/{作业 B},3.56/{64 KB}/{作业 C},2.59/{128 KB}/{},1.61/…/…,.64/{256 KB}/{}}{
+ \node at (.91,\y){\lab};
+ \node at (3.05,\y){\val};
+}
+\end{tikzpicture}
+\par\smallskip (b) 存储空间分配情况
+\end{minipage}
+\caption{固定分区使用表}\label{osfigFourFive}
+\end{sourcefigure}
+固定分区分配是最早出现的、可用于多道程序系统中的存储管理方式，由于每个分区的大小固定，必然会造成存储空间的浪费，因而现在已很少将它用于通用的OS中。但在某些用于控制多个相同对象的控制系统中，由于每个对象的控制程序大小相同，是事先已编好的，其所需的数据也是一定的，故仍采用固定分区式存储管理方式。
+\end{osnumbereditem}
+\booksubsection{动态分区分配}{ossecFourThreeThree}
+\begin{bookbody}
+动态分区分配又称为可变分区分配，它是根据进程的实际需要，动态地为之分配内存空间。在实现动态分区分配时，将涉及到分区分配中所用的数据结构、分区分配算法和分区的分配与回收操作这样三方面的问题。
+\end{bookbody}
+\endgroup

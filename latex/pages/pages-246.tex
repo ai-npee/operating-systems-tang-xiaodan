@@ -1,0 +1,45 @@
+\OSLeaf{246}
+\noindent 进程可以切换到域 \(D_3\) 中，但不允许该进程再从域 \(D_3\) 返回到域 \(D_1\)。
+
+\begin{OSDiagram}{os_matrix_switch}{具有切换权的访问控制矩阵}
+\begin{OSMatrix}{|c|c|c|c|c|c|c|c|c|c|c|c|}
+\OSDiagCell&\(F_1\)&\(F_2\)&\(F_3\)&\(F_4\)&\(F_5\)&\(F_6\)&Printer 1&Plotter 2&域 \(D_1\)&域 \(D_2\)&域 \(D_3\)\\ \hline
+域\(D_1\)&R&R, W&&&&&&&&S&\\ \hline
+域\(D_2\)&&&R&R, W, E&R, W&&W&&&&S\\ \hline
+域\(D_3\)&&&&&&R, W, E&W&W&&&\\ \hline
+\end{OSMatrix}
+\end{OSDiagram}
+
+\subsection{访问矩阵的修改}\label{os_matrix_modify}
+在系统中建立起访问矩阵后，随着系统的发展及用户的增加和改变，必然要经常对访问矩阵进行修改。因此，应当允许可控性地修改访问矩阵中的内容，这可通过在访问权中增加拷贝权、拥有权及控制权的方法来实现有控制的修改。
+
+\begin{OSTopics}
+\OSTopic{拷贝权(Copy Right)}
+我们可利用拷贝权将在某个域中所拥有的访问权(access(\(i,j\)))扩展到同一列的其它域中，亦即，为进程在其它的域中也赋予对同一对象的访问权(access(\(k,j\)))，如\OSFigRef{os_matrix_copy}所示。
+
+\begin{OSDiagram}{os_matrix_copy}{具有拷贝权的访问控制矩阵}
+\begin{minipage}[t]{.46\linewidth}\centering
+\begin{OSMatrix}{|c|c|c|c|}
+\OSDiagCell&\(F_1\)&\(F_2\)&\(F_3\)\\ \hline
+\(D_1\)&E&&\(\mathrm{W}^{*}\)\\ \hline
+\(D_2\)&E&\(\mathrm{R}^{*}\)&E\\ \hline
+\(D_3\)&E&&\\ \hline
+\end{OSMatrix}\par\smallskip (a)
+\end{minipage}\hfill
+\begin{minipage}[t]{.46\linewidth}\centering
+\begin{OSMatrix}{|c|c|c|c|}
+\OSDiagCell&\(F_1\)&\(F_2\)&\(F_3\)\\ \hline
+\(D_1\)&E&&\(\mathrm{W}^{*}\)\\ \hline
+\(D_2\)&E&\(\mathrm{R}^{*}\)&E\\ \hline
+\(D_3\)&E&R&W\\ \hline
+\end{OSMatrix}\par\smallskip (b)
+\end{minipage}
+\end{OSDiagram}
+
+在\OSFigRef{os_matrix_copy}中，凡是在访问权(access(\(i,j\)))上加星号(*)者，都表示在 \(i\) 域中运行的进程能将其对对象 \(j\) 的访问权复制成在任何域中对同一对象的访问权。例如，图中在域 \(D_2\) 中对文件 \(F_2\) 的读访问权上加有 * 号时，表示运行在 \(D_2\) 域中的进程可以将其对文件 \(F_2\) 的读访问权扩展到域 \(D_3\) 中去。又如，在域 \(D_1\) 中对文件 \(F_3\) 的写访问权上加有 * 号时，使运行在域 \(D_1\) 中的进程可以将其对文件 \(F_3\) 的写访问权扩展到域 \(D_3\) 中去，使在域 \(D_3\) 中运行的进程也具有对文件 \(F_3\) 的写访问权。
+
+应注意的是，把带有 * 号的拷贝权如 \(\mathrm{R}^{*}\)，由 access(\(i,j\))拷贝成 access(\(k,j\))后，其所建立的访问权只是 R 而不是 \(\mathrm{R}^{*}\)，这使在域 \(D_K\) 上运行的进程不能再将其拷贝权进行扩散，从而限制了访问权的进一步扩散。这种拷贝方式被称为限制拷贝。
+
+\OSTopic{所有权(Owner Right)}
+人们不仅要求能将已有的访问权进行有控制的扩散，而且同样需要能增加某种访问权，或者能删除某种访问权。此时，可利用所有权(O)来实现这些操作。见\OSLaterRef{os_matrix_owner}{图\,7-21}，如果在 access(\(i,j\))中包含所有访问权，则在域 \(D_i\) 上运行的进程可以增加或删除其在 \(j\) 列上任何项中的访问权。
+\end{OSTopics}

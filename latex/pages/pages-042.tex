@@ -1,0 +1,75 @@
+% Source page: pages-042
+\bookpaged{42}
+\noindent 操作完成的队列和等待分配内存的队列等。\osfigref{osfigTwoEleven}示出了一种链接队列的组织方式。
+\par\noindent
+\begin{minipage}[b]{.32\linewidth}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.69cm,y=.65cm,font=\scriptsize,thin]
+\draw(0,0)rectangle(2.6,4.68);
+\foreach \y/\s in {.36/PCBn,1.67/{$\vdots$},2.83/PCB3,3.53/PCB2,4.31/PCB1}{\node at(1.30,\y){\s};}
+\foreach \y in {.73,2.46,3.24,3.93}{\draw(0,\y)--(2.6,\y);}
+\end{tikzpicture}
+\caption{PCB 线性表示意图}\label{osfigTwoTen}
+\end{sourcefigure}
+\end{minipage}\hfill
+\begin{minipage}[b]{.66\linewidth}
+\begin{sourcefigure}
+\begin{tikzpicture}[x=.83cm,y=.65cm,>=latex,font=\scriptsize,thin]
+\foreach \i/\y/\s in {1/4.56/执行指针,2/3.38/就绪队列指针,3/2.21/阻塞队列指针,4/.93/空闲队列指针}{
+\draw (0,\y-.29)rectangle(2.65,\y+.29);
+\node at(1.27,\y){\s};
+\fill(2.46,\y)circle(1.0pt)coordinate(T\i);
+}
+\draw(4.46,.15)--(4.46,4.9)--(6.9,4.9)--(6.9,.15);\draw(6.45,.15)--(6.45,4.9);
+\foreach \i/\y/\s in {1/4.66/4,2/4.18/3,3/3.70/0,4/3.22/8,5/2.74/,6/2.26/7,7/1.78/9,8/1.30/0,9/.82/1}{
+\node at(5.46,\y){PCB\i};\node at(6.68,\y){\s};
+\draw(4.46,\y-.24)--(6.9,\y-.24);
+\coordinate(R\i)at(6.9,\y);
+}
+\node at(5.46,.36){…};
+\draw[->](T1)--(4.46,2.74);\draw[->](T2)--(4.46,4.66);
+\draw[->](T3)--(4.46,4.18);\draw[->](T4)--(4.46,2.26);
+\foreach \a/\b/\x in {1/4/7.49,2/3/7.27,4/8/7.49,6/7/7.27,7/9/7.25}{\draw[->](R\a)--++(\x-6.9,0)|-(R\b);}
+\draw[->](R9)--(7.24,.82)--(7.24,.18);
+\end{tikzpicture}
+\caption{PCB 链接队列示意图}\label{osfigTwoEleven}
+\end{sourcefigure}
+\end{minipage}\par
+\item 索引方式，即系统根据所有进程状态的不同，建立几张索引表，例如，就绪索引表、阻塞索引表等，并把各索引表在内存的首地址记录在内存的一些专用单元中。在每个索引表的表目中，记录具有相应状态的某个PCB在PCB表中的地址。\osfigref{osfigTwoTwelve}示出了索引方式的PCB组织。
+\begin{sourcefigure}
+\begin{tikzpicture}[x=1.00cm,y=.93cm,>=latex,font=\scriptsize,thin]
+\foreach \i/\y/\s in {1/4.85/执行指针,2/3.26/就绪表指针,3/1.2/阻塞表指针}{
+\draw (0,\y-.31)rectangle(2.58,\y+.31);
+\node at(1.27,\y){\s};
+\fill(2.40,\y)circle(1.1pt)coordinate(T\i);
+}
+\foreach \j/\y/\s in {1/3.99/就绪索引表,2/1.83/阻塞索引表}{
+\draw(4.13,\y)rectangle(7.03,\y-1.30);
+\node[above] at(5.55,\y){\s};
+\foreach \c in {1,2,3}{\draw(4.13,\y-.325*\c)--(7.03,\y-.325*\c);\fill(6.80,\y-.325*\c+.1625)circle(1pt)coordinate(U\j\c);}
+\coordinate(E\j)at(4.13,\y);
+}
+\draw(8.82,.08)--(8.82,5.2)--(10.61,5.2)--(10.61,.08);
+\foreach \i in {1,...,7}{
+ \pgfmathsetmacro\yy{5.2-\i*.68}
+ \draw(8.82,\yy)--(10.61,\yy);
+ \coordinate(Y\i)at(8.82,\yy+.34);
+ \node at(9.71,\yy+.34){PCB\i};
+}
+\node at(9.72,.18){…};
+\draw[->](T1)--(Y1);\draw[->](T2)--(E1);\draw[->](T3)--(E2);
+\foreach \a/\b in {11/3,12/4,13/2,21/7,22/5,23/6}{\draw[->](U\a)--(Y\b);}
+\end{tikzpicture}
+\caption{按索引方式组织 PCB}\label{osfigTwoTwelve}
+\end{sourcefigure}
+\end{sourcelist}
+\end{osnumbereditem}
+\endgroup
+\booksection{进程控制}{ossecTwoThree}
+\begin{bookbody}
+进程控制是进程管理中最基本的功能，主要包括创建新进程、终止已完成的进程、将因发生异常情况而无法继续运行的进程置于阻塞状态、负责进程运行中的状态转换等功能。如当一个正在执行的进程因等待某事件而暂时不能继续执行时，将其转变为阻塞状态，而在该进程所期待的事件出现后，又将该进程转换为就绪状态等。进程控制一般是由OS的内核中的原语来实现的。
+\end{bookbody}
+\booksubsection{操作系统内核}{ossecTwoThreeOne}
+\begin{bookbody}
+现代操作系统一般将OS划分为若干层次，再将OS的不同功能分别设置在不同的层次
+\end{bookbody}
