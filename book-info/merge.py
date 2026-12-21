@@ -87,14 +87,14 @@ def main():
     if not re.fullmatch(r"https://github\.com/ai-npee/[a-z0-9-]+",url):
         raise SystemExit("The project URL is not a recognized repository URL.")
     position=cfg["position"]
-    if position not in ("append","before-last"):
+    if position not in ("after-cover","append","before-last"):
         raise SystemExit("Invalid configured insertion position.")
     xe=shutil.which("xelatex")
     if not xe:
         raise SystemExit("XeLaTeX is required.")
     args.output.parent.mkdir(exist_ok=True,parents=True)
     with fitz.open(args.body) as doc, tempfile.TemporaryDirectory(dir=args.output.parent,prefix="book-info-") as scratch:
-        n=len(doc); at=n if position=="append" else n-1
+        n=len(doc); at={"after-cover":1,"append":n,"before-last":n-1}[position]
         if n<2 or any(decoded_label(p.get_label())==TITLE for p in doc):
             raise SystemExit("The input is not a book without an information leaf.")
         original=doc.get_page_labels()
