@@ -1,7 +1,7 @@
 ﻿[CmdletBinding()]
 param([string]$OutputDirectory, [string]$FontDirectory)
 $ErrorActionPreference = 'Stop'
-if (-not $OutputDirectory) { $OutputDirectory = Join-Path $PSScriptRoot 'dist' }
+if (-not $OutputDirectory) { $OutputDirectory = Join-Path $PSScriptRoot ('build-output/build-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + ([guid]::NewGuid().ToString('N').Substring(0,6))) }
 $Source = Join-Path $PSScriptRoot 'latex'
 $Work = Join-Path (Join-Path $PSScriptRoot 'build') ([guid]::NewGuid().ToString('N'))
 $Target = [IO.Path]::GetFullPath($OutputDirectory)
@@ -32,7 +32,9 @@ try {
         }
     } finally { Pop-Location }
     $Out = Join-Path $Target '计算机操作系统（第4版）.pdf'
-    Copy-Item -LiteralPath (Join-Path $Work 'main.pdf') -Destination $Out
+    $Python = (Get-Command python -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+    & $Python (Join-Path $PSScriptRoot 'book-info/merge.py') (Join-Path $Work 'main.pdf') $Out
+    if ($LASTEXITCODE -ne 0) { throw 'Unable to add the project information page.' }
     Get-Item -LiteralPath $Out
 } finally {
     $env:TEXINPUTS = $OldTexInputs
