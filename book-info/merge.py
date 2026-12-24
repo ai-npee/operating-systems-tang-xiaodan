@@ -16,7 +16,7 @@ except ImportError as exc:
 
 HERE = Path(__file__).resolve().parent
 TITLE = "开源信息与交流"
-JOIN = "https://qm.qq.com/q/aqbX3nQoWA"
+JOIN = "https://qm.qq.com/q/saxNRxmHaC"
 GROUP = "496182293"
 
 def labels_for_insert(original, at, size):
