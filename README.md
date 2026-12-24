@@ -1,12 +1,14 @@
 # 《计算机操作系统（第4版）》LaTeX 重建
 
+> **最新修正版 [v1.0.3](https://github.com/ai-npee/operating-systems-tang-xiaodan/releases/tag/v1.0.3)**：已更正信息页 QQ 群邀请链接及二维码，其他内容保持原样。旧 Release 保留。
+
 汤小丹、梁红兵、哲凤屏、汤子瀛编著。西安电子科技大学出版社，2014年第4版。ISBN：978-7-5606-3350-3。
 
 这是可编辑的排版重建工程，不是出版社制作的电子版。
 
 ## 下载与编译
 
-- [PDF（GitHub Release）](https://github.com/ai-npee/operating-systems-tang-xiaodan/releases/tag/v1.0.0)
+- [PDF（GitHub Release）](https://github.com/ai-npee/operating-systems-tang-xiaodan/releases/tag/v1.0.3)
 - 发布文件的 SHA-256 见 [`PDF-SHA256.txt`](PDF-SHA256.txt)；重编可能因 PDF 元数据或字体版本不同产生不同的文件哈希。
 
 使用 TeX Live（XeLaTeX、fontspec、TikZ、hyperref 以及常用表格、数学、版式包）。请先在系统安装 Noto Serif CJK SC、Noto Sans CJK SC、Noto Sans Mono CJK SC。本仓库不附带字体二进制或原始扫描 PDF。可复编参考字体为 Noto Sans CJK 2.004、Noto Serif CJK 2.003 的简体中文静态 OTF。[Noto CJK 官方发布](https://github.com/notofonts/noto-cjk/releases)。
